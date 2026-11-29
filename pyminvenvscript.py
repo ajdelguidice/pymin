@@ -14,6 +14,7 @@ import zipfile
 
 
 CURRENT_DIRECTORY = Path(__file__).resolve().parent
+CURRENT_CONFIG_VERSION = 3
 
 if not CURRENT_DIRECTORY:
     raise Exception('Path is empty. Exiting to avoid problems.')
@@ -565,7 +566,7 @@ class VenvRunner:
 
 class ConfigUtils:
     def getV1Values(venvpath):
-        conf = {}
+        conf = {'cfgVersion': 1}
         if (venvpath / '.USEUV').exists():
             conf['uvGlobal'] = True
             (venvpath / '.USEUV').unlink(missing_ok=True)
@@ -581,7 +582,7 @@ class ConfigUtils:
     _V2_BOOLEAN_KEYS = ('uvGlobal', 'uvLocal', 'defaultToRun', 'noSSLVerify', 'noCustomHTMLParser', 'isDevEnv')
 
     def getV2Values(cfgpath):
-        conf = {}
+        conf = {'cfgVersion': 2}
         # Config v2
         if cfgpath.exists():
             c = configparser.ConfigParser()
@@ -618,7 +619,7 @@ ORIGINAL_CONFIG = None
 
 # Default config values
 config = {
-    'cfgVersion': 1,
+    'cfgVersion': 0,
     'path': '',
     'pyInstalledVersion': None,
     'uvGlobal': False,
@@ -829,5 +830,6 @@ else:
     raise Exception(f'Invalid command "{command}"')
 
 # Check if config was modified
-if ORIGINAL_CONFIG != config or not cfgloc.exists():
+if config['cfgVersion'] != CURRENT_CONFIG_VERSION or ORIGINAL_CONFIG != config or not cfgloc.exists():
+    config['cfgVersion'] = CURRENT_CONFIG_VERSION
     TOML.write(cfgloc, config)
