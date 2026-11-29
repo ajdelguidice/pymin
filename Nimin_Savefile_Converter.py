@@ -592,7 +592,7 @@ class CLI(Converter):
                 print('[%s] %s: %s' % (i, type(e).__name__, e))
         print('Done')
 
-    def command_dir(self, directory, outputType):
+    def command_dir(self, outputType, directory):
         dir = os.path.realpath(directory)
         if not os.path.exists(dir):
             raise Exception('Provided path does not exist')
@@ -668,35 +668,46 @@ class GUI(Converter):
 
 
 def help():
-    print('Nimin_Savefile_Converter.py <mode> [...args]\nModes:\n\t-s --single\tTakes two arguesments, inputfile and outputfile/format. If a format is used instead of an output file, the file will be of the same name as the original with the new format.\n\t-m --many\tConverts all specified files to a format. ... -m <extension> [...files]\n\t-d --dir\tConverts all files in a directory (non-recursive). ... -d <dir> <extension>')
+    print('Nimin_Savefile_Converter.py <mode> [...args]\nModes:\n\t-s --single\tTakes two arguments, inputfile and outputfile/format. If a format is used instead of an output file, the file will be of the same name as the original with the new format.\n\t-m --many\tConverts all specified files to a format. ... -m <extension> [...files]\n\t-d --dir\tConverts all files in a directory (non-recursive). ... -d <extension> <dir>')
 
 
-if __name__ == '__main__':
+def Main():
     # GUI
     if len(sys.argv) == 1:
         GUI().open()
+        return
+
+    command = sys.argv[1]
+    arguments = sys.argv[2:]
 
     # Help
-    elif sys.argv[1] == 'help' or '--help' in sys.argv or '-h' in sys.argv:
+    if command == 'help' or '--help' in sys.argv or '-h' in sys.argv:
         help()
 
     # Convert Single File
-    elif sys.argv[1] in {'-s', '--single'}:
+    elif command in {'-s', '--single'}:
         # One file then output file or output type
-        CLI().command_single(sys.argv[2], sys.argv[3])
+        if len(arguments) != 2:
+            raise Exception('--single must have two arguments')
+        CLI().command_single(arguments[0], arguments[1])
 
     # Convert Multiple Files
-    elif sys.argv[1] in {'-m', '--many'}:
+    elif command in {'-m', '--many'}:
         # Convert all after this
-        if len(sys.argv) < 4:
-            raise Exception('Not enough arguements')
-        CLI().command_many(CLI.checkOutputFormat(sys.argv[2]), sys.argv[3:])
+        if len(arguments) < 2:
+            raise Exception('Not enough arguments')
+        CLI().command_many(CLI.checkOutputFormat(arguments[0]), arguments[1:])
 
     # Convert Directory
-    elif sys.argv[1] in {'-d', '--dir'}:
-        if len(sys.argv) != 4:
-            raise Exception('Incorrect number of arguements')
-        CLI().command_dir(sys.argv[2], sys.argv[3])
+    elif command in {'-d', '--dir'}:
+        if len(arguments) != 2:
+            raise Exception('--dir must have two arguments')
+        CLI().command_dir(arguments[0], arguments[1])
 
     else:
         help()
+
+
+
+if __name__ == '__main__':
+    Main()
