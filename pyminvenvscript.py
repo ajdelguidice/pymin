@@ -35,107 +35,6 @@ class OverrideDev:
         config['isDevEnv'] = self.dev
 
 
-def create():
-    # Sets up the virtual environment
-    if venv.path == venv.path.parent:
-        raise Exception('Root directory can not be used for venvpath.')
-    print('Creating the environment...')
-
-    venv.createLocalDirectory()  # Create directory
-
-    # Create virtual environment
-    if config['uvGlobal']:
-        subprocess.run(('uv', 'venv', venv.path))
-    else:
-        subprocess.run(('python', '-m', 'venv', venv.path))
-
-    # Create config
-    move = False
-    if (CURRENT_DIRECTORY / 'pymin.toml').exists() and venv.path == DEFAULT_VENV_PATH:
-        inp = input('Would you like to move the existing config into the created venv? (y/N)').lower()
-        if inp == 'y':
-            move = True
-    global cfgloc
-    if move:
-        config['path'] = ''
-        cfgloc = venv.getLocalPath('pymin.toml')
-        TOML.write(cfgloc, config)
-        (CURRENT_DIRECTORY / 'pymin.toml').unlink(missing_ok=True)
-    else:
-        config['path'] = str(venv.path)
-
-    # Create game directory
-    venv.createLocalDirectory('Pymin')
-    print('Done')
-
-    venv.downloadAndInstallGameZip()
-
-
-def recreate_checkWithConfig(withconf):
-    if not withconf or not cfgloc.exists():
-        return False
-    try:
-        # Test if relative to venvpath. Raises ValueError if not.
-        cfgloc.relative_to(venv.path)
-    except ValueError:
-        print('Option "withConfig" specified but config not in venv. Config skipped.')
-        return False
-    return True
-
-
-def recreate(withconf, withsaves, withgameconf, source_tempdir: PurePath = None):
-    if not venv.path.is_dir():
-        raise Exception(f'Directory "{venv.path}" either doesn\'t exist or is not a directory.')
-    if venv.path == venv.path.parent:
-        raise Exception('Root directory can not be used for venvpath.')
-    if not venv.getLocalPath('Pymin/Pymin.py').exists():
-        raise Exception('venvpath does not look like it contains a valid Pymin virtual environment.')
-    withconf = recreate_checkWithConfig(withconf)
-    if source_tempdir is not None:
-        tempdir = source_tempdir
-    elif withconf or withsaves or withgameconf:
-        tempdir = Path(tempfile.mkdtemp())
-    try:
-        if withconf:
-            copyfile(cfgloc, tempdir / 'pymin.toml')
-        if withsaves:
-            copytree(venv.getLocalPath('Pymin/nimin_saves'), tempdir / 'nimin_saves')
-        if withgameconf:
-            copyfile(venv.getLocalPath('Pymin/Nimin_Prefs.toml'), tempdir / 'Nimin_Prefs.toml')
-        rmtree(venv.path)
-        with OverrideDev():
-            create()
-        if withconf:
-            copyfile(tempdir / 'pymin.toml', cfgloc)
-        if withsaves:
-            copytree(tempdir / 'nimin_saves', venv.getLocalPath('Pymin/nimin_saves'))
-        if withgameconf:
-            copyfile(tempdir / 'Nimin_Prefs.toml', venv.getLocalPath('Pymin/Nimin_Prefs.toml'))
-    except Exception as e:
-        msg = 'Warning: Failed to recreate venv. '
-        if tempdir is not None:
-            msg += f'Temp directory at "{tempdir}" that contains files specified with the "--with-*" arguments was not deleted to minimise data loss. '
-        # TODO: Try to recover
-        raise Exception(msg + 'Manual intervential is required.') from e
-    else:
-        if source_tempdir is None and tempdir is not None:
-            rmtree(tempdir)
-
-
-def updatePythonVersion():
-    tempdir = Path(tempfile.mkdtemp())
-    copytree(venv.getLocalPath('Pymin'), tempdir / 'Pymin')
-    try:
-        recreate(True, False, False, tempdir)
-    except Exception as e:
-        raise Exception(f'An error has occurred during the python version change process. The temp directory at "{tempdir}" contains all backed up files. Manual intervention is required.') from e
-    else:
-        rmtree(venv.getLocalPath('Pymin'))
-        copytree(tempdir / 'Pymin', venv.getLocalPath('Pymin'))
-        rmtree(tempdir)
-        config['pyInstalledVersion'] = platform.python_version()
-
-
 class TextObject:
     def __init__(self):
         self.text = StringIO()
@@ -418,6 +317,41 @@ class VenvRunner:
     def pipUninstall(self, *args):
         self.pip('uninstall', *args)
 
+    def create(self):
+        # Sets up the virtual environment
+        if self.path == self.path.parent:
+            raise Exception('Root directory can not be used for venvpath.')
+        print('Creating the environment...')
+
+        self.createLocalDirectory()  # Create directory
+
+        # Create virtual environment
+        if config['uvGlobal']:
+            subprocess.run(('uv', 'venv', self.path))
+        else:
+            subprocess.run(('python', '-m', 'venv', self.path))
+
+        # Create config
+        move = False
+        if (CURRENT_DIRECTORY / 'pymin.toml').exists() and self.path == DEFAULT_VENV_PATH:
+            inp = input('Would you like to move the existing config into the created venv? (y/N)').lower()
+            if inp == 'y':
+                move = True
+        global cfgloc
+        if move:
+            config['path'] = ''
+            cfgloc = self.getLocalPath('pymin.toml')
+            TOML.write(cfgloc, config)
+            (CURRENT_DIRECTORY / 'pymin.toml').unlink(missing_ok=True)
+        else:
+            config['path'] = str(self.path)
+
+        # Create game directory
+        self.createLocalDirectory('Pymin')
+        print('Done')
+
+        self.downloadAndInstallGameZip()
+
     def downloadAndInstallGameZip(self):
         # TODO: Don't upgrade game if the game version is the same as what is being installed
         if '--version' in sys.argv:
@@ -562,6 +496,68 @@ class VenvRunner:
         # TODO: This leaves behind an empty directory, find a way to safely remove it
         (self.path / memberName).move(self.path / 'nimin-ttk-theme')
         print('Extracted ttk theme')
+
+    def recreate_checkWithConfig(self, withconf):
+        if not withconf or not cfgloc.exists():
+            return False
+        try:
+            # Test if relative to venvpath. Raises ValueError if not.
+            cfgloc.relative_to(self.path)
+        except ValueError:
+            print('Option "withConfig" specified but config not in venv. Config skipped.')
+            return False
+        return True
+
+    def recreate(self, withconf, withsaves, withgameconf, source_tempdir: PurePath = None):
+        if not self.path.is_dir():
+            raise Exception(f'Directory "{self.path}" either doesn\'t exist or is not a directory.')
+        if self.path == self.path.parent:
+            raise Exception('Root directory can not be used for venvpath.')
+        if not self.getLocalPath('Pymin/Pymin.py').exists():
+            raise Exception('venvpath does not look like it contains a valid Pymin virtual environment.')
+        withconf = self.recreate_checkWithConfig(withconf)
+        if source_tempdir is not None:
+            tempdir = source_tempdir
+        elif withconf or withsaves or withgameconf:
+            tempdir = Path(tempfile.mkdtemp())
+        try:
+            if withconf:
+                copyfile(cfgloc, tempdir / 'pymin.toml')
+            if withsaves:
+                copytree(self.getLocalPath('Pymin/nimin_saves'), tempdir / 'nimin_saves')
+            if withgameconf:
+                copyfile(self.getLocalPath('Pymin/Nimin_Prefs.toml'), tempdir / 'Nimin_Prefs.toml')
+            rmtree(self.path)
+            with OverrideDev():
+                self.create()
+            if withconf:
+                copyfile(tempdir / 'pymin.toml', cfgloc)
+            if withsaves:
+                copytree(tempdir / 'nimin_saves', self.getLocalPath('Pymin/nimin_saves'))
+            if withgameconf:
+                copyfile(tempdir / 'Nimin_Prefs.toml', self.getLocalPath('Pymin/Nimin_Prefs.toml'))
+        except Exception as e:
+            msg = 'Warning: Failed to recreate venv. '
+            if tempdir is not None:
+                msg += f'Temp directory at "{tempdir}" that contains files specified with the "--with-*" arguments was not deleted to minimise data loss. '
+            # TODO: Try to recover
+            raise Exception(msg + 'Manual intervential is required.') from e
+        else:
+            if source_tempdir is None and tempdir is not None:
+                rmtree(tempdir)
+
+    def updatePythonVersion(self):
+        tempdir = Path(tempfile.mkdtemp())
+        copytree(self.getLocalPath('Pymin'), tempdir / 'Pymin')
+        try:
+            self.recreate(True, False, False, tempdir)
+        except Exception as e:
+            raise Exception(f'An error has occurred during the python version change process. The temp directory at "{tempdir}" contains all backed up files. Manual intervention is required.') from e
+        else:
+            rmtree(self.getLocalPath('Pymin'))
+            copytree(tempdir / 'Pymin', self.getLocalPath('Pymin'))
+            rmtree(tempdir)
+            config['pyInstalledVersion'] = platform.python_version()
 
 
 class ConfigUtils:
@@ -793,7 +789,7 @@ elif command == 'cfg-game' and hasVenv:
 elif command == 'install':
     if hasVenv and '--overwrite' not in arguments:
         raise Exception('"install" can not be used in an existing directory. Did you mean "update"?')
-    create()
+    venv.create()
 elif command == 'update' and hasVenv:
     doPythonUpdate = False
     # TODO: Remove config['isDevEnv'] check once this is no longer experimental
@@ -801,7 +797,7 @@ elif command == 'update' and hasVenv:
         answer = input('(Experimental) Python major version has changed. Would you like to switch this virtual environment to the new one? (y/N)')
         doPythonUpdate = answer.lower() == 'y'
     if doPythonUpdate:
-        updatePythonVersion()
+        venv.updatePythonVersion()
     else:
         venv.downloadAndInstallGameZip()
 elif command == 'run' and hasVenv:
@@ -809,7 +805,7 @@ elif command == 'run' and hasVenv:
 elif command == 'conv' and hasVenv:
     venv.runWithPython(venv.getLocalPath('Pymin/Pymin.py'), '--converter')
 elif command == 'recreate' and hasVenv:
-    recreate('--with-config' in arguments, '--with-saves' in arguments, '--with-game-config' in arguments)
+    venv.recreate('--with-config' in arguments, '--with-saves' in arguments, '--with-game-config' in arguments)
 elif command == 'uv' and hasVenv:
     if not (config['uvGlobal'] or config['uvLocal']):
         raise Exception('uv is not enabled.')
