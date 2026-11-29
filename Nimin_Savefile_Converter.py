@@ -2,7 +2,6 @@ import tkinter
 from tkinter import filedialog, ttk
 from miniamf import sol, amf3
 import xml.etree.ElementTree as xmletree
-from pathlib import Path
 from io import StringIO
 import os
 import sys
@@ -600,9 +599,13 @@ class CLI(Converter):
         if not os.path.isdir(dir):
             raise Exception('Provided path must be a directory')
         outputType = self.checkOutputFormat(outputType)
-        # TODO: Find a way to not use pathlib here
-        # TODO: Investigate using glob
-        files = [f for f in Path(dir).iterdir() if os.path.isfile(f) and os.path.splitext(f)[-1] in {'.xml', '.sol', '.nim', '.toml'} and os.path.splitext(f)[-1] != outputType]
+        files = set()
+        for f in os.listdir(dir):
+            f = os.path.join(dir, f)
+            ext = os.path.splitext(f)[-1]
+            if os.path.isfile(f) and ext in {'.xml', '.sol', '.nim', '.toml'} and ext != outputType:
+                files.add(f)
+
         self.command_many(outputType, files)
 
 
