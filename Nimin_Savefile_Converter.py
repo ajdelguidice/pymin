@@ -102,50 +102,47 @@ class TOML:
     readString = tomllib.loads
 
 
+class ThemeBindings:
+    def borderSet(event):
+        event.widget.configure(highlightcolor='#0074BE', highlightbackground='#0074BE')
+
+    def borderUnset(event):
+        event.widget.configure(highlightcolor='#000000', highlightbackground='#000000')
+
+    def backgroundSet(event):
+        event.widget.configure(background='#A1D9FD', activebackground='#A1D9FD')
+
+    def backgroundUnset(event):
+        event.widget.configure(background='#FFFFFF', activebackground='#FFFFFF')
+
+
 class ConvButton(tkinter.Button):
     def __init__(self, master, *args, **kwargs):
         super().__init__(master, *args, background='#FFFFFF', activebackground='#FFFFFF', highlightcolor='#000000', highlightbackground='#000000', **kwargs)
-        self.bind('<Enter>', self._borderSet)
-        self.bind('<Leave>', self._borderUnset)
-        self.bind('<Button-1>', self._backgroundSet)
-        self.bind('<ButtonRelease-1>', self._backgroundUnset)
-
-    def _borderSet(self, *args):
-        self['highlightcolor'] = '#0074BE'
-        self['highlightbackground'] = '#0074BE'
-
-    def _borderUnset(self, *args):
-        self['highlightcolor'] = '#000000'
-        self['highlightbackground'] = '#000000'
-
-    def _backgroundSet(self, *args):
-        self['background'] = '#A1D9FD'
-        self['activebackground'] = '#A1D9FD'
-
-    def _backgroundUnset(self, *args):
-        self['background'] = '#FFFFFF'
-        self['activebackground'] = '#FFFFFF'
+        self.bind('<Enter>', ThemeBindings.borderSet)
+        self.bind('<Leave>', ThemeBindings.borderUnset)
+        self.bind('<Button-1>', ThemeBindings.backgroundSet)
+        self.bind('<ButtonRelease-1>', ThemeBindings.backgroundUnset)
 
 
 class ConvEntry(tkinter.Entry):
     def __init__(self, master, *args, **kwargs):
-        super().__init__(master, *args, background='#FFFFFF', highlightcolor='#000000', highlightbackground='#000000', **kwargs)
-        self.bind('<Enter>', self._borderSet)
-        self.bind('<Leave>', self._borderUnset)
+        self._entryVar = tkinter.StringVar()
+        super().__init__(master, *args, background='#FFFFFF', highlightcolor='#000000', highlightbackground='#000000', textvariable=self._entryVar, **kwargs)
+        self.bind('<Enter>', ThemeBindings.borderSet)
+        self.bind('<Leave>', ThemeBindings.borderUnset)
 
-    def _borderSet(self, *args):
-        self['highlightcolor'] = '#0074BE'
-        self['highlightbackground'] = '#0074BE'
+    def set(self, value):
+        self._entryVar.set(value)
 
-    def _borderUnset(self, *args):
-        self['highlightcolor'] = '#000000'
-        self['highlightbackground'] = '#000000'
+    def get(self):
+        return self._entryVar.get()
 
 
 class FileEntry(tkinter.Frame):
     @property
     def file(self):
-        return self.entryvar.get()
+        return self.entry.get()
 
     @property
     def type(self):
@@ -159,9 +156,9 @@ class FileEntry(tkinter.Frame):
         self.label = tkinter.Label(self, text=text, font=MAIN_FONT, background='#FFFFFF')
         self.label.place(x=0, y=0, height=24)
 
-        self.entryvar = tkinter.StringVar()
-        self.entry = ConvEntry(self, textvariable=self.entryvar)
+        self.entry = ConvEntry(self)
         self.entry.place(x=0, y=24, width=296, height=24, anchor='nw')
+
         self.button = ConvButton(self, command=self.chooseFile, image=icon)
         self.button.place(x=296, y=24, width=24, height=24, anchor='nw')
 
@@ -524,9 +521,6 @@ class Converter:
 
 
 class CLI(Converter):
-    def __init__(self):
-        self._multifile = True
-
     @staticmethod
     def checkOutputFormat(outformat):
         if outformat in {'.xml', '.sol', '.nim', '.toml'}:
@@ -553,19 +547,10 @@ class CLI(Converter):
     def checkOutputFile(file):
         CLI.checkFile(file)
 
-    def doSuccess(self):
-        if self._multifile:
-            # Don't do anything in this case because multifile converts don't
-            # announce individual success
-            ...
-        else:
-            print('Success')
-
     def doFailure(self, message):
         raise Exception(message)
 
     def command_single(self, inputFile, output):
-        self._multifile = False
         inputFile = os.path.realpath(inputFile)
         CLI.checkInputFile(inputFile)
         temp = os.path.splitext(inputFile)
@@ -585,6 +570,7 @@ class CLI(Converter):
                 print('Aborted')
                 exit()
         self.convertSave(inputFile, inputType, outputFile, outputType)
+        print('Done')
 
     def command_many(self, outputType, files):
         if not outputType.startswith('.'):
@@ -615,6 +601,7 @@ class CLI(Converter):
             raise Exception('Provided path must be a directory')
         outputType = self.checkOutputFormat(outputType)
         # TODO: Find a way to not use pathlib here
+        # TODO: Investigate using glob
         files = [f for f in Path(dir).iterdir() if os.path.isfile(f) and os.path.splitext(f)[-1] in {'.xml', '.sol', '.nim', '.toml'} and os.path.splitext(f)[-1] != outputType]
         self.command_many(outputType, files)
 
