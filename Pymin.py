@@ -2886,6 +2886,9 @@ class WikiPages:
     def getRecipeTag(ID: int) -> str:
         return f'<a href="call_args://Recipe&{ID}">{RECIPE_STATS[ID].longName}</a>'
 
+    def getHairstyleTag(ID: int) -> str:
+        return f'<a href="call_args://Hairstyle&{ID}">{HAIRSTYLE_STATS[ID].name}</a>'
+
     def Basic(Num: int) -> str:
         if Num == 0:
             tempStr = "<b><u>This wiki is a work in progress, some information is still missing.</u></b>\n\nWelcome to the Pymin wiki\n\nDouble-click on the tabs in the menu bar or use keyboard navigation to get get started. For detailed keyboard hotkeys, navigate to <a href='call_args://Basic&4'>Basics-&gt;Hotkeys</a>."
@@ -3327,6 +3330,10 @@ class WikiPages:
         if ID == Clothes.BOUNCY_BRA:
             return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
 
+    def Hairstyle(ID: int) -> str:
+        HairstyleItem = HAIRSTYLE_STATS[ID]
+        return f"<u>{HairstyleItem.name}</u>\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
+
     def Enemy(ID: int) -> str:
         if ID == -10:
             return "<u>Enemy Name</u>\nEnemy ID: #\n\n<u>Enemy Description</u>\nDesc\n\n<u>Base Stats</u>\nBaseStats\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
@@ -3520,7 +3527,7 @@ class WikiPages:
                 for j in RANGE9_BUTTON_MAP:
                     ID = Salon.ID(i, j)
                     if ID != -1:
-                        tempStr += f'\n{HAIRSTYLE_STATS[ID].name}'
+                        tempStr += f'\n{WikiPages.getHairstyleTag(ID)}'
             return tempStr
         if Num == 5:
             tempStr = "<u>Tailor</u>\n\n<u>Description</u>\nThis is the Tailor where you can buy clothes. The list of clothes that can be bought is bellow."
@@ -3930,6 +3937,23 @@ WIKI_MENUS = frozendict({
         'Camisole': ('Clothes', Clothes.CAMISOLE),
         'Training Suit': ('Clothes', Clothes.TRAINING_SUIT),
         'Bouncy Bra': ('Clothes', Clothes.BOUNCY_BRA)
+    }),
+    'Hairstyles': frozendict({
+        'None': ('Hairstyle', Hairstyle.NONE),
+        'Wavy': ('Hairstyle', Hairstyle.WAVY),
+        'Pigtail': ('Hairstyle', Hairstyle.PIGTAIL),
+        'Ponytail': ('Hairstyle', Hairstyle.PONYTAIL),
+        'Straight': ('Hairstyle', Hairstyle.STRAIGHT),
+        'Buzzcut': ('Hairstyle', Hairstyle.BUZZCUT),
+        'Mohawk': ('Hairstyle', Hairstyle.MOHAWK),
+        'Bun': ('Hairstyle', Hairstyle.BUN),
+        'Curly': ('Hairstyle', Hairstyle.CURLY),
+        'B Pigtail': ('Hairstyle', Hairstyle.BRAIDED_PIGTAIL),
+        'B Ponytail': ('Hairstyle', Hairstyle.BRAIDED_PONYTAIL),
+        'Braided': ('Hairstyle', Hairstyle.BRAIDED),
+        'Spiky': ('Hairstyle', Hairstyle.SPIKY),
+        'Emo': ('Hairstyle', Hairstyle.EMO),
+        'Afro': ('Hairstyle', Hairstyle.AFRO)
     }),
     'Enemies': frozendict({
         'Test Enemy': ('Enemy', Enemy.TEST_ENEMY),
