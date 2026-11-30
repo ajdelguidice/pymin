@@ -816,37 +816,220 @@ class RecipeStatsItem(GenericStatsItem):
         return f'DIFFICULTY ERROR {self.level}'
 
     @property
+    def learn(self):
+        func = self.get('learn')
+        if func is None:
+            return lambda player: None
+        return func
+
+    @property
     def difficultyDescription(self):
         return f'Alchemy difficulty: {self.difficultyName}'
 
 
 RECIPE_STATS = GameStatsContainer('RECIPE', {
     0: RecipeStatsItem(),
-    Recipe.LUST_DRAFT: RecipeStatsItem(name='R: LustDraft', longName="Recipe: Lust Draft", value=20, level=AlchemyLevel.SIMPLE, creates=Item.LUST_DRAFT, description="For those who need a boost in the bedroom."),
-    Recipe.REJUV_POT: RecipeStatsItem(name='R: RejuvPot', longName="Recipe: Rejuvenation Potion", value=25, level=AlchemyLevel.SIMPLE, creates=Item.REJUV_POT, description="Useful for soothing what ailes you."),
-    Recipe.EXP_PREG: RecipeStatsItem(name='R: ExpPreg', longName="Recipe: Express Pregnancy Potion", value=25, level=AlchemyLevel.SIMPLE, creates=Item.EXP_PREG, description="Helps quicken the gestation period."),
-    Recipe.BALL_SWELL: RecipeStatsItem(name='R: BallSwell', longName="Recipe: Ball Sweller", value=20, level=AlchemyLevel.SIMPLE, creates=Item.BALL_SWELLER, description="Gives your nuts a jump in their production."),
-    Recipe.S_LUST_DRAFT: RecipeStatsItem(name='R: SLustDraft', longName="Recipe: Superior Lust Draft", value=35, level=AlchemyLevel.COMPLEX, creates=Item.S_LUST_DRAFT, description="For when you've got a long night ahead with your spouse."),
-    Recipe.S_REJUV_POT: RecipeStatsItem(name='R: SRejuvPot', longName="Recipe: Superior Rejuvenation Potion", value=40, level=AlchemyLevel.COMPLEX, creates=Item.S_REJUV_POT, description="Greatly soothes your ailments."),
-    Recipe.S_EXP_PREG: RecipeStatsItem(name='R: SExpPreg', longName="Recipe: Superior Express Pregnancy Potion", value=35, level=AlchemyLevel.COMPLEX, creates=Item.S_EXP_PREG, description="Because that baby just needs to get out."),
-    Recipe.S_BALL_SWELL: RecipeStatsItem(name='R: SBallSwell', longName="Recipe: Superior Ball Sweller", value=30, level=AlchemyLevel.COMPLEX, creates=Item.S_BALL_SWELLER, description="If you like that swollen, achy, full of seed feeling, this is what you want."),
-    Recipe.GEN_SWAP: RecipeStatsItem(name='R: GenSwap', longName="Recipe: Gender Swap Potion", value=45, level=AlchemyLevel.COMPLEX, creates=Item.GEN_SWAP, description="Don't like your current path in life? This will help start you off from a new perspective."),
-    Recipe.MASO_POT: RecipeStatsItem(name='R: MasoPot', longName="Recipe: Masochism Potion", value=45, level=AlchemyLevel.COMPLEX, creates=Item.MASO_POT, description="Makes some the pain feel pleasurable instead."),
-    Recipe.BABY_FREE: RecipeStatsItem(name='R: BabyFree', longName="Recipe: Baby Free Potion", value=40, level=AlchemyLevel.COMPLEX, creates=Item.BABY_FREE, description="A good contraceptive."),
-    Recipe.POT_POT: RecipeStatsItem(name='R: PotPot', longName="Recipe: Potency Potion", value=45, level=AlchemyLevel.COMPLEX, creates=Item.POT_POT, description="Makes your testicles more efficient in their duties."),
-    Recipe.S_GEN_SWAP: RecipeStatsItem(name='R: SGenSwap', longName="Recipe: Superior Gender Swap Potion", value=60, level=AlchemyLevel.ADVANCED, creates=Item.S_GEN_SWAP, description="For when you're bored and wanna try out something new."),
-    Recipe.S_MASO_POT: RecipeStatsItem(name='R: SMasoPot', longName="Recipe: Superior Masochism Potion", value=70, level=AlchemyLevel.ADVANCED, creates=Item.S_MASO_POT, description="Really helps take on the big fellas; all that soreness will be delightful instead."),
-    Recipe.S_BABY_FREE: RecipeStatsItem(name='R: SBabyFree', longName="Recipe: Superior Baby Free Potion", value=55, level=AlchemyLevel.ADVANCED, creates=Item.S_BABY_FREE, description="Necessary in Siz'Calit."),
-    Recipe.S_POT_POT: RecipeStatsItem(name='R: SPotPot', longName="Recipe: Superior Potency Potion", value=65, level=AlchemyLevel.ADVANCED, creates=Item.S_POT_POT, description="Helps make sure you absolutely fertilize all those eggs with a good coating."),
-    Recipe.MILK_SUPPRESS: RecipeStatsItem(name='R: MilkSuppress', longName="Recipe: Milk Suppressant", value=35, level=AlchemyLevel.COMPLEX, creates=Item.MILK_SUPPRESS, description="Sometimes all that leaking can be a bit of a nuisance... So, they came up with this!"),
-    Recipe.BLONDIE: RecipeStatsItem(name='R: Blondie', longName="Recipe: Blonde Dye", level=AlchemyLevel.SIMPLE, creates=Item.BLONDE_DYE),
-    Recipe.PUSS_JUICE: RecipeStatsItem(name='R: PussJuice', longName="Recipe: Pussy Juice", level=AlchemyLevel.ADVANCED, creates=Item.PUSS_JUICE),
-    Recipe.BLACK_DYE: RecipeStatsItem(name='R: BlackDye', longName="Recipe: Black Dye", level=AlchemyLevel.COMPLEX, creates=Item.BLACK_DYE),
-    Recipe.RED_DYE: RecipeStatsItem(name='R: RedDye', longName="Recipe: Red Dye", level=AlchemyLevel.ADVANCED, creates=Item.RED_DYE),
-    Recipe.PHEROMONE: RecipeStatsItem(name='R: Pheromone', longName="Recipe: Pheromone", level=AlchemyLevel.ADVANCED, creates=Item.PHEROMONE),
-    Recipe.REDUC_REDUC: RecipeStatsItem(name='R: ReducReduc', longName="Recipe: Reduced Reduction", level=AlchemyLevel.SIMPLE, creates=Item.REDUC_REDUC),
-    Recipe.MALE_ENHANCE: RecipeStatsItem(name='R: MaleEnhance', longName="Recipe: Male Enhancement Drug", level=AlchemyLevel.SIMPLE, creates=Item.MALE_ENHANCE),
-    Recipe.BAZOOMBA: RecipeStatsItem(name='R: Bazoomba', longName="Recipe: Bazoomba!", level=AlchemyLevel.ADVANCED, creates=Item.BAZOOMBA)
+    Recipe.LUST_DRAFT: RecipeStatsItem(
+        name='R: LustDraft',
+        longName="Recipe: Lust Draft",
+        value=20,
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.LUST_DRAFT,
+        learn=lambda player: setattr(player, 'knowLustDraft', True),
+        description="For those who need a boost in the bedroom."
+    ),
+    Recipe.REJUV_POT: RecipeStatsItem(
+        name='R: RejuvPot',
+        longName="Recipe: Rejuvenation Potion",
+        value=25,
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.REJUV_POT,
+        learn=lambda player: setattr(player, 'knowRejuvPot', True),
+        description="Useful for soothing what ailes you."
+    ),
+    Recipe.EXP_PREG: RecipeStatsItem(
+        name='R: ExpPreg',
+        longName="Recipe: Express Pregnancy Potion",
+        value=25,
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.EXP_PREG,
+        learn=lambda player: setattr(player, 'knowExpPreg', True),
+        description="Helps quicken the gestation period."
+    ),
+    Recipe.BALL_SWELL: RecipeStatsItem(
+        name='R: BallSwell',
+        longName="Recipe: Ball Sweller",
+        value=20,
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.BALL_SWELLER,
+        learn=lambda player: setattr(player, 'knowBallSwell', True),
+        description="Gives your nuts a jump in their production."
+    ),
+    Recipe.S_LUST_DRAFT: RecipeStatsItem(
+        name='R: SLustDraft',
+        longName="Recipe: Superior Lust Draft",
+        value=35,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.S_LUST_DRAFT,
+        learn=lambda player: setattr(player, 'knowSLustDraft', True),
+        description="For when you've got a long night ahead with your spouse."
+    ),
+    Recipe.S_REJUV_POT: RecipeStatsItem(
+        name='R: SRejuvPot',
+        longName="Recipe: Superior Rejuvenation Potion",
+        value=40,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.S_REJUV_POT,
+        learn=lambda player: setattr(player, 'knowSRejuvPot', True),
+        description="Greatly soothes your ailments."
+    ),
+    Recipe.S_EXP_PREG: RecipeStatsItem(
+        name='R: SExpPreg',
+        longName="Recipe: Superior Express Pregnancy Potion",
+        value=35,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.S_EXP_PREG,
+        learn=lambda player: setattr(player, 'knowSExpPreg', True),
+        description="Because that baby just needs to get out."
+    ),
+    Recipe.S_BALL_SWELL: RecipeStatsItem(
+        name='R: SBallSwell',
+        longName="Recipe: Superior Ball Sweller",
+        value=30,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.S_BALL_SWELLER,
+        learn=lambda player: setattr(player, 'knowSBallSwell', True),
+        description="If you like that swollen, achy, full of seed feeling, this is what you want."
+    ),
+    Recipe.GEN_SWAP: RecipeStatsItem(
+        name='R: GenSwap',
+        longName="Recipe: Gender Swap Potion",
+        value=45,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.GEN_SWAP,
+        learn=lambda player: setattr(player, 'knowGenSwap', True),
+        description="Don't like your current path in life? This will help start you off from a new perspective."
+    ),
+    Recipe.MASO_POT: RecipeStatsItem(
+        name='R: MasoPot',
+        longName="Recipe: Masochism Potion",
+        value=45,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.MASO_POT,
+        learn=lambda player: setattr(player, 'knowMasoPot', True),
+        description="Makes some the pain feel pleasurable instead."
+    ),
+    Recipe.BABY_FREE: RecipeStatsItem(
+        name='R: BabyFree',
+        longName="Recipe: Baby Free Potion",
+        value=40,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.BABY_FREE,
+        learn=lambda player: setattr(player, 'knowBabyFree', True),
+        description="A good contraceptive."
+    ),
+    Recipe.POT_POT: RecipeStatsItem(
+        name='R: PotPot',
+        longName="Recipe: Potency Potion",
+        value=45,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.POT_POT,
+        learn=lambda player: setattr(player, 'knowPotPot', True),
+        description="Makes your testicles more efficient in their duties."
+    ),
+    Recipe.S_GEN_SWAP: RecipeStatsItem(
+        name='R: SGenSwap',
+        longName="Recipe: Superior Gender Swap Potion",
+        value=60,
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.S_GEN_SWAP,
+        learn=lambda player: setattr(player, 'knowSGenSwap', True),
+        description="For when you're bored and wanna try out something new."
+    ),
+    Recipe.S_MASO_POT: RecipeStatsItem(
+        name='R: SMasoPot',
+        longName="Recipe: Superior Masochism Potion",
+        value=70,
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.S_MASO_POT,
+        learn=lambda player: setattr(player, 'knowSMasoPot', True),
+        description="Really helps take on the big fellas; all that soreness will be delightful instead."
+    ),
+    Recipe.S_BABY_FREE: RecipeStatsItem(
+        name='R: SBabyFree',
+        longName="Recipe: Superior Baby Free Potion",
+        value=55,
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.S_BABY_FREE,
+        learn=lambda player: setattr(player, 'knowSBabyFree', True),
+        description="Necessary in Siz'Calit."
+    ),
+    Recipe.S_POT_POT: RecipeStatsItem(
+        name='R: SPotPot',
+        longName="Recipe: Superior Potency Potion",
+        value=65,
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.S_POT_POT,
+        learn=lambda player: setattr(player, 'knowSPotPot', True),
+        description="Helps make sure you absolutely fertilize all those eggs with a good coating."
+    ),
+    Recipe.MILK_SUPPRESS: RecipeStatsItem(
+        name='R: MilkSuppress',
+        longName="Recipe: Milk Suppressant",
+        value=35,
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.MILK_SUPPRESS,
+        learn=lambda player: setattr(player, 'knowMilkSuppress', True),
+        description="Sometimes all that leaking can be a bit of a nuisance... So, they came up with this!"
+    ),
+    Recipe.BLONDIE: RecipeStatsItem(
+        name='R: Blondie',
+        longName="Recipe: Blonde Dye",
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.BLONDE_DYE
+    ),
+    Recipe.PUSS_JUICE: RecipeStatsItem(
+        name='R: PussJuice',
+        longName="Recipe: Pussy Juice",
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.PUSS_JUICE
+    ),
+    Recipe.BLACK_DYE: RecipeStatsItem(
+        name='R: BlackDye',
+        longName="Recipe: Black Dye",
+        level=AlchemyLevel.COMPLEX,
+        creates=Item.BLACK_DYE
+    ),
+    Recipe.RED_DYE: RecipeStatsItem(
+        name='R: RedDye',
+        longName="Recipe: Red Dye",
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.RED_DYE
+    ),
+    Recipe.PHEROMONE: RecipeStatsItem(
+        name='R: Pheromone',
+        longName="Recipe: Pheromone",
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.PHEROMONE
+    ),
+    Recipe.REDUC_REDUC: RecipeStatsItem(
+        name='R: ReducReduc',
+        longName="Recipe: Reduced Reduction",
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.REDUC_REDUC
+    ),
+    Recipe.MALE_ENHANCE: RecipeStatsItem(
+        name='R: MaleEnhance',
+        longName="Recipe: Male Enhancement Drug",
+        level=AlchemyLevel.SIMPLE,
+        creates=Item.MALE_ENHANCE
+    ),
+    Recipe.BAZOOMBA: RecipeStatsItem(
+        name='R: Bazoomba',
+        longName="Recipe: Bazoomba!",
+        level=AlchemyLevel.ADVANCED,
+        creates=Item.BAZOOMBA
+    )
 })
 
 
@@ -12197,7 +12380,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             if (Apothecary.ID(self.currentZone, self.buy, self) >= 200):
                                 self.addManyItem(Apothecary.ID(self.currentZone, self.buy, self), tempInt)
                             else:
-                                self.apothLearn(Apothecary.ID(self.currentZone, self.buy, self))
+                                RECIPE_STATS[Apothecary.ID(self.currentZone, self.buy, self)].learn(self)
                             self.doProcess()
                 self.doListen = doListen
             elif (self.buttonChoice == 12):
@@ -12206,42 +12389,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.doReturn()
         self.doListen = doListen
-
-    def apothLearn(self, ID: int):
-        if ID == Recipe.LUST_DRAFT:
-            self.knowLustDraft = True
-        if ID == Recipe.REJUV_POT:
-            self.knowRejuvPot = True
-        if ID == Recipe.EXP_PREG:
-            self.knowExpPreg = True
-        if ID == Recipe.BALL_SWELL:
-            self.knowBallSwell = True
-        if ID == Recipe.S_LUST_DRAFT:
-            self.knowSLustDraft = True
-        if ID == Recipe.S_REJUV_POT:
-            self.knowSRejuvPot = True
-        if ID == Recipe.S_EXP_PREG:
-            self.knowSExpPreg = True
-        if ID == Recipe.S_BALL_SWELL:
-            self.knowSBallSwell = True
-        if ID == Recipe.GEN_SWAP:
-            self.knowGenSwap = True
-        if ID == Recipe.MASO_POT:
-            self.knowMasoPot = True
-        if ID == Recipe.BABY_FREE:
-            self.knowBabyFree = True
-        if ID == Recipe.POT_POT:
-            self.knowPotPot = True
-        if ID == Recipe.S_GEN_SWAP:
-            self.knowSGenSwap = True
-        if ID == Recipe.S_MASO_POT:
-            self.knowSMasoPot = True
-        if ID == Recipe.S_BABY_FREE:
-            self.knowSBabyFree = True
-        if ID == Recipe.S_POT_POT:
-            self.knowSPotPot = True
-        if ID == Recipe.MILK_SUPPRESS:
-            self.knowMilkSuppress = True
 
     def doSalon(self):
         self.buy = 0
