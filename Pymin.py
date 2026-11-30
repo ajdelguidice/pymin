@@ -2304,7 +2304,8 @@ class Apothecary:
 
 class Salon:
     def ID(currentZone: int, choice: int) -> int:
-        # TODO: Fix this not working by using -1 as the fallback instead
+        if choice == 11:
+            return Hairstyle.NONE
         if currentZone == Zone.SOFTLIK:
             if choice == 1:
                 return Hairstyle.WAVY
@@ -2395,7 +2396,7 @@ class Salon:
                 return Hairstyle.WAVY
             if choice == 9:
                 return Hairstyle.STRAIGHT
-        return Hairstyle.NONE
+        return -1
 
 
 class Tailor:
@@ -2869,6 +2870,7 @@ class WikiPageObject:
 
 
 class WikiPages:
+    # TODO: Add pages for hairstyles
     '''
     Wiki links should be in the format href='call_args://<topic>&<pagenumber>'
     # TODO: Figure out a way to make links like 'call://Pymin.mainobject.wiki.toPage&Town&1'
@@ -3517,7 +3519,7 @@ class WikiPages:
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
                     ID = Salon.ID(i, j)
-                    if ID != 0:
+                    if ID != -1:
                         tempStr += f'\n{HAIRSTYLE_STATS[ID].name}'
             return tempStr
         if Num == 5:
@@ -12409,21 +12411,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         dlist = [10]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            if i != 10:
-                tempDict[i] = HAIRSTYLE_STATS[Salon.ID(self.currentZone, i)].name
+            ID = Salon.ID(self.currentZone, i)
+            if ID != -1:
+                tempDict[i] = HAIRSTYLE_STATS[ID].name
         self.outputMainText("Click on a hairstyle to view a description of the hairstyle. If you would like to purchase it, click the Buy button.\n\nNote: Buying hairstyles automatically replaces your current hairstyle. You cannot sell hairstyles.", True)
         self.doButtonChoices(tempDict)
         self.disableSelectedButtons(dlist)
 
         def doListen():
-            # TODO: Fix this by using -1 instead
-            # NOTE: The != 0 check is commented out because 0 is a valid hairstyle
-            if (self.buttonChoice not in {4, 8, 12}):  # and Salon.ID(self.currentZone, self.buttonChoice) != 0):
+            if (Salon.ID(self.currentZone, self.buttonChoice) != -1):
                 self.buyID = Salon.ID(self.currentZone, self.buttonChoice)
                 self.buyItem = HAIRSTYLE_STATS[self.buyID]
 
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != -1):
                 self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != 0):
+            elif (self.buttonChoice == 4 and self.buyID != -1):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 self.buttonConfirm()
 
