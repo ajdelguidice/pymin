@@ -2301,19 +2301,10 @@ class Apothecary:
             return ITEM_STATS[ID].name
         return RECIPE_STATS[ID].name
 
-    def itemValue(ID: int) -> int:
-        if (ID >= 200):
-            return ITEM_STATS[ID].value
-        return RECIPE_STATS[ID].value
-
-    def itemDescription(ID: int) -> str:
-        if (ID >= 200):
-            return ITEM_STATS[ID].longDescription
-        return RECIPE_STATS[ID].longDescription
-
 
 class Salon:
     def ID(currentZone: int, choice: int) -> int:
+        # TODO: Fix this not working by using -1 as the fallback instead
         if currentZone == Zone.SOFTLIK:
             if choice == 1:
                 return Hairstyle.WAVY
@@ -5293,6 +5284,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         # Temp variables
         self.buy = 0
+        self.buyID = 0
+        self.buyItem = None
 
         # bag
         self.bag = PlayerItemContainer()
@@ -12071,7 +12064,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doListen = doListen
 
     def doShop(self):
-        self.buy = 0
+        self.buyID = 0
+        self.buyItem = None
+
         self.tempBagPage = 1
         self.inShop = True
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
@@ -12086,23 +12081,26 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.disableSelectedButtons(dlist)
 
         def doListen():
-            if (self.buttonChoice not in {4, 8, 12} and Shop.ID(self.currentZone, self.buttonChoice) != 0):
-                self.outputMainText(f"{ITEM_STATS[Shop.ID(self.currentZone, self.buttonChoice)].longDescription}\n\nCost: {3 * ITEM_STATS[Shop.ID(self.currentZone, self.buttonChoice)].value} coins.", True)
-                self.buy = self.buttonChoice
-            elif (self.buttonChoice == 4 and self.buy != 0):
-                self.outputMainText(f"\n\nAre you sure you would like to buy {ITEM_STATS[Shop.ID(self.currentZone, self.buy)].name}?")
-                if (ITEM_STATS[Shop.ID(self.currentZone, self.buy)].stackMax > 1):
+            if (Shop.ID(self.currentZone, self.buttonChoice) != 0):
+                self.buyID = Shop.ID(self.currentZone, self.buttonChoice)
+                self.buyItem = ITEM_STATS[self.buyID]
+
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+                self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
+            elif (self.buttonChoice == 4 and self.buyID != 0):
+                self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
+                if (self.buyItem.stackMax > 1):
                     buttonlist = ButtonList(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1)
                     tempDict = {1: "Buy 1", 2: "Buy 2", 3: "Buy 5", 12: "Nevermind"}
-                    self.doMainText(f"\n\nThis item can be bought in the following quantities: 1 for {3 * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value} coins, 2 for {6 * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value} coins, 5 for {15 * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value} coins")
-                    if (ITEM_STATS[Shop.ID(self.currentZone, self.buy)].stackMax >= 10):
+                    self.doMainText(f"\n\nThis item can be bought in the following quantities: 1 for {3 * self.buyItem.value} coins, 2 for {6 * self.buyItem.value} coins, 5 for {15 * self.buyItem.value} coins")
+                    if (self.buyItem.stackMax >= 10):
                         buttonlist[9] = 1
                         tempDict[9] = "Buy 10"
-                        self.doMainText(f", 10 for {30 * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value} coins")
-                    if (ITEM_STATS[Shop.ID(self.currentZone, self.buy)].stackMax >= 15):
+                        self.doMainText(f", 10 for {30 * self.buyItem.value} coins")
+                    if (self.buyItem.stackMax >= 15):
                         buttonlist[10] = 1
                         tempDict[10] = "Buy 15"
-                        self.doMainText(f", 15 for {45 * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value} coins")
+                        self.doMainText(f", 15 for {45 * self.buyItem.value} coins")
                     self.outputMainText(".")
                     self.showButtons(buttonlist)
                     self.doButtonChoices(tempDict)
@@ -12126,28 +12124,28 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             tempInt = 10
                         elif (self.buttonChoice == 10):
                             tempInt = 15
-                        if (self.coin < 3 * tempInt * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value):
-                            self.doMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * tempInt * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value - self.coin} more coins to purchase ", True)
+                        if (self.coin < 3 * tempInt * self.buyItem.value):
+                            self.doMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * tempInt * self.buyItem.value - self.coin} more coins to purchase ", True)
                             if (tempInt > 1):
-                                self.doMainText(f"{tempInt}x {ITEM_STATS[Shop.ID(self.currentZone, self.buy)].name}.")
+                                self.doMainText(f"{tempInt}x {self.buyItem.name}.")
                             else:
-                                self.doMainText(f"{ITEM_STATS[Shop.ID(self.currentZone, self.buy)].name}.")
+                                self.doMainText(f"{self.buyItem.name}.")
                             self.displayMainText()
                             self.doNext()
 
                             def doListen():
                                 self.doShop()
                             self.doListen = doListen
-                        elif (self.bag.hasItem(Shop.ID(self.currentZone, self.buy)) and not ITEM_STATS[Shop.ID(self.currentZone, self.buy)].isConsumable):
-                            self.outputMainText(f"Sorry, but you cannot buy {ITEM_STATS[Shop.ID(self.currentZone, self.buy)].name} if you already have one. Please choose something else.", True)
+                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.isConsumable):
+                            self.outputMainText(f"Sorry, but you cannot buy {self.buyItem.name} if you already have one. Please choose something else.", True)
                             self.doNext()
 
                             def doListen():
                                 self.doShop()
                             self.doListen = doListen
                         else:
-                            self.addManyItem(Shop.ID(self.currentZone, self.buy), tempInt)
-                            self.doCoin(-3 * tempInt * ITEM_STATS[Shop.ID(self.currentZone, self.buy)].value)
+                            self.addManyItem(self.buyID, tempInt)
+                            self.doCoin(-3 * tempInt * self.buyItem.value)
                             self.doProcess()
                 self.doListen = doListen
             elif (self.buttonChoice == 8):
@@ -12232,7 +12230,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doListen = doListen
 
     def doDyeShop(self):
-        self.buy = 0
+        self.buyID = 0
+        self.buyItem = None
+
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
         dlist = []
@@ -12245,25 +12245,28 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.disableSelectedButtons(dlist)
 
         def doListen():
-            if (self.buttonChoice not in {4, 8, 12} and DyeShop.ID(self.buttonChoice) != 0):
-                self.outputMainText(f"{ITEM_STATS[DyeShop.ID(self.buttonChoice)].longDescription}\n\nCost: {3 * ITEM_STATS[DyeShop.ID(self.buttonChoice)].value} coins.", True)
-                self.buy = self.buttonChoice
-            elif (self.buttonChoice == 4 and self.buy != 0):
-                self.outputMainText(f"\n\nAre you sure you would like to buy {ITEM_STATS[DyeShop.ID(self.buy)].name}?")
+            if (DyeShop.ID(self.buttonChoice) != 0):
+                self.buyID = DyeShop.ID(self.buttonChoice)
+                self.buyItem = ITEM_STATS[self.buyID]
+
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+                self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
+            elif (self.buttonChoice == 4 and self.buyID != 0):
+                self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 self.buttonConfirm()
 
                 def doListen():
                     if (self.buttonChoice == 6):
-                        if (self.coin < 3 * ITEM_STATS[DyeShop.ID(self.buy)].value):
-                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * ITEM_STATS[DyeShop.ID(self.buy)].value - self.coin} more coins to purchase{ITEM_STATS[DyeShop.ID(self.buy)].name}.", True)
+                        if (self.coin < 3 * self.buyItem.value):
+                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * self.buyItem.value - self.coin} more coins to purchase {self.buyItem.name}.", True)
                             self.doNext()
 
                             def doListen():
                                 self.doDyeShop()
                             self.doListen = doListen
                         else:
-                            self.itemAdd(DyeShop.ID(self.buy))
-                            self.doCoin(-3 * ITEM_STATS[DyeShop.ID(self.buy)].value)
+                            self.itemAdd(self.buyID)
+                            self.doCoin(-3 * self.buyItem.value)
                             self.doProcess()
                     else:
                         self.doDyeShop()
@@ -12303,7 +12306,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doListen = doListen
 
     def doApothecary(self):
-        self.buy = 0
+        self.buyID = 0
+        self.buyItem = None
+
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         dlist = []
         tempDict = {4: "Buy", 12: "Return"}
@@ -12316,23 +12321,29 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.disableSelectedButtons(dlist)
 
         def doListen():
-            if (self.buttonChoice not in {4, 8, 12} and Apothecary.ID(self.currentZone, self.buttonChoice, self) != 0):
-                self.outputMainText(f"{Apothecary.itemDescription(Apothecary.ID(self.currentZone, self.buttonChoice, self))}\n\nCost: {3 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buttonChoice, self))} coins.", True)
-                self.buy = self.buttonChoice
-            elif (self.buttonChoice == 4 and self.buy != 0):
-                self.outputMainText(f"\n\nAre you sure you would like to buy {Apothecary.itemName(Apothecary.ID(self.currentZone, self.buy, self))}?")
-                if (Apothecary.ID(self.currentZone, self.buy, self) >= 200 and ITEM_STATS[Apothecary.ID(self.currentZone, self.buy, self)].stackMax > 1):
+            if (Apothecary.ID(self.currentZone, self.buttonChoice, self) != 0):
+                self.buyID = Apothecary.ID(self.currentZone, self.buttonChoice, self)
+                if (self.buyID >= 200):
+                    self.buyItem = ITEM_STATS[self.buyID]
+                else:
+                    self.buyItem = RECIPE_STATS[self.buyID]
+
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+                self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
+            elif (self.buttonChoice == 4 and self.buyID != 0):
+                self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
+                if (self.buyID >= 200 and self.buyItem.stackMax > 1):
                     buttonlist = ButtonList(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1)
                     tempDict = {1: "Buy 1", 2: "Buy 2", 3: "Buy 5", 12: "Nevermind"}
-                    self.doMainText(f"\n\nThis item can be bought in the following quantities: 1 for {3 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))} coins, 2 for {6 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))} coins, 5 for {15 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))} coins")
-                    if (ITEM_STATS[Apothecary.ID(self.currentZone, self.buy, self)].stackMax >= 10):
+                    self.doMainText(f"\n\nThis item can be bought in the following quantities: 1 for {3 * self.buyItem.value} coins, 2 for {6 * self.buyItem.value} coins, 5 for {15 * self.buyItem.value} coins")
+                    if (self.buyItem.stackMax >= 10):
                         tempDict[9] = "Buy 10"
                         buttonlist[9] = 1
-                        self.doMainText(f", 10 for {30 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))} coins")
-                    if (ITEM_STATS[Apothecary.ID(self.currentZone, self.buy, self)].stackMax >= 15):
+                        self.doMainText(f", 10 for {30 * self.buyItem.value} coins")
+                    if (self.buyItem.stackMax >= 15):
                         tempDict[10] = "Buy 15"
                         buttonlist[10] = 1
-                        self.doMainText(f", 15 for {45 * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))} coins")
+                        self.doMainText(f", 15 for {45 * self.buyItem.value} coins")
                     self.outputMainText(".")
                     self.showButtons(buttonlist)
                     self.doButtonChoices(tempDict)
@@ -12356,31 +12367,31 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             tempInt = 10
                         elif self.buttonChoice == 10:
                             tempInt = 15
-                        if (self.coin < 3 * tempInt * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self))):
-                            self.doMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * tempInt * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self)) - self.coin} more coins to purchase ", True)
+                        if (self.coin < 3 * tempInt * self.buyItem.value):
+                            self.doMainText(f"Sorry, but you only have {self.coin} coins. You require at least {3 * tempInt * self.buyItem.value - self.coin} more coins to purchase ", True)
                             if (tempInt > 1):
-                                self.doMainText(f"{tempInt}x {Apothecary.itemName(Apothecary.ID(self.currentZone, self.buy, self))}.")
+                                self.doMainText(f"{tempInt}x {self.buyItem.name}.")
                             else:
-                                self.doMainText(f"{Apothecary.itemName(Apothecary.ID(self.currentZone, self.buy, self))}.")
+                                self.doMainText(f"{self.buyItem.name}.")
                             self.displayMainText()
                             self.doNext()
 
                             def doListen():
                                 self.doApothecary()
                             self.doListen = doListen
-                        elif (self.bag.hasItem(Apothecary.ID(self.currentZone, self.buy, self)) and not ITEM_STATS[Apothecary.ID(self.currentZone, self.buy, self)].isConsumable):
-                            self.outputMainText(f"Sorry, but you cannot buy {Apothecary.itemName(Apothecary.ID(self.currentZone, self.buy, self))} if you already have one. Please choose something else.", True)
+                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.isConsumable):
+                            self.outputMainText(f"Sorry, but you cannot buy {self.buyItem.name} if you already have one. Please choose something else.", True)
                             self.doNext()
 
                             def doListen():
                                 self.doApothecary()
                             self.doListen = doListen
                         else:
-                            self.doCoin(-3 * tempInt * Apothecary.itemValue(Apothecary.ID(self.currentZone, self.buy, self)))
-                            if (Apothecary.ID(self.currentZone, self.buy, self) >= 200):
-                                self.addManyItem(Apothecary.ID(self.currentZone, self.buy, self), tempInt)
+                            self.doCoin(-3 * tempInt * self.buyItem.value)
+                            if (self.buyID >= 200):
+                                self.addManyItem(self.buyID, tempInt)
                             else:
-                                RECIPE_STATS[Apothecary.ID(self.currentZone, self.buy, self)].learn(self)
+                                self.buyItem.learn(self)
                             self.doProcess()
                 self.doListen = doListen
             elif (self.buttonChoice == 12):
@@ -12391,7 +12402,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doListen = doListen
 
     def doSalon(self):
-        self.buy = 0
+        self.buyID = -1
+        self.buyItem = None
+
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         dlist = [10]
         tempDict = {4: "Buy", 12: "Return"}
@@ -12403,27 +12416,30 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.disableSelectedButtons(dlist)
 
         def doListen():
+            # TODO: Fix this by using -1 instead
             # NOTE: The != 0 check is commented out because 0 is a valid hairstyle
             if (self.buttonChoice not in {4, 8, 12}):  # and Salon.ID(self.currentZone, self.buttonChoice) != 0):
-                self.outputMainText(f"{HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buttonChoice)].description}\n\nCost: {HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buttonChoice)].value} coins.", True)
-                self.buy = self.buttonChoice
-            elif (self.buttonChoice == 4 and self.buy != 0):
-                self.outputMainText(f"\n\nAre you sure you would like to buy {HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].name}?")
+                self.buyID = Salon.ID(self.currentZone, self.buttonChoice)
+                self.buyItem = HAIRSTYLE_STATS[self.buyID]
+
+                self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
+            elif (self.buttonChoice == 4 and self.buyID != 0):
+                self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 self.buttonConfirm()
 
                 def doListen():
                     if (self.buttonChoice == 6):
-                        if (self.coin < HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].value):
-                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].value - self.coin} more coins to purchase {HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].name}.", True)
+                        if (self.coin < self.buyItem.value):
+                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {self.buyItem.value - self.coin} more coins to purchase {self.buyItem.name}.", True)
                             self.doNext()
 
                             def doListen():
                                 self.doSalon()
                             self.doListen = doListen
                         else:
-                            self.hair = Salon.ID(self.currentZone, self.buy)
-                            self.doCoin(-HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].value)
-                            if (HAIRSTYLE_STATS[Salon.ID(self.currentZone, self.buy)].hasLengthOptions):
+                            self.hair = self.buyID
+                            self.doCoin(-self.buyItem.value)
+                            if (self.buyItem.hasLengthOptions):
                                 self.showButtons(ButtonList(1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0))
                                 self.outputMainText("What length would you like your hair to be? This does not affect its cost.\n\nShort - Doesn't hang past head.\n\nMedium - Reaches shoulders.\n\nLong - Reaches past shoulderblades.\n\nX-Long - Hangs past your butt.\n\nXX-Long - Reaches the ground.")
                                 self.doButtonChoices({1: "Short", 2: "Medium", 5: "Long", 6: "X-Long", 7: "XX-Long"})
@@ -12472,7 +12488,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return f"HAIR LENGTH ERROR {self.hairLength}"
 
     def doTailor(self):
-        self.buy = 0
+        self.buyID = 0
+        self.buyItem = None
+
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
@@ -12481,27 +12499,30 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (self.buttonChoice not in {4, 8, 12} and Tailor.ID(self.currentZone, self.buttonChoice) != 0):
-                self.outputMainText(f"{CLOTHES_STATS[Tailor.ID(self.currentZone, self.buttonChoice)].description}\n\nCost: {CLOTHES_STATS[Tailor.ID(self.currentZone, self.buttonChoice)].value} coins.", True)
-                self.buy = self.buttonChoice
-            elif (self.buttonChoice == 4 and self.buy != 0):
-                self.outputMainText(f"\n\nAre you sure you would like to buy {CLOTHES_STATS[Tailor.ID(self.currentZone, self.buy)].name}?")
+            if (Tailor.ID(self.currentZone, self.buttonChoice) != 0):
+                self.buyID = Tailor.ID(self.currentZone, self.buttonChoice)
+                self.buyItem = CLOTHES_STATS[self.buyID]
+
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+                self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
+            elif (self.buttonChoice == 4 and self.buyID != 0):
+                self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 if (self.attireTop == self.attireBot):
                     self.outputMainText(f"\n\nBe wary, replacing your {self.clothesTop()} with something that only takes a single clothes slot, your other clothes slot will default to the basic shirt/pants.")
                 self.buttonConfirm()
 
                 def doListen():
                     if (self.buttonChoice == 6):
-                        if (self.coin < CLOTHES_STATS[Tailor.ID(self.currentZone, self.buy)].value):
-                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {CLOTHES_STATS[Tailor.ID(self.currentZone, self.buy)].value - self.coin} more coins to purchase {CLOTHES_STATS[Tailor.ID(self.currentZone, self.buy)].name}.", True)
+                        if (self.coin < self.buyItem.value):
+                            self.outputMainText(f"Sorry, but you only have {self.coin} coins. You require at least {self.buyItem.value - self.coin} more coins to purchase {self.buyItem.name}.", True)
                             self.doNext()
 
                             def doListen():
                                 self.doTailor()
                             self.doListen = doListen
                         else:
-                            self.clothesChange(Tailor.ID(self.currentZone, self.buy))
-                            self.doCoin(-CLOTHES_STATS[Tailor.ID(self.currentZone, self.buy)].value)
+                            self.clothesChange(self.buyID)
+                            self.doCoin(-self.buyItem.value)
                             self.doTailor()
                     else:
                         self.doTailor()
