@@ -556,7 +556,11 @@ class DyeItemStatsItem(ItemStatsItem):
 
 
 # TODO: isUsable and isConsumable are mutually exclusive. See if they can be combined into one property
+# NOTE: ITEM_STATS[0] is kept aroung for item moving functions (ex: itemMove)
 ITEM_STATS = GameStatsContainer('ITEM', {
+    0: ItemStatsItem(
+        name=" "
+    ),
     Item.TEST_ITEM: ItemStatsItem(
         name="Test",
         longName="Test Item",
@@ -7620,17 +7624,17 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.detailedCredits()
 
     def bsShowButtons(self, storage: PlayerItemContainer):
+        # TODO: See if this can be simplified
         mainobject.detailedDebug()
         if self.inShop:
             self.hideDiscard()
         else:
             self.showDiscard()
         buttonDict = {12: "Return", 4: "<<", 8: ">>"}
-        # TODO: Use BAG_BUTTON_MAP and RANGE9_BUTTON_MAP here
-        for i in range(9):
-            tempI = i + (self.choicePage * 9 - 9)
-            if (storage.items[tempI] != 0):
-                buttonDict[RANGE9_BUTTON_MAP[i]] = ITEM_STATS[storage.items[tempI]].name
+        for buttonNum in RANGE9_BUTTON_MAP:
+            storageSlot = BAG_BUTTON_MAP[self.choicePage][buttonNum]
+            if (storage.items[storageSlot] != 0):
+                buttonDict[buttonNum] = ITEM_STATS[storage.items[storageSlot]].name
         for i in range(1, 13):
             text = buttonDict.get(i, '')
             if self.buttonsVisible[i]:
@@ -7688,6 +7692,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             buttonlist[8] = 1
             tempDict.update({4: '<<', 8: '>>'})
             self.showPage(which)
+        # TODO: Make use of RANGE9_BUTTON_MAP
         for i in range(9):
             tempI = i + (self.choicePage * 9 - 9)
             if tempArray[tempI]:
@@ -11014,43 +11019,43 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Function to move an item
         '''
+        # NOTE: slot is the button number
+        # TODO: Make item moving stuff generic like bsShowButtons
         tempInt = self.moveItemID
         tempInt2 = self.moveItemStack
-        tempI = slot + self.choicePage * 9 - 9
-        if slot < 12:
-            tempI -= Math.floor(slot / 4) + 1
+        storageSlot = BAG_BUTTON_MAP[self.choicePage][slot]
         if self.inBag:
-            if (self.moveItemID == self.bag.items[tempI] and self.bag.stack[tempI] < ITEM_STATS[self.bag.items[tempI]].stackMax):
-                if (self.moveItemStack + self.bag.stack[tempI] <= ITEM_STATS[self.bag.items[tempI]].stackMax):
-                    self.bag.stack[tempI] += self.moveItemStack
+            if (self.moveItemID == self.bag.items[storageSlot] and self.bag.stack[storageSlot] < ITEM_STATS[self.bag.items[storageSlot]].stackMax):
+                if (self.moveItemStack + self.bag.stack[storageSlot] <= ITEM_STATS[self.bag.items[storageSlot]].stackMax):
+                    self.bag.stack[storageSlot] += self.moveItemStack
                     self.moveItemID = 0
                     self.moveItemStack = 0
                 else:
-                    self.moveItemStack -= ITEM_STATS[self.bag.items[tempI]].stackMax - self.bag.stack[tempI]
-                    self.bag.stack[tempI] = ITEM_STATS[self.bag.items[tempI]].stackMax
+                    self.moveItemStack -= ITEM_STATS[self.bag.items[storageSlot]].stackMax - self.bag.stack[storageSlot]
+                    self.bag.stack[storageSlot] = ITEM_STATS[self.bag.items[storageSlot]].stackMax
             else:
-                self.moveItemID = self.bag.items[tempI]
-                self.moveItemStack = self.bag.stack[tempI]
-                self.bag.items[tempI] = tempInt
-                self.bag.stack[tempI] = tempInt2
-                trace(tempI)
+                self.moveItemID = self.bag.items[storageSlot]
+                self.moveItemStack = self.bag.stack[storageSlot]
+                self.bag.items[storageSlot] = tempInt
+                self.bag.stack[storageSlot] = tempInt2
+                trace(storageSlot)
                 trace(self.bag.items)
                 trace(self.bag.stack)
         elif self.inStash:
-            if (self.moveItemID == self.stash.items[tempI] and self.stash.stack[tempI] < ITEM_STATS[self.stash.items[tempI]].stackMax):
-                if (self.moveItemStack + self.stash.stack[tempI] <= ITEM_STATS[self.stash.items[tempI]].stackMax):
-                    self.stash.stack[tempI] += self.moveItemStack
+            if (self.moveItemID == self.stash.items[storageSlot] and self.stash.stack[storageSlot] < ITEM_STATS[self.stash.items[storageSlot]].stackMax):
+                if (self.moveItemStack + self.stash.stack[storageSlot] <= ITEM_STATS[self.stash.items[storageSlot]].stackMax):
+                    self.stash.stack[storageSlot] += self.moveItemStack
                     self.moveItemID = 0
                     self.moveItemStack = 0
                 else:
-                    self.moveItemStack -= ITEM_STATS[self.stash.items[tempI]].stackMax - self.stash.stack[tempI]
-                    self.stash.stack[tempI] = ITEM_STATS[self.stash.items[tempI]].stackMax
+                    self.moveItemStack -= ITEM_STATS[self.stash.items[storageSlot]].stackMax - self.stash.stack[storageSlot]
+                    self.stash.stack[storageSlot] = ITEM_STATS[self.stash.items[storageSlot]].stackMax
             else:
-                self.moveItemID = self.stash.items[tempI]
-                self.moveItemStack = self.stash.stack[tempI]
-                self.stash.items[tempI] = tempInt
-                self.stash.stack[tempI] = tempInt2
-                trace(tempI)
+                self.moveItemID = self.stash.items[storageSlot]
+                self.moveItemStack = self.stash.stack[storageSlot]
+                self.stash.items[storageSlot] = tempInt
+                self.stash.stack[storageSlot] = tempInt2
+                trace(storageSlot)
                 trace(self.stash.items)
                 trace(self.stash.stack)
         if (self.moveItemID == 0):
@@ -24229,6 +24234,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doHP(dmg)
 
     def doSpecialAbility(self, more: int):
+        # TODO: See this can be simplified
         buttonlist = ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
         self.choicePage = more
         self.showPage("Spc Abilities")
