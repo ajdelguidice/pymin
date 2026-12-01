@@ -13304,8 +13304,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 storage.stack[storageSlot] = ITEM_STATS[tempInt].stackMax
             else:
                 storage.stack[storageSlot] += tempInt2
-                if (whichPassiveRemove == 'moveItem'):
-                    self.passiveItemRemove(self.moveItemID)
                 self.moveItemID = 0
                 self.moveItemStack = 0
         else:
@@ -13315,6 +13313,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.moveItemStack = storage.stack[storageSlot]
             if (whichPassiveRemove == 'slot'):
                 self.passiveItemRemove(storageSlot)
+                self.passiveItemAdd(tempInt)
             storage.items[storageSlot] = tempInt
             storage.stack[storageSlot] = tempInt2
 
@@ -13428,6 +13427,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 toStorage.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
             else:
                 toStorage.stack[self.choiceListResult[1]] += tempNum2
+                # NOTE: None of the passive items are stackable so this should never be hit
                 if (whichPassiveRemove == 'storeItem'):
                     self.passiveItemRemove(storeItem)
                 fromStorage.items[storeItem] = 0
@@ -13439,6 +13439,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             fromStorage.stack[storeItem] = toStorage.stack[self.choiceListResult[1]]
             if (whichPassiveRemove == 'slot'):
                 self.passiveItemRemove(self.choiceListResult[1])
+                self.passiveItemAdd(tempNum)
             toStorage.items[self.choiceListResult[1]] = tempNum
             toStorage.stack[self.choiceListResult[1]] = tempNum2
 
