@@ -556,7 +556,8 @@ class DyeItemStatsItem(ItemStatsItem):
 
 
 # TODO: isUsable and isConsumable are mutually exclusive. See if they can be combined into one property
-# NOTE: ITEM_STATS[0] is kept aroung for item moving functions (ex: itemMove)
+# NOTE: ITEM_STATS[0] is kept around for item moving functions (ex: itemMove)
+# TODO: Make item moving functions work without ITEM_STATS[0] so it can be removed
 ITEM_STATS = GameStatsContainer('ITEM', {
     0: ItemStatsItem(
         name=" "
@@ -4307,7 +4308,6 @@ class WikiPageObject:
 
 
 class WikiPages:
-    # TODO: Add pages for hairstyles
     '''
     Wiki links should be in the format href='call_args://<topic>&<pagenumber>'
     # TODO: Figure out a way to make links like 'call://Pymin.mainobject.wiki.toPage&Town&1'
@@ -4374,8 +4374,13 @@ class WikiPages:
         if Num == 6:
             return "<h4><u>Help</u></h4>This menu contains things that you might want to know about the game.\n\n\n<b><u>Wiki</u></b>\nOpens the wiki.\n\n<b><u>About Game</u></b>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window.\n"
 
+    def _ItemPage_GetRecipe(ID: int) -> bool:
+        for recipeID, recipe in RECIPE_STATS.items():
+            if recipe.creates == ID:
+                return recipeID
+        return None
+
     def Item(ID: int) -> str:
-        # TODO: Add links to recipes for things that can be created with alchemy
         if ID == -10:
             return "<u>Full Name (Short Name)</u>\nItem ID: #\n\n<u>Description</u>\nItemDescription\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
         ItemItem = ITEM_STATS[ID]
@@ -4396,6 +4401,10 @@ class WikiPages:
         stats = f"\n\n<u>Stats</u>\nValue: {ItemItem.value}\nstackMax: {ItemItem.stackMax}\nfoodValue: {ItemItem.foodValue}\nisUsable: {ItemItem.isUsable}\nisConsumable: {ItemItem.isConsumable}\nuseHidesPage: {ItemItem.useHidesPage}"
         if isinstance(ItemItem, DyeItemStatsItem):
             stats += f'\ndyeColor: {DYE_COLOR_NAMES[ItemItem.dyeColor]}({ItemItem.dyeColor})'
+
+        recipeID = WikiPages._ItemPage_GetRecipe(ID)
+        if recipeID is not None:
+            stats += f'\nRecipe: {WikiPages.getRecipeTag(recipeID)}'
 
         # Dynamic Descriptions
         if ID == Item.SNUGGLE_BALL:
