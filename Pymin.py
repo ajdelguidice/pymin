@@ -270,8 +270,6 @@ ITEM_UNARMED_WEAPON = 10
 
 
 class Item:
-    NONE = 0
-
     TEST_ITEM = 1
     DEBUG_STICK = 2
     TS_ANY = 3
@@ -557,11 +555,8 @@ class DyeItemStatsItem(ItemStatsItem):
         return self.get('dyeColor', 'ITEM DYE COLOR ERROR')
 
 
-# TODO: See if isUsable and isConsumable are mutually exclusive. If so, see if they can be combined into one property
+# TODO: isUsable and isConsumable are mutually exclusive. See if they can be combined into one property
 ITEM_STATS = GameStatsContainer('ITEM', {
-    Item.NONE: ItemStatsItem(
-        name=' '
-    ),
     Item.TEST_ITEM: ItemStatsItem(
         name="Test",
         longName="Test Item",
@@ -2054,7 +2049,6 @@ class RecipeStatsItem(GenericStatsItem):
 
 
 RECIPE_STATS = GameStatsContainer('RECIPE', {
-    0: RecipeStatsItem(),
     Recipe.LUST_DRAFT: RecipeStatsItem(
         name='R: LustDraft',
         longName="Recipe: Lust Draft",
@@ -2331,7 +2325,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANDRO,
         coin=0,
         SexP=0,
-        item=Item.NONE
+        item=0
     ),
     Enemy.TEST_ENEMY: EnemyStatsItem(
         name="test enemy",
@@ -3739,11 +3733,6 @@ class Apothecary:
             if goodsSlot == 9 and not knowledge.knowMilkSuppress:
                 return Recipe.MILK_SUPPRESS
         return 0
-
-    def itemName(ID: int) -> str:
-        if ID >= 200:
-            return ITEM_STATS[ID].name
-        return RECIPE_STATS[ID].name
 
 
 class Salon:
@@ -7637,11 +7626,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         else:
             self.showDiscard()
         buttonDict = {12: "Return", 4: "<<", 8: ">>"}
-        itemNameArray = tuple(ITEM_STATS[i].name for i in each(storage.items))
+        # TODO: Use BAG_BUTTON_MAP and RANGE9_BUTTON_MAP here
         for i in range(9):
             tempI = i + (self.choicePage * 9 - 9)
-            if (itemNameArray[tempI] != " "):
-                buttonDict[RANGE9_BUTTON_MAP[i]] = itemNameArray[tempI]
+            if (storage.items[tempI] != 0):
+                buttonDict[RANGE9_BUTTON_MAP[i]] = ITEM_STATS[storage.items[tempI]].name
         for i in range(1, 13):
             text = buttonDict.get(i, '')
             if self.buttonsVisible[i]:
@@ -13541,14 +13530,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.inShop = True
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
         tempDict = {4: "Buy", 8: "Sell", 12: "Return"}
-        dlist = []
         for i in RANGE9_BUTTON_MAP:
-            tempDict[i] = ITEM_STATS[Shop.ID(self.currentZone, i)].name
-            if (ITEM_STATS[Shop.ID(self.currentZone, i)].name == " "):
-                dlist.append(i)
+            ID = Shop.ID(self.currentZone, i)
+            if (ID != 0):
+                tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on an item to view a description of the item. If you would like to purchase it, click the Buy button.\n\nIf you would like to sell an item from your bag, click Sell.", True)
         self.doButtonChoices(tempDict)
-        self.disableSelectedButtons(dlist)
 
         def doListen():
             if (Shop.ID(self.currentZone, self.buttonChoice) != 0):
@@ -13705,14 +13692,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
-        dlist = []
         for i in RANGE9_BUTTON_MAP:
-            tempDict[i] = ITEM_STATS[DyeShop.ID(i)].name
-            if (ITEM_STATS[DyeShop.ID(i)].name == " "):
-                dlist.append(i)
+            ID = DyeShop.ID(i)
+            if (ID != 0):
+                tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on a dye to view a description of the color. If you would like to purchase it, click the Buy button..", True)
         self.doButtonChoices(tempDict)
-        self.disableSelectedButtons(dlist)
 
         def doListen():
             if (DyeShop.ID(self.buttonChoice) != 0):
@@ -13780,15 +13765,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        dlist = []
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            tempDict[i] = Apothecary.itemName(Apothecary.ID(self.currentZone, i, self))
-            if (Apothecary.itemName(Apothecary.ID(self.currentZone, i, self)) == ""):
-                dlist.append(i)
+            ID = Apothecary.ID(self.currentZone, i, self)
+            if (ID >= 200):
+                tempDict[i] = ITEM_STATS[ID].name
+            elif (ID != 0):
+                tempDict[i] = RECIPE_STATS[ID].name
         self.outputMainText("Click on an item to view its description. If you would like to purchase it, click the Buy button.\n\nRecipes for Alchemy only need to be bought once. After you have learned the recipe, you don't need to learn it again.", True)
         self.doButtonChoices(tempDict)
-        self.disableSelectedButtons(dlist)
 
         def doListen():
             if (Apothecary.ID(self.currentZone, self.buttonChoice, self) != 0):
@@ -13876,7 +13861,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        dlist = [10]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             ID = Salon.ID(self.currentZone, i)
@@ -13884,7 +13868,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 tempDict[i] = HAIRSTYLE_STATS[ID].name
         self.outputMainText("Click on a hairstyle to view a description of the hairstyle. If you would like to purchase it, click the Buy button.\n\nNote: Buying hairstyles automatically replaces your current hairstyle. You cannot sell hairstyles.", True)
         self.doButtonChoices(tempDict)
-        self.disableSelectedButtons(dlist)
 
         def doListen():
             if (Salon.ID(self.currentZone, self.buttonChoice) != -1):
