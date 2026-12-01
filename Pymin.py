@@ -13304,6 +13304,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 storage.stack[storageSlot] = ITEM_STATS[tempInt].stackMax
             else:
                 storage.stack[storageSlot] += tempInt2
+                if (whichPassiveRemove == 'moveItem'):
+                    self.passiveItemRemove(self.moveItemID)
                 self.moveItemID = 0
                 self.moveItemStack = 0
         else:
@@ -13339,6 +13341,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.moveToStash()
             else:
+                # TODO: Remove this. it is already checked for in doBag
                 self.doBag()
                 self.outputMainText("You cannot remove that item from your bag. It may be cursed or needs to be unequipped first.\n\nPlease select another item to move to your stash.", True)
         self.doListen = doListen
@@ -13416,6 +13419,29 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.stashRemove(self.choiceListResult[1])
         self.doListen = doListen
 
+    def moveItemToStorage_oldStash(self, fromStorage: PlayerItemContainer, toStorage: PlayerItemContainer, storeItem: int, whichPassiveRemove: str):
+        tempNum = fromStorage.items[storeItem]
+        tempNum2 = fromStorage.stack[storeItem]
+        if (tempNum == toStorage.items[self.choiceListResult[1]] and toStorage.stack[self.choiceListResult[1]] < ITEM_STATS[tempNum].stackMax):
+            if (toStorage.stack[self.choiceListResult[1]] + tempNum2 > ITEM_STATS[tempNum].stackMax):
+                fromStorage.stack[storeItem] -= ITEM_STATS[tempNum].stackMax - toStorage.stack[self.choiceListResult[1]]
+                toStorage.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
+            else:
+                toStorage.stack[self.choiceListResult[1]] += tempNum2
+                if (whichPassiveRemove == 'storeItem'):
+                    self.passiveItemRemove(storeItem)
+                fromStorage.items[storeItem] = 0
+                fromStorage.stack[storeItem] = 0
+        else:
+            if (whichPassiveRemove == 'storeItem'):
+                self.passiveItemRemove(storeItem)
+            fromStorage.items[storeItem] = toStorage.items[self.choiceListResult[1]]
+            fromStorage.stack[storeItem] = toStorage.stack[self.choiceListResult[1]]
+            if (whichPassiveRemove == 'slot'):
+                self.passiveItemRemove(self.choiceListResult[1])
+            toStorage.items[self.choiceListResult[1]] = tempNum
+            toStorage.stack[self.choiceListResult[1]] = tempNum2
+
     def stashStore(self, storeItem: int):
         self.displayStash()
         self.outputMainText(f"Click on the stash slot you would like to place {ITEM_STATS[self.bag.items[storeItem]].name} in. If you click on a slot that is already used, you will swap the items.\n\nClick 'Return' to return to the main stash options.", True)
@@ -13427,21 +13453,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif (self.buttonChoice == 4 or self.buttonChoice == 8):
                 self.displayStash()
             else:
-                tempNum = self.bag.items[storeItem]
-                tempNum2 = self.bag.stack[storeItem]
-                if (tempNum == self.stash.items[self.choiceListResult[1]] and self.stash.stack[self.choiceListResult[1]] < ITEM_STATS[tempNum].stackMax):
-                    if (self.stash.stack[self.choiceListResult[1]] + tempNum2 > ITEM_STATS[tempNum].stackMax):
-                        self.bag.stack[storeItem] -= ITEM_STATS[tempNum].stackMax - self.stash.stack[self.choiceListResult[1]]
-                        self.stash.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
-                    else:
-                        self.stash.stack[self.choiceListResult[1]] += tempNum2
-                        self.bagSlotClear(storeItem)
-                else:
-                    self.bagSlotClear(storeItem)
-                    self.bag.items[storeItem] = self.choiceListResult[0]
-                    self.bag.stack[storeItem] = self.stash.stack[self.choiceListResult[1]]
-                    self.stash.items[self.choiceListResult[1]] = tempNum
-                    self.stash.stack[self.choiceListResult[1]] = tempNum2
+                self.moveItemToStorage_oldStash(self.bag, self.stash, storeItem, 'storeItem')
                 self.doStoreStash()
         self.doListen = doListen
 
@@ -13456,22 +13468,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif (self.buttonChoice == 4 or self.buttonChoice == 8):
                 self.displayBag()
             elif (self.canLose(self.choiceListResult[0])):
-                tempNum = self.stash.items[storeItem]
-                tempNum2 = self.stash.stack[storeItem]
-                if (tempNum == self.bag.items[self.choiceListResult[1]] and self.bag.stack[self.choiceListResult[1]] < ITEM_STATS[tempNum].stackMax):
-                    if (self.bag.stack[self.choiceListResult[1]] + tempNum2 > ITEM_STATS[tempNum].stackMax):
-                        self.stash.stack[storeItem] -= ITEM_STATS[tempNum].stackMax - self.bag.stack[self.choiceListResult[1]]
-                        self.bag.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
-                    else:
-                        self.bag.stack[self.choiceListResult[1]] += tempNum2
-                        self.stash.items[storeItem] = 0
-                        self.stash.stack[storeItem] = 0
-                else:
-                    self.stash.items[storeItem] = self.choiceListResult[0]
-                    self.stash.stack[storeItem] = self.bag.stack[self.choiceListResult[1]]
-                    self.bagSlotClear(self.choiceListResult[1])
-                    self.bag.items[self.choiceListResult[1]] = tempNum
-                    self.bag.stack[self.choiceListResult[1]] = tempNum2
+                self.moveItemToStorage_oldStash(self.stash, self.bag, storeItem, 'slot')
                 self.doRemoveStash()
             else:
                 self.stashRemove(storeItem)
