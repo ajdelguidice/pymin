@@ -11015,56 +11015,39 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doDiscard(ID)
         self.doListen = doListen
 
+    def moveItemToStorage_slot(self, storage: PlayerItemContainer, storageSlot: int):
+        tempInt = self.moveItemID
+        tempInt2 = self.moveItemStack
+        if (self.moveItemID == storage.items[storageSlot] and storage.stack[storageSlot] < ITEM_STATS[storage.items[storageSlot]].stackMax):
+            if (self.moveItemStack + storage.stack[storageSlot] <= ITEM_STATS[storage.items[storageSlot]].stackMax):
+                storage.stack[storageSlot] += self.moveItemStack
+                self.moveItemID = 0
+                self.moveItemStack = 0
+            else:
+                self.moveItemStack -= ITEM_STATS[storage.items[storageSlot]].stackMax - storage.stack[storageSlot]
+                storage.stack[storageSlot] = ITEM_STATS[storage.items[storageSlot]].stackMax
+        else:
+            self.moveItemID = storage.items[storageSlot]
+            self.moveItemStack = storage.stack[storageSlot]
+            storage.items[storageSlot] = tempInt
+            storage.stack[storageSlot] = tempInt2
+            trace(storageSlot)
+            trace(storage.items)
+            trace(storage.stack)
+
+        self.refreshMoveItem()
+
+    def moveItemToStorage_button(self, storage: PlayerItemContainer, buttonNum: int):
+        self.moveItemToStorage_slot(storage, BAG_BUTTON_MAP[self.choicePage][buttonNum])
+
     def itemMove(self, slot: int):
         '''
         Function to move an item
         '''
-        # NOTE: slot is the button number
-        # TODO: Make item moving stuff generic like bsShowButtons
-        tempInt = self.moveItemID
-        tempInt2 = self.moveItemStack
-        storageSlot = BAG_BUTTON_MAP[self.choicePage][slot]
         if self.inBag:
-            if (self.moveItemID == self.bag.items[storageSlot] and self.bag.stack[storageSlot] < ITEM_STATS[self.bag.items[storageSlot]].stackMax):
-                if (self.moveItemStack + self.bag.stack[storageSlot] <= ITEM_STATS[self.bag.items[storageSlot]].stackMax):
-                    self.bag.stack[storageSlot] += self.moveItemStack
-                    self.moveItemID = 0
-                    self.moveItemStack = 0
-                else:
-                    self.moveItemStack -= ITEM_STATS[self.bag.items[storageSlot]].stackMax - self.bag.stack[storageSlot]
-                    self.bag.stack[storageSlot] = ITEM_STATS[self.bag.items[storageSlot]].stackMax
-            else:
-                self.moveItemID = self.bag.items[storageSlot]
-                self.moveItemStack = self.bag.stack[storageSlot]
-                self.bag.items[storageSlot] = tempInt
-                self.bag.stack[storageSlot] = tempInt2
-                trace(storageSlot)
-                trace(self.bag.items)
-                trace(self.bag.stack)
+            self.moveItemToStorage_button(self.bag, slot)
         elif self.inStash:
-            if (self.moveItemID == self.stash.items[storageSlot] and self.stash.stack[storageSlot] < ITEM_STATS[self.stash.items[storageSlot]].stackMax):
-                if (self.moveItemStack + self.stash.stack[storageSlot] <= ITEM_STATS[self.stash.items[storageSlot]].stackMax):
-                    self.stash.stack[storageSlot] += self.moveItemStack
-                    self.moveItemID = 0
-                    self.moveItemStack = 0
-                else:
-                    self.moveItemStack -= ITEM_STATS[self.stash.items[storageSlot]].stackMax - self.stash.stack[storageSlot]
-                    self.stash.stack[storageSlot] = ITEM_STATS[self.stash.items[storageSlot]].stackMax
-            else:
-                self.moveItemID = self.stash.items[storageSlot]
-                self.moveItemStack = self.stash.stack[storageSlot]
-                self.stash.items[storageSlot] = tempInt
-                self.stash.stack[storageSlot] = tempInt2
-                trace(storageSlot)
-                trace(self.stash.items)
-                trace(self.stash.stack)
-        if (self.moveItemID == 0):
-            self.showMoveItem(False)
-        else:
-            self.refreshMoveItem(self.moveItemID, self.moveItemStack)
-        if mainobject.useNewStash and (self.inBag or self.inStash):
-            if self.moveItemID != 0 and self.buttonsVisible[12]:
-                self.buttonWrite(12, "Stash" if (self.inBag) else "Bag")
+            self.moveItemToStorage_button(self.stash, slot)
         # self.hideAmountAll()
         if (self.inBag):
             self.choicePage = self.bag.page
@@ -13311,6 +13294,30 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doReturn()
             self.doListen = doListen
 
+    def moveItemToStorage_newStash(self, storage: PlayerItemContainer, storageSlot: int, whichPassiveRemove: str):
+        # TODO: try to combine this with moveItemToStorage_slot
+        tempInt = self.moveItemID
+        tempInt2 = self.moveItemStack
+        if (tempInt == storage.items[storageSlot] and storage.stack[storageSlot] < ITEM_STATS[tempInt].stackMax):
+            if (storage.stack[storageSlot] + tempInt2 > ITEM_STATS[tempInt].stackMax):
+                self.moveItemStack -= ITEM_STATS[tempInt].stackMax - storage.stack[storageSlot]
+                storage.stack[storageSlot] = ITEM_STATS[tempInt].stackMax
+            else:
+                storage.stack[storageSlot] += tempInt2
+                self.moveItemID = 0
+                self.moveItemStack = 0
+        else:
+            if (whichPassiveRemove == 'moveItem'):
+                self.passiveItemRemove(self.moveItemID)
+            self.moveItemID = storage.items[storageSlot]
+            self.moveItemStack = storage.stack[storageSlot]
+            if (whichPassiveRemove == 'slot'):
+                self.passiveItemRemove(storageSlot)
+            storage.items[storageSlot] = tempInt
+            storage.stack[storageSlot] = tempInt2
+
+        self.refreshMoveItem()
+
     def moveToStash(self):
         self.mts = True
         self.displayStash()
@@ -13325,29 +13332,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif (self.buttonChoice in {4, 8}):
                 self.displayStash()
             elif self.canLose(self.moveItemID, 0):
-                tempNum = self.moveItemID
-                tempNum2 = self.moveItemStack
-                if (tempNum == self.stash.items[self.choiceListResult[1]] and self.stash.stack[self.choiceListResult[1]] < ITEM_STATS[tempNum].stackMax):
-                    if (self.stash.stack[self.choiceListResult[1]] + tempNum2 > ITEM_STATS[tempNum].stackMax):
-                        self.moveItemStack -= ITEM_STATS[tempNum].stackMax - self.stash.stack[self.choiceListResult[1]]
-                        self.stash.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
-                        self.refreshMoveItem(self.moveItemID, self.moveItemStack)
-                        self.moveToStash()
-                    else:
-                        self.stash.stack[self.choiceListResult[1]] += tempNum2
-                        self.refreshMoveItem(0, 0)
-                        self.doBag()
+                self.moveItemToStorage_newStash(self.stash, self.choiceListResult[1], 'moveItem')
+
+                if (self.moveItemID == 0):
+                    self.doBag()
                 else:
-                    tempmoveItemID = self.stash.items[self.choiceListResult[1]]
-                    tempmoveItemStack = self.stash.stack[self.choiceListResult[1]]
-                    self.passiveItemRemove(self.moveItemID)
-                    self.stash.items[self.choiceListResult[1]] = tempNum
-                    self.stash.stack[self.choiceListResult[1]] = tempNum2
-                    self.refreshMoveItem(tempmoveItemID, tempmoveItemStack)
-                    if tempmoveItemID != 0 and tempmoveItemStack != 0:
-                        self.moveToStash()
-                    else:
-                        self.doBag()
+                    self.moveToStash()
             else:
                 self.doBag()
                 self.outputMainText("You cannot remove that item from your bag. It may be cursed or needs to be unequipped first.\n\nPlease select another item to move to your stash.", True)
@@ -13367,37 +13357,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif (self.buttonChoice in {4, 8}):
                 self.displayBag()
             else:
-                tempNum = self.moveItemID
-                tempNum2 = self.moveItemStack
-                if (tempNum == self.bag.items[self.choiceListResult[1]] and self.bag.stack[self.choiceListResult[1]] < ITEM_STATS[tempNum].stackMax):
-                    if (self.bag.stack[self.choiceListResult[1]] + tempNum2 > ITEM_STATS[tempNum].stackMax):
-                        self.moveItemStack -= ITEM_STATS[tempNum].stackMax - self.bag.stack[self.choiceListResult[1]]
-                        self.bag.stack[self.choiceListResult[1]] = ITEM_STATS[tempNum].stackMax
-                        self.refreshMoveItem(self.moveItemID, self.moveItemStack)
-                        self.moveToBag()
-                    else:
-                        self.bag.stack[self.choiceListResult[1]] += tempNum2
-                        self.refreshMoveItem(0, 0)
-                        self.doStash()
+                self.moveItemToStorage_newStash(self.bag, self.choiceListResult[1], 'slot')
+
+                if (self.moveItemID == 0):
+                    self.doStash()
                 else:
-                    tempmoveItemID = self.bag.items[self.choiceListResult[1]]
-                    tempmoveItemStack = self.bag.stack[self.choiceListResult[1]]
-                    self.bagSlotClear(self.choiceListResult[1])
-                    self.bag.items[self.choiceListResult[1]] = tempNum
-                    self.bag.stack[self.choiceListResult[1]] = tempNum2
-                    self.refreshMoveItem(tempmoveItemID, tempmoveItemStack)
-                    if tempmoveItemID != 0 and tempmoveItemStack != 0:
-                        self.moveToBag()
-                    else:
-                        self.doStash()
+                    self.moveToBag()
         self.doListen = doListen
 
-    def refreshMoveItem(self, item: int, stack: int):
+    def refreshMoveItem(self):
         '''
         Function to refresh the item being moved
         '''
-        self.moveItemID = item
-        self.moveItemStack = stack
         if self.moveItemID != 0 and self.moveItemStack != 0:
             self.moveItemShow()
             if (self.moveItemStack > 1):
