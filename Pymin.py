@@ -112,15 +112,6 @@ BAG_BUTTON_MAP = frozendict({
 })
 
 
-SIDE_PANEL_BUTTON_POSITIONS = ((823, 210), (906, 210), (989, 210), (1072, 210), (823, 242), (906, 242), (989, 242), (1072, 242))
-SIDE_PANEL_BUTTON_NAMES = ('looksbutton', 'statsbutton', 'effectsbutton', 'helpbutton', 'levelsbutton', 'gearbutton', 'titlesbutton', 'creditsbutton')
-SIDE_PANEL_BUTTON_TEXT = ('Look', 'Stats', 'Effects', 'Help', 'Levels', 'Gear', 'Titles', 'Credits')
-
-
-BUTTON_POSITIONS = frozendict({1: (200, 30), 2: (360, 30), 3: (520, 30), 4: (680, 30), 5: (200, 96), 6: (360, 96), 7: (520, 96), 8: (680, 96), 9: (200, 162), 10: (360, 162), 11: (520, 162), 12: (680, 162)})
-AMOUNT_POSITIONS = frozendict({1: (310, 63), 2: (470, 63), 3: (630, 63), 4: (790, 63), 5: (310, 129), 6: (470, 129), 7: (630, 129), 8: (790, 129), 9: (310, 195), 10: (470, 195), 11: (630, 195), 12: (790, 195)})
-
-
 # NOTE: These can not be enums because of the save system
 class GameState:
     GAME_UNLOADED = 0
@@ -2709,9 +2700,141 @@ class ButtonList(list):
             super().__setitem__(item, value)
 
 
+class PyminNWHLabel(itk.itknwhLabel):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminImageLabel(itk.itkImageLabel):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
 class PyminLabel(itk.itkLabel):
     def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminBGLabel(PyminLabel):
+    def __init__(self, master, **kwargs):
         super().__init__(master, background='#FFFFFF', foreground='#000000', highlightbackground='#000000', highlightthickness=1, **kwargs)
+
+
+class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminEntry(itk.itkEntry):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminScrolledListbox(itk.itkScrolledListBox):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
 
 
 def _noop(*args):
@@ -2736,6 +2859,7 @@ class PyminButton(itk.itkFrame):
     def __init__(self, master, **kwargs):
         enabled = kwargs.pop('enabled', True)
         self._command = kwargs.pop('command', _noop)
+        self._visible = kwargs.pop('visible', True)
         self._isMouseInWidget = False
         text = kwargs.pop('text', '')
         super().__init__(master, highlightthickness=1, background='#FFFFFF', highlightbackground='#000000', **kwargs)
@@ -2769,9 +2893,10 @@ class PyminButton(itk.itkFrame):
         self.label.bind(key, func)
 
     def update(self):
-        nm = self._window.mult
-        self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
-        self.label.pack(fill='both', expand=True)
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
+            self.label.pack(fill='both', expand=True)
 
     def updateText(self):
         self.label['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -2798,6 +2923,18 @@ class PyminButton(itk.itkFrame):
     @enabled.setter
     def enabled(self, value: bool):
         self.state = 'normal' if value else 'disabled'
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
 
 
 class Math:
@@ -6670,7 +6807,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     # sideShow -> showSidePanel
     # viewButtonText -> doButtonChoices
     # viewButtonOutline -> showButtons
-    # showPage -> showPage, hidePage
     @property
     def scrolledTextBorders(self) -> bool:
         return mainobject.scrolledTextBorders
@@ -6678,9 +6814,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     @scrolledTextBorders.setter
     def scrolledTextBorders(self, value: bool):
         if self.isOpen:
-            self.window._children['textmain'].border = value
-            if self.sidepanelvisible:
-                self.window._children['textside'].border = value
+            self.mainTextBox.border = value
+            self.sideTextBox.border = value
 
     def _set_enforceSize(self, value: bool):
         if value:
@@ -6694,37 +6829,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.updateText()
 
     def _set_backgroundColor(self, value: str):
-        items = ['display', 'textmain']
-        if self.statpanevisible:
-            items.extend(('label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel'))
-        if self.regionpanevisible:
-            items.extend(('label10', 'currentregionlabel'))
-        if self.levelpanevisible:
-            items.extend(('levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel'))
-        if self.timepanevisible:
-            items.extend(('daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel'))
-        if self.sidepanelvisible:
-            items.append('textside')
-        if self.newSLDialogVisible:
-            items.append('savefilelabel')
+        items = ('display', 'textmain', 'label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel', 'label10', 'currentregionlabel', 'levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel', 'daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel', 'textside', 'savefilelabel')
         self.window.configureChildren(items, background=value)
         mainobject.style.configure('TFrame', background=value)
         mainobject.style.configure('TNotebook', background=value)
 
     def _set_textColor(self, value: str):
-        items = ['textmain']
-        if self.statpanevisible:
-            items.extend(('label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel'))
-        if self.regionpanevisible:
-            items.extend(('label10', 'currentregionlabel'))
-        if self.levelpanevisible:
-            items.extend(('levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel'))
-        if self.timepanevisible:
-            items.extend(('daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel'))
-        if self.sidepanelvisible:
-            items.append('textside')
-        if self.newSLDialogVisible:
-            items.append('savefilelabel')
+        items = ('textmain', 'label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel', 'label10', 'currentregionlabel', 'levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel', 'daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel', 'textside', 'savefilelabel')
         self.window.configureChildren(items, foreground=value)
         self.updateText()
 
@@ -6736,10 +6847,414 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if self.isOpen:
             self.window._children['themebutton'].enabled = not mainobject.customThemeColor
 
+    def _getNewGameButtonSize(self):
+        return (610, 90) if mainobject.originalNewGameButtonSize else (580, 100)
+
     def updateNewGameButtonSize(self):
-        if self.isOpen and self.shownewgame:
-            self.hideNGButton()
-            self.showNGButton()
+        if self.isOpen:
+            tempcalc = self._getNewGameButtonSize()
+            self.newGameButton._y = tempcalc[0]
+            self.newGameButton._width = tempcalc[1]
+            self.newGameButton.update()
+
+    # Stats Pane
+    @property
+    def statsPaneTitle(self):
+        return self.window._children['label1']
+
+    @property
+    def statsPaneStrengthName(self):
+        return self.window._children['strlabel']
+
+    @property
+    def statsPaneStrengthColon(self):
+        return self.window._children['strcolonlabel']
+
+    @property
+    def statsPaneStrengthValue(self):
+        return self.window._children['strvallabel']
+
+    @property
+    def statsPaneStrengthImage(self):
+        return self.window._children['strimglabel']
+
+    @property
+    def statsPaneMentalityName(self):
+        return self.window._children['mentlabel']
+
+    @property
+    def statsPaneMentalityColon(self):
+        return self.window._children['mentcolonlabel']
+
+    @property
+    def statsPaneMentalityValue(self):
+        return self.window._children['mentvallabel']
+
+    @property
+    def statsPaneMentalityImage(self):
+        return self.window._children['mentimglabel']
+
+    @property
+    def statsPaneLibidoName(self):
+        return self.window._children['liblabel']
+
+    @property
+    def statsPaneLibidoColon(self):
+        return self.window._children['libcolonlabel']
+
+    @property
+    def statsPaneLibidoValue(self):
+        return self.window._children['libvallabel']
+
+    @property
+    def statsPaneLibidoImage(self):
+        return self.window._children['libimglabel']
+
+    @property
+    def statsPaneSensitivityName(self):
+        return self.window._children['senlabel']
+
+    @property
+    def statsPaneSensitivityColon(self):
+        return self.window._children['sencolonlabel']
+
+    @property
+    def statsPaneSensitivityValue(self):
+        return self.window._children['senvallabel']
+
+    @property
+    def statsPaneSensitivityImage(self):
+        return self.window._children['senimglabel']
+
+    @property
+    def statsPaneCSTitle(self):
+        return self.window._children['label6']
+
+    @property
+    def statsPaneHPName(self):
+        return self.window._children['hplabel']
+
+    @property
+    def statsPaneHPColon(self):
+        return self.window._children['hpcolonlabel']
+
+    @property
+    def statsPaneHPValue(self):
+        return self.window._children['hpvallabel']
+
+    @property
+    def statsPaneHPImage(self):
+        return self.window._children['hpimglabel']
+
+    @property
+    def statsPaneLustName(self):
+        return self.window._children['lustlabel']
+
+    @property
+    def statsPaneLustColon(self):
+        return self.window._children['lustcolonlabel']
+
+    @property
+    def statsPaneLustValue(self):
+        return self.window._children['lustvallabel']
+
+    @property
+    def statsPaneLustImage(self):
+        return self.window._children['lustimglabel']
+
+    @property
+    def statsPaneHungerName(self):
+        return self.window._children['hungerlabel']
+
+    @property
+    def statsPaneHungerColon(self):
+        return self.window._children['hungercolonlabel']
+
+    @property
+    def statsPaneHungerValue(self):
+        return self.window._children['hungervallabel']
+
+    # Region Pane
+    @property
+    def regionPaneTitle(self):
+        return self.window._children['label10']
+
+    @property
+    def regionPaneRegion(self):
+        return self.window._children['currentregionlabel']
+
+    # Level Pane
+    @property
+    def levelPaneLevelName(self):
+        return self.window._children['levellabel']
+
+    @property
+    def levelPaneLevelColon(self):
+        return self.window._children['levelcolonlabel']
+
+    @property
+    def levelPaneLevelValue(self):
+        return self.window._children['levelvallabel']
+
+    @property
+    def levelPaneSexPName(self):
+        return self.window._children['sexplabel']
+
+    @property
+    def levelPaneSexPColon(self):
+        return self.window._children['sexpcolonlabel']
+
+    @property
+    def levelPaneSexPValue(self):
+        return self.window._children['sexpvallabel']
+
+    @property
+    def levelPaneCoinName(self):
+        return self.window._children['coinlabel']
+
+    @property
+    def levelPaneCoinColon(self):
+        return self.window._children['coincolonlabel']
+
+    @property
+    def levelPaneCoinValue(self):
+        return self.window._children['coinvallabel']
+
+    @property
+    def timePaneDayName(self):
+        return self.window._children['daylabel']
+
+    # Time Pane
+    @property
+    def timePaneDayColon(self):
+        return self.window._children['daycolonlabel']
+
+    @property
+    def timePaneDayValue(self):
+        return self.window._children['dayvallabel']
+
+    @property
+    def timePaneHourName(self):
+        return self.window._children['daylabel']
+
+    @property
+    def timePaneHourColon(self):
+        return self.window._children['daycolonlabel']
+
+    @property
+    def timePaneHourValue(self):
+        return self.window._children['dayvallabel']
+
+    # Save file buttons
+    @property
+    def saveGameButton(self):
+        return self.window._children['savegamebutton']
+
+    @property
+    def loadGameButton(self):
+        return self.window._children['loadgamebutton']
+
+    @property
+    def newGameButton(self):
+        return self.window._children['newgamebutton']
+
+    # Button Panel
+    @property
+    def button1(self):
+        return self.window._children['button1']
+
+    @property
+    def amountLabel1(self):
+        return self.window._children['amountlabel1']
+
+    @property
+    def button2(self):
+        return self.window._children['button2']
+
+    @property
+    def amountLabel2(self):
+        return self.window._children['amountlabel2']
+
+    @property
+    def button3(self):
+        return self.window._children['button3']
+
+    @property
+    def amountLabel3(self):
+        return self.window._children['amountlabel3']
+
+    @property
+    def button4(self):
+        return self.window._children['button4']
+
+    @property
+    def amountLabel4(self):
+        return self.window._children['amountlabel4']
+
+    @property
+    def button5(self):
+        return self.window._children['button5']
+
+    @property
+    def amountLabel5(self):
+        return self.window._children['amountlabel5']
+
+    @property
+    def button6(self):
+        return self.window._children['button6']
+
+    @property
+    def amountLabel6(self):
+        return self.window._children['amountlabel6']
+
+    @property
+    def button7(self):
+        return self.window._children['button7']
+
+    @property
+    def amountLabel7(self):
+        return self.window._children['amountlabel7']
+
+    @property
+    def button8(self):
+        return self.window._children['button8']
+
+    @property
+    def amountLabel8(self):
+        return self.window._children['amountlabel8']
+
+    @property
+    def button9(self):
+        return self.window._children['button9']
+
+    @property
+    def amountLabel9(self):
+        return self.window._children['amountlabel9']
+
+    @property
+    def button10(self):
+        return self.window._children['button10']
+
+    @property
+    def amountLabel10(self):
+        return self.window._children['amountlabel10']
+
+    @property
+    def button11(self):
+        return self.window._children['button11']
+
+    @property
+    def amountLabel11(self):
+        return self.window._children['amountlabel11']
+
+    @property
+    def button12(self):
+        return self.window._children['button12']
+
+    @property
+    def amountLabel12(self):
+        return self.window._children['amountlabel12']
+
+    @property
+    def discardButton(self):
+        return self.window._children['discardbutton']
+
+    @property
+    def nsldFileList(self):
+        return self.window._children['savefileselect']
+
+    @property
+    def nsldFileLabel(self):
+        return self.window._children['savefilelabel']
+
+    @property
+    def nsldFileEntry(self):
+        return self.window._children['savefileentry']
+
+    @property
+    def mainTextBox(self):
+        return self.window._children['textmain']
+
+    @property
+    def pageLabel(self):
+        return self.window._children['pagelabel']
+
+    @property
+    def moveItemButton(self):
+        return self.window._children['moveitembutton']
+
+    @property
+    def moveItemAmountLabel(self):
+        return self.window._children['moveitemamount']
+
+    # Side Panel
+    @property
+    def looksButton(self):
+        return self.window._children['looksbutton']
+
+    @property
+    def statsButton(self):
+        return self.window._children['statsbutton']
+
+    @property
+    def effectsButton(self):
+        return self.window._children['effectsbutton']
+
+    @property
+    def helpButton(self):
+        return self.window._children['helpbutton']
+
+    @property
+    def levelsButton(self):
+        return self.window._children['levelsbutton']
+
+    @property
+    def gearButton(self):
+        return self.window._children['gearbutton']
+
+    @property
+    def titlesButton(self):
+        return self.window._children['titlesbutton']
+
+    @property
+    def creditsButton(self):
+        return self.window._children['creditsbutton']
+
+    @property
+    def sideTextBox(self):
+        return self.window._children['textside']
+
+    @property
+    def appearanceButton(self):
+        return self.window._children['appearancebutton']
+
+    @property
+    def themeButton(self):
+        return self.window._children['themebutton']
+
+    @property
+    def textSizeDownButton(self):
+        return self.window._children['textsizedownbutton']
+
+    @property
+    def textSizeResetButton(self):
+        return self.window._children['textsizeresetbutton']
+
+    @property
+    def textSizeUpButton(self):
+        return self.window._children['textsizeupbutton']
+
+    @property
+    def textBoldButton(self):
+        return self.window._children['textboldbutton']
+
+    @property
+    def textColorButton(self):
+        return self.window._children['textcolorbutton']
+
+    @property
+    def sideViewButton(self):
+        return self.window._children['themebutton7']
 
     def __init__(self):
         super().__init__()
@@ -7191,35 +7706,151 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addImage('up', UP_IMAGE, (14, 14))
         self.window.addImage('down', DOWN_IMAGE, (14, 14))
 
-        self.statpanevisible = False
-        self.regionpanevisible = False
-        self.levelpanevisible = False
-        self.timepanevisible = False
-        self.showsavegame = False
-        self.showloadgame = False
-        self.shownewgame = False
-        self.showLGButton()
-        self.showNGButton()
-        self.buttonsVisible = [None, False, False, False, False, False, False, False, False, False, False, False, False, False]
-        self.amountLabelsVisible = [None, False, False, False, False, False, False, False, False, False, False, False, False]
-        self.window.addHTMLScrolledText('display', 'textmain', x=200, y=210, width=622, height=430, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
-        self.pageShow = False
-        self.moveitembuttonvisible = False
-        self.moveitemamountvisible = False
+        # Stats Pane
+        self.window.addWidget(PyminNWHLabel, "display", "label1", x=20, y=30, font=self.font, text="Base Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=self.font, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=self.font, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=self.font, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=self.font, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=self.font, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=self.font, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=self.font, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminImageLabel, "display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=self.font, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungervallabel", x=130, y=230, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        # Region Pane
+        self.window.addWidget(PyminNWHLabel, "display", "label10", x=110, y=280, font=self.font, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "currentregionlabel", x=110, y=300, font=("Times New Roman", 20, "bold"), anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        # Level Pane
+        self.window.addWidget(PyminNWHLabel, "display", "levellabel", x=20, y=370, font=self.font, text="Level", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelcolonlabel", x=110, y=369, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelvallabel", x=130, y=370, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "sexplabel", x=20, y=390, font=self.font, text="SexP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpcolonlabel", x=110, y=389, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpvallabel", x=130, y=390, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "coinlabel", x=20, y=410, font=self.font, text="Coin", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coincolonlabel", x=110, y=409, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coinvallabel", x=130, y=410, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        # Time Pane
+        self.window.addWidget(PyminNWHLabel, "display", "daylabel", x=20, y=450, font=self.font, text="Day", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "daycolonlabel", x=110, y=449, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "dayvallabel", x=130, y=450, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminNWHLabel, "display", "hourlabel", x=20, y=470, font=self.font, text="Hour", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourcolonlabel", x=110, y=469, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourvallabel", x=130, y=470, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        # Save file buttons
+        self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=self.font, anchor='n', text='Save Game', command=self.saveG, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=self.font, anchor='n', text='Load Game', command=self.loadG)
+        tempcalc = self._getNewGameButtonSize()
+        self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=self.font, anchor='n', text='New Game', command=self.newGameStart)
+
+        # Button Panel
+        self.window.addWidget(PyminButton, 'display', f'button1', x=200, y=30, width=140, height=46, font=self.font, command=self.buttonEvent1, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel1', x=310, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button2', x=360, y=30, width=140, height=46, font=self.font, command=self.buttonEvent2, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel2', x=470, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button3', x=520, y=30, width=140, height=46, font=self.font, command=self.buttonEvent3, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel3', x=630, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button4', x=680, y=30, width=140, height=46, font=self.font, command=self.buttonEvent4, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel4', x=790, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button5', x=200, y=96, width=140, height=46, font=self.font, command=self.buttonEvent5, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel5', x=310, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button6', x=360, y=96, width=140, height=46, font=self.font, command=self.buttonEvent6, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel6', x=470, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button7', x=520, y=96, width=140, height=46, font=self.font, command=self.buttonEvent7, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel7', x=630, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button8', x=680, y=96, width=140, height=46, font=self.font, command=self.buttonEvent8, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel8', x=790, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button9', x=200, y=162, width=140, height=46, font=self.font, command=self.buttonEvent9, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel9', x=310, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button10', x=360, y=162, width=140, height=46, font=self.font, command=self.buttonEvent10, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel10', x=470, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button11', x=520, y=162, width=140, height=46, font=self.font, command=self.buttonEvent11, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel11', x=630, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', f'button12', x=680, y=162, width=140, height=46, font=self.font, command=self.buttonEvent12, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel12', x=790, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+
+        self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=self.font, text='Discard', command=self.buttonEventDiscard, visible=False)
+
+        # New Save/Load Dialog
+        self.window.addWidget(PyminScrolledListbox, "display", "savefileselect", x=200, y=30, width=460, height=154, font=self.font, sbwidth=12, background="#FFFFFF", foreground="#000000", visible=False)
+        self.window.addWidget(PyminLabel, "display", "savefilelabel", x=200, y=184, width=75, height=24, font=("Times New Roman", 12), background=self.backgroundColor, foreground=self.textColor, text="File Name:", visible=False)
+        self.window.addWidget(PyminEntry, "display", "savefileentry", x=275, y=184, width=385, height=24, font=("Times New Roman", 12), background="#FFFFFF", foreground="#000000", visible=False)
+
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textmain', x=200, y=210, width=622, height=430, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=self.font, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=self.font, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=self.font, text='000', visible=False)
         self.sidepanelvisible = False
-        self.appearancebuttonvisible = False
-        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=self.font, text='Theme', command=self.option1Event)
-        self.window._children['themebutton'].enabled = not mainobject.customThemeColor
+
+        self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=self.font, text='Look', command=self.side1Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=self.font, text='Stats', command=self.side2Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'effectsbutton', x=989, y=210, width=80, height=30, font=self.font, text='Effects', command=self.side3Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'helpbutton', x=1072, y=210, width=80, height=30, font=self.font, text='Help', command=self.side4Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'levelsbutton', x=823, y=242, width=80, height=30, font=self.font, text='Levels', command=self.side5Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'gearbutton', x=906, y=242, width=80, height=30, font=self.font, text='Gear', command=self.side6Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'titlesbutton', x=989, y=242, width=80, height=30, font=self.font, text='Titles', command=self.side7Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'creditsbutton', x=1072, y=242, width=80, height=30, font=self.font, text='Credits', command=self.side8Event, visible=False)
+
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
+
+        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=self.font, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
         self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=('Times New Roman', 10), text='A', command=self.option2Event)
         self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=('Times New Roman', 12), text='A', command=self.option3Event)
         self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=('Times New Roman', 14), text='A', command=self.option4Event)
         self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=self.font, text='B', command=self.option5Event)
-        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=self.font, text='C', command=self.option6Event)
-        self.window._children['textcolorbutton'].enabled = not mainobject.customFontColor
+        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=self.font, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
         self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=self.font, text='O', command=self.option7Event)
-        self.option7Visible = True
+
+        self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=self.font, anchor='center', text='Appearance', command=self.appearance, visible=False)
+
+        self.option7Visible = True  # TODO: See if this can be removed
         self.newSLDialogVisible = False
-        self.nsldblindervisible = False
         self.frame1()
 
         self._isOpen = True
@@ -7404,104 +8035,104 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         keyEnabled = (KeyState.hotkeysDisabled and keyCode in KeyState.disabledKeys or not KeyState.hotkeysDisabled and keyCode not in KeyState.disabledKeys) or KeyState.altHeld
 
-        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.buttonsVisible[1]:
+        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.button1.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(1)
-            elif self.window._children['button1'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button1.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 1
                 self.hideUpDown()
                 self.doListen()
 
         elif (keyCode == Keyboard.W or keyCode == Keyboard.NUMPAD_8):
-            if self.newSLDialogVisible and not self.nsldblindervisible and keyEnabled:
+            if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionUp()
-            elif keyEnabled and self.buttonsVisible[2]:
+            elif keyEnabled and self.button2.visible:
                 if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                     self.itemMove(2)
-                elif self.window._children['button2'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+                elif self.button2.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                     self.buttonChoice = 2
                     self.hideUpDown()
                     self.doListen()
 
-        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.buttonsVisible[3]:
+        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.button3.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(3)
-            elif self.window._children['button3'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button3.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 3
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.buttonsVisible[4]:
-            if self.window._children['button4'].enabled:
+        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.button4.visible:
+            if self.button4.enabled:
                 self.buttonChoice = 4
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.buttonsVisible[5]:
+        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.button5.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(5)
-            elif self.window._children['button5'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button5.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 5
                 self.hideUpDown()
                 self.doListen()
 
         elif (keyCode == Keyboard.S or keyCode == Keyboard.NUMPAD_5):
-            if self.newSLDialogVisible and not self.nsldblindervisible and keyEnabled:
+            if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionDown()
-            elif keyEnabled and self.buttonsVisible[6]:
+            elif keyEnabled and self.button6.visible:
                 if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                     self.itemMove(6)
-                elif self.window._children['button6'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+                elif self.button6.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                     self.buttonChoice = 6
                     self.hideUpDown()
                     self.doListen()
 
-        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.buttonsVisible[7]:
+        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.button7.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(7)
-            elif self.window._children['button7'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button7.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 7
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.buttonsVisible[8]:
-            if self.window._children['button8'].enabled:
+        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.button8.visible:
+            if self.button8.enabled:
                 self.buttonChoice = 8
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.buttonsVisible[9]:
+        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.button9.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(9)
-            elif self.window._children['button9'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button9.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 9
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.buttonsVisible[10]:
+        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.button10.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(10)
-            elif self.window._children['button10'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button10.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 10
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.buttonsVisible[11]:
+        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.button11.visible:
             if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
                 self.itemMove(11)
-            elif self.window._children['button11'].enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
+            elif self.button11.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
                 self.buttonChoice = 11
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.buttonsVisible[12]:
-            if self.window._children['button12'].enabled:
+        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.button12.visible:
+            if self.button12.enabled:
                 self.buttonChoice = 12
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and keyEnabled and self.buttonsVisible[13]:
-            if self.newSLDialogVisible and not self.nsldblindervisible or self.moveItemID != 0 and (self.inBag or self.inStash):
+        elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and keyEnabled and self.discardButton.visible:
+            if self.nsldFileList.visible or self.moveItemID != 0 and (self.inBag or self.inStash):
                 self.buttonChoice = 13
                 self.hideUpDown()
                 self.doListen()
@@ -7521,19 +8152,19 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif (keyCode == Keyboard.COMMA) and keyEnabled:
             mainobject.fontSizeReset()
 
-        elif (keyCode == Keyboard.PERIOD) and keyEnabled and self.option7Visible and self.window._children['themebutton7'].enabled:
+        elif (keyCode == Keyboard.PERIOD) and keyEnabled and self.option7Visible and self.sideViewButton.enabled:
             self.toggleSide()
 
         elif (keyCode == Keyboard.SLASH) and keyEnabled:
             mainobject.toggleBold()
 
-        elif (keyCode == Keyboard.F1) and keyEnabled and self.showsavegame:
+        elif (keyCode == Keyboard.F1) and keyEnabled and self.saveGameButton.visible:
             self.saveGo()
 
-        elif (keyCode == Keyboard.F4) and keyEnabled and self.showloadgame:
+        elif (keyCode == Keyboard.F4) and keyEnabled and self.loadGameButton.visible:
             self.loadGo()
 
-        elif (keyCode == Keyboard.BACKSPACE) and keyEnabled and self.shownewgame:
+        elif (keyCode == Keyboard.BACKSPACE) and keyEnabled and self.newGameButton.visible:
             self.newGameGo()
 
         elif (keyCode == Keyboard.BACKQUOTE or keyCode == Keyboard.NUMPAD_DIVIDE) and keyEnabled:
@@ -7635,10 +8266,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def bsShowButtons(self, storage: PlayerItemContainer):
         # TODO: See if this can be simplified
         mainobject.detailedDebug()
-        if self.inShop:
-            self.hideDiscard()
-        else:
-            self.showDiscard()
+        self.discardButton.visible = not self.inShop
         buttonDict = {12: "Return", 4: "<<", 8: ">>"}
         for buttonNum in RANGE9_BUTTON_MAP:
             storageSlot = BAG_BUTTON_MAP[self.choicePage][buttonNum]
@@ -7646,13 +8274,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 buttonDict[buttonNum] = ITEM_STATS[storage.items[storageSlot]].name
         for i in range(1, 13):
             text = buttonDict.get(i, '')
-            if self.buttonsVisible[i]:
-                self.window._children[f'button{i}'].enabled = True
-                self.window._children[f'button{i}'].text = text
-            else:
-                tempcalc = BUTTON_POSITIONS[i]
-                self.window.addWidget(PyminButton, 'display', f'button{i}', x=tempcalc[0], y=tempcalc[1], width=140, height=46, font=self.font, text=text, command=getattr(self, f'buttonEvent{i}'))
-                self.buttonsVisible[i] = True
+            button = getattr(self, f'button{i}')
+            button.visible = True
+            button.enabled = True
+            button.text = text
             if i not in {4, 8, 12}:
                 tempI = BAG_BUTTON_MAP[self.choicePage][i]
                 if (text and storage.stack[tempI] > 1):
@@ -7665,9 +8290,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if self.inShop:
             return
         if self.moveItemID == 0:
-            self.window._children["discardbutton"].enabled = False
+            self.discardButton.enabled = False
         else:
-            self.window._children["discardbutton"].enabled = True
+            self.discardButton.enabled = True
             if mainobject.useNewStash and self.currentState == GameState.GENERAL:
                 self.buttonWrite(12, which)
 
@@ -7676,7 +8301,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choicePage = self.bag.page
         elif (self.mtb):
             self.choicePage = self.tempBagPage
-        self.showPage('Bag')
+        self.showPage(True, 'Bag')
         self.bsShowButtons(self.bag)
         self.bsUpdateButtonsWhenMoveItem('Stash')
 
@@ -7685,12 +8310,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choicePage = self.stash.page
         elif (self.mts):
             self.choicePage = self.tempBagPage
-        self.showPage('Stash')
+        self.showPage(True, 'Stash')
         self.bsShowButtons(self.stash)
         self.bsUpdateButtonsWhenMoveItem('Bag')
 
     def bagDisableEmpty(self):
-        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if self.window._children[f'button{i}'].text in {'', ' '})
+        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if getattr(self, f'button{i}').text in {'', ' '})
 
     def choiceListButtons(self, which: str):
         tempDict = {12: 'Return'}
@@ -7700,7 +8325,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             buttonlist[4] = 1
             buttonlist[8] = 1
             tempDict.update({4: '<<', 8: '>>'})
-            self.showPage(which)
+            self.showPage(True, which)
         # TODO: Make use of RANGE9_BUTTON_MAP
         for i in range(9):
             tempI = i + (self.choicePage * 9 - 9)
@@ -7719,7 +8344,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if self.buttonsVisible[i] and i not in {4, 8}:
                 dlist.remove(i)
         '''
-        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if not self.buttonsVisible[i])
+        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if not getattr(self, f'button{i}').visible)
 
     def choiceListSelect(self, which: str):
         if which == 'Bag':
@@ -7763,25 +8388,20 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if (self.buttonChoice != 4 and self.buttonChoice != 8):
             if not (self.inBag or self.inStash):
                 if not self.inShop:
-                    self.hidePage()
+                    self.showPage(False)
                 self.tempBagPage = self.choicePage
             self.choicePage = 1
 
     def choiceListCheck(self, which: object) -> bool:
         return (self.choiceListArray.indexOf(which) >= self.choicePage * 9 - 9 and self.choiceListArray.indexOf(which) < self.choicePage * 9)
 
-    def showPage(self, which: str):
-        text = f'{which}: {self.choicePage}'
-        if (self.pageShow):
-            self.window._children['pagelabel'].text = text
-        else:
-            self.window.addWidget(PyminLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=self.font, text=text)
-            self.pageShow = True
+    def showPage(self, changes: bool, which: str = None):
+        self.pageLabel.visible = changes
+        if (changes):
+            self.pageLabel.text = f'{which}: {self.choicePage}'
 
     def hidePage(self):
-        if (self.pageShow):
-            self.window.destroyChild('pagelabel')
-            self.pageShow = False
+        self.pageLabel.visible = False
 
     def checkZero(self):
         self.clearEmptySlots()
@@ -7875,8 +8495,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def buttonConfirm(self, b6: bool = True, b7: bool = True):
         mainobject.detailedDebug()
         self.showButtons(ButtonList(0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0))
-        self.buttonWrite(6, 'Yes') if b6 else self.disableOneButton(6)
-        self.buttonWrite(7, 'No') if b7 else self.disableOneButton(7)
+        if b6:
+            self.buttonWrite(6, 'Yes')
+        else:
+            self.button6.enabled = False
+        if b6:
+            self.buttonWrite(7, 'No')
+        else:
+            self.button7.enabled = False
 
     def doNext(self):
         mainobject.detailedDebug()
@@ -7891,7 +8517,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def doEnd(self, leave: bool = False):
         mainobject.detailedDebug()
         self.choicePage = 1
-        self.hidePage()
+        self.showPage(False)
         self.statDisplay()
         if (self.inBag and self.lust > 99 and self.currentState == GameState.BATTLE):
             self.inBag = False
@@ -7974,8 +8600,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if mainobject.showSide:
             self.updateSide()
         if not (self.inBag or self.inStash):
-            self.hidePage()
-            self.hideDiscard()
+            self.showPage(False)
+            self.discardButton.visible = False
             self.hideAmountAll()
         if (self.inBag):
             self.doBag()
@@ -8089,21 +8715,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def doStatsUpDownImages(self, stre: int, menta: int, libi: int, sens: int):
         if (stre > 0):
-            self.UpDownImage('str', 'up')
+            self.statsPaneStrengthImage.image_name = 'up'
         elif (stre < 0):
-            self.UpDownImage('str', 'down')
+            self.statsPaneStrengthImage.image_name = 'down'
         if (menta > 0):
-            self.UpDownImage('ment', 'up')
+            self.statsPaneMentalityImage.image_name = 'up'
         elif (menta < 0):
-            self.UpDownImage('ment', 'down')
+            self.statsPaneMentalityImage.image_name = 'down'
         if (libi > 0):
-            self.UpDownImage('lib', 'up')
+            self.statsPaneLibidoImage.image_name = 'up'
         elif (libi < 0):
-            self.UpDownImage('lib', 'down')
+            self.statsPaneLibidoImage.image_name = 'down'
         if (sens > 0):
-            self.UpDownImage('sen', 'up')
+            self.statsPaneSensitivityImage.image_name = 'up'
         elif (sens < 0):
-            self.UpDownImage('sen', 'down')
+            self.statsPaneSensitivityImage.image_name = 'down'
 
     def stats(self, stre: int, menta: int, libi: int, sens: int):
         '''
@@ -8191,7 +8817,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.currentZone = changes
         newRegion = Grammar.regionName(changes)
         if newRegion is not None:
-            self.window._children['currentregionlabel'].text = newRegion
+            self.regionPaneRegion.text = newRegion
 
     def dayTime(self, Time: int):
         '''
@@ -8231,9 +8857,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.doMainText('\n\nIt seems that no matter how much fun you had getting beaten like that, there\'s just some things your body wasn\'t meant to withstand.')
         if (changes < 0):
-            self.UpDownImage('hp', 'down')
+            self.statsPaneHPImage.image_name = 'down'
         elif (changes > 0):
-            self.UpDownImage('hp', 'up')
+            self.statsPaneHPImage.image_name = 'up'
         if (self.HP + changes <= 0):
             self.HP = 1
             changes = 0
@@ -8305,9 +8931,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif (self.lust + changes < 0 and self.lust > 50 + 6 + self.str / 3):
                 self.doSexP(Math.floor(self.lust - 50 + 6 + self.str / 3))
         if (changes < 0):
-            self.UpDownImage("lust", "down")
+            self.statsPaneLustImage.image_name = 'down'
         elif (changes > 0):
-            self.UpDownImage("lust", "up")
+            self.statsPaneLustImage.image_name = 'up'
         if (self.lust + changes >= 75 and self.lust < 75):
             if (self.cockTotal > 0):
                 self.doMainText(f"\n\nYour {self.cockDesc()} cock{self.plural(1)} squirm{self.plural(3)} in your {self.clothesBottom()}, throbbing and wanting desperately to come.")
@@ -8413,10 +9039,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Function ran when the "new game" button is pressed
         '''
-        self.hideAPButton()
-        self.hideSGButton()
+        self.appearanceButton.visible = False
+        self.saveGameButton.visible = False
         self.hideNewSaveLoadDialog()
-        self.hideNSLDBlinder()
         self.outputMainText("Are you sure you would like to start a new game?", True)
         self.buttonConfirm(b7=False if (self.currentState == GameState.GAME_UNLOADED) else True)
 
@@ -8426,7 +9051,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.showTimePane()
                 self.showLevelPane()
                 self.hideSidePanel()
-                self.hideAPButton()
+                self.appearanceButton.visible = False
                 self.hideOption7()
                 self.hideUpDown()
                 self.currentState = GameState.GAME_UNLOADED
@@ -9526,7 +10151,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Save game stage 1 (dialog)
         '''
         DirUtils.makeDir(mainobject.saveLocation)
-        self.hideAPButton()
+        self.appearanceButton.visible = False
         if mainobject.useExpandedSaveDialog:
             if message is None:
                 self.outputMainText("Select a save file from the list or enter the name of a new file in the entry box to save your current game to that file.\n\nThe \"Other File\" button will allow you to save to a file outside of the save file folder. Be sure to save with one of the supported file extensions (.toml,.xml,.sol,.nim) or the game will not be able to load it.\n\nOtherwise, click Return to go back to what you were doing.", True)
@@ -9538,7 +10163,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 if self.buttonChoice == 4:
                     self.doSave(4)
                 elif self.buttonChoice == 8:
-                    temp = self.window._children["savefileentry"].text
+                    temp = self.nsldFileEntry.text
                     if not temp.endswith(VALID_SAVE_FORMATS):
                         temp += VALID_SAVE_FORMATS[0]
                     temp2 = mainobject.saveLocation / temp
@@ -9555,11 +10180,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.outputMainText(f"Day: {dh[0]}, Hour: {dh[1]}:00\n\nAre you sure you want to save to {temp}?\n\nAny data already saved there will be completely overwritten.", True)
                     else:
                         self.outputMainText(f"This file does not exist.\n\nAre you sure you want to save to {temp}?", True)
-                    self.showNSLDBlinder()
+                    self.hideNewSaveLoadDialog()
                     self.buttonConfirm()
 
                     def doListen():
-                        temp = self.window._children["savefileentry"].text
+                        temp = self.nsldFileEntry.text
                         if not temp.endswith(VALID_SAVE_FORMATS):
                             temp += VALID_SAVE_FORMATS[0]
                         if (self.buttonChoice == 6):
@@ -9569,7 +10194,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doListen = doListen
                 elif self.buttonChoice == 12 and self.currentState != GameState.GAME_UNLOADED:
                     self.hideNewSaveLoadDialog()
-                    self.hideDiscard()
+                    self.discardButton.visible = False
                     self.doReturn()
                 elif self.buttonChoice == 13:
                     self.toggleNSLDSortOrder()
@@ -9625,7 +10250,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Load game stage 1 (dialog)
         '''
         DirUtils.makeDir(mainobject.saveLocation)
-        self.hideAPButton()
+        self.appearanceButton.visible = False
         if mainobject.useExpandedSaveDialog:
             if message is None:
                 self.outputMainText("Select a save file from the save folder and then click \"Load\" to load it.\n\nThe \"Other File\" button will allow you to load a Nimin save file from outside of the save file folder.\n\nOtherwise, click Return to go back to what you were doing (unless you weren't doing anything yet, in which case click New Game).", True)
@@ -9637,15 +10262,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 if self.buttonChoice == 4:
                     self.doLoad(4)
                 elif self.buttonChoice == 8:
-                    temp = self.window._children["savefileselect"].get(self.window._children["savefileselect"].curselection()).split(" | ")
+                    temp = self.nsldFileList.get(self.nsldFileList.curselection()).split(" | ")
                     self.outputMainText(f"{temp[0].replace('D:', 'Day:').replace('H:', 'Hour:')}:00\n\nAre you sure you want to load {temp[1]}?", True)
                     if self.currentState != GameState.GAME_UNLOADED:
                         self.outputMainText("\n\nYou will lose any unsaved data from the current game.")
-                    self.showNSLDBlinder()
+                    self.hideNewSaveLoadDialog()
                     self.buttonConfirm()
 
                     def doListen():
-                        temp = self.window._children["savefileentry"].text
+                        temp = self.nsldFileEntry.text
                         if (self.buttonChoice == 6 and temp in DirUtils.listFiles(mainobject.saveLocation, VALID_SAVE_FORMATS)):
                             self.doLoad(0, mainobject.saveLocation / temp)
                         else:
@@ -9653,7 +10278,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doListen = doListen
                 elif self.buttonChoice == 12 and self.currentState != GameState.GAME_UNLOADED:
                     self.hideNewSaveLoadDialog()
-                    self.hideDiscard()
+                    self.discardButton.visible = False
                     self.doReturn()
                 elif self.buttonChoice == 13:
                     self.toggleNSLDSortOrder()
@@ -9722,8 +10347,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempDict[12] = "Return"
         self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1), False)
         self.doButtonChoices(tempDict)
-        self.showDiscard()
-        self.window._children["discardbutton"].text = "Sort"
+        self.discardButton.visible = True
+        self.discardButton.text = "Sort"
 
     @staticmethod
     def nsldGetSorted() -> list:
@@ -9745,7 +10370,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Displays the save file list in nsld
         '''
-        self.window._children["savefileselect"].delete(0, "end")
+        self.nsldFileList.delete(0, "end")
         for i in self.nsldGetSorted():
             temp = i.lower()
             if temp.endswith(".toml"):
@@ -9756,9 +10381,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 dh = SaveUtils.getdhSOL(mainobject.saveLocation / i)
             elif temp.endswith(".nim"):
                 dh = SaveUtils.getdhNIM(mainobject.saveLocation / i)
-            self.window._children["savefileselect"].insert("end", f"D: {dh[0]}, H: {dh[1]} | {i}")
-        self.window._children["savefileselect"].activate(0)
-        self.window._children["savefileselect"].select_set(0)
+            self.nsldFileList.insert("end", f"D: {dh[0]}, H: {dh[1]} | {i}")
+        self.nsldFileList.activate(0)
+        self.nsldFileList.select_set(0)
         self.nsldSetEntryFromListbox()
 
     def toggleNSLDSortOrder(self):
@@ -9771,81 +10396,73 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             mainobject.savePreferences()
 
     def showNewSaveLoadDialog(self):
+        # TODO: Convert to use visible
         '''
         Displays nsld
         '''
         if not self.newSLDialogVisible:
-            self.window.addScrolledListbox("display", "savefileselect", x=200, y=30, width=460, height=154, font=self.font, sbwidth=12, background="#FFFFFF", foreground="#000000")
-            self.window.bindChild("savefileselect", "<<ListboxSelect>>", self.nsldSetEntryFromListbox)
-            self.window.bindChild("savefileselect", "<Double-Button-1>", self.buttonEvent8)
-            self.window.bindChild("savefileselect", "<FocusIn>", partial(KeyState.disableKeys, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
-            self.window.bindChild("savefileselect", "<FocusOut>", KeyState.enableKeys)
-            self.window.addLabel("display", "savefilelabel", x=200, y=184, width=75, height=24, font=("Times New Roman", 12), background=self.backgroundColor, foreground=self.textColor, text="File Name:")
-            self.window.addEntry("display", "savefileentry", x=275, y=184, width=385, height=24, font=("Times New Roman", 12), background="#FFFFFF", foreground="#000000")
-            self.window.bindChild("savefileentry", "<FocusIn>", KeyState.disableKeys)
-            self.window.bindChild("savefileentry", "<FocusOut>", KeyState.enableKeys)
+            self.nsldFileList.visible = True
+            self.nsldFileLabel.visible = True
+            self.nsldFileEntry.visible = True
+            self.nsldFileList.bind("<<ListboxSelect>>", self.nsldSetEntryFromListbox)
+            self.nsldFileList.bind("<Double-Button-1>", self.buttonEvent8)
+            self.nsldFileList.bind("<FocusIn>", partial(KeyState.disableKeys, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
+            self.nsldFileList.bind("<FocusOut>", KeyState.enableKeys)
+            self.nsldFileEntry.bind("<FocusIn>", KeyState.disableKeys)
+            self.nsldFileEntry.bind("<FocusOut>", KeyState.enableKeys)
             self.nsldDisplay()
-            self.window._children["savefileselect"].focus_force()
+            self.nsldFileList.focus_force()
             self.newSLDialogVisible = True
-        if self.nsldblindervisible:
-            self.hideNSLDBlinder()
 
     def nsldSetEntryFromListbox(self, *e):
         '''
         Function to set the entry box text of nsld
         '''
-        entry = self.window._children["savefileselect"].curselection()
+        entry = self.nsldFileList.curselection()
         if entry == tuple():  # No listbox selection
-            self.window._children["savefileselect"].select_set(0)
+            self.nsldFileList.select_set(0)
             entry = (0,)
-        self.window._children["savefileentry"].text = self.window._children["savefileselect"].get(entry).split(" | ")[-1]
+        self.nsldFileEntry.text = self.nsldFileList.get(entry).split(" | ")[-1]
 
     def hideNewSaveLoadDialog(self):
         '''
         Hides nsld
         '''
         if self.newSLDialogVisible:
-            self.window.destroyChild("savefileselect")
-            self.window.destroyChild("savefilelabel")
-            self.window.destroyChild("savefileentry")
+            self.nsldFileList.visible = False
+            self.nsldFileLabel.visible = False
+            self.nsldFileEntry.visible = False
+            self.nsldFileList.unbind("<<ListboxSelect>>")
+            self.nsldFileList.unbind("<Double-Button-1>")
+            self.nsldFileList.unbind("<FocusIn>")
+            self.nsldFileList.unbind("<FocusOut>")
+            self.nsldFileEntry.unbind("<FocusIn>")
+            self.nsldFileEntry.unbind("<FocusOut>")
             self.newSLDialogVisible = False
             KeyState.enableKeys()
-
-    def showNSLDBlinder(self):
-        '''
-        Hides nsld temporarily while conformation dialog is shown
-        '''
-        if not self.nsldblindervisible:
-            self.window.addLabel("display", "nsldblinder", x=200, y=30, width=780, height=184, font=("Times New Roman", 12), background=self.backgroundColor, foreground=self.textColor)
-            self.nsldblindervisible = True
-
-    def hideNSLDBlinder(self):
-        if self.nsldblindervisible:
-            self.window.destroyChild("nsldblinder")
-            self.nsldblindervisible = False
 
     def nsldSelectionUp(self):
         '''
         Moves pointer up the list in nsld
         '''
-        temp = self.window._children["savefileselect"].curselection()[0]
+        temp = self.nsldFileList.curselection()[0]
         if temp != 0:
-            self.window._children["savefileselect"].selection_clear(temp)
-            self.window._children["savefileselect"].select_set(temp - 1)
-            self.window._children["savefileselect"].activate(temp - 1)
-            self.window._children["savefileselect"].see(temp - 1)
+            self.nsldFileList.selection_clear(temp)
+            self.nsldFileList.select_set(temp - 1)
+            self.nsldFileList.activate(temp - 1)
+            self.nsldFileList.see(temp - 1)
             self.nsldSetEntryFromListbox()
 
     def nsldSelectionDown(self):
         '''
         Moves pointer down the list in nsld
         '''
-        temp = self.window._children["savefileselect"].curselection()[0]
-        if (temp + 1) < len(self.window._children["savefileselect"].get(0, "end")):
-            self.window._children["savefileselect"].selection_clear(temp)
-            self.window._children["savefileselect"].select_set(temp + 1)
-            self.window._children["savefileselect"].activate(temp + 1)
-            self.window._children["savefileselect"].see(temp + 1)
+        temp = self.nsldFileList.curselection()[0]
+        if (temp + 1) < len(self.nsldFileList.get(0, "end")):
+            self.nsldFileList.selection_clear(temp)
+            self.nsldFileList.select_set(temp + 1)
+            self.nsldFileList.activate(temp + 1)
+            self.nsldFileList.see(temp + 1)
             self.nsldSetEntryFromListbox()
 
     def doSave(self, slot: int, file: PurePath = None):
@@ -9915,8 +10532,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.saveGo("Error: Could not load save file. Reason: Incorrect file format")
             return
         self.hideNewSaveLoadDialog()
-        self.hideNSLDBlinder()
-        self.hideDiscard()
+        self.discardButton.visible = False
         self.doReturn()
 
     def doLoad(self, slot: int, file: PurePath = None):
@@ -10268,8 +10884,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         self.outputMainText("Your file has been successfully loaded.", True)
         self.hideNewSaveLoadDialog()
-        self.hideDiscard()
-        self.hideNSLDBlinder()
+        self.discardButton.visible = False
         self.hideUpDown()
         self.showStatsPane()
         self.regionChange(self.currentZone)
@@ -10637,7 +11252,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showRegionPane()
         self.setDHStats()
         self.doHP(10000)
-        self.UpDownImage('hp', '')
+        self.statsPaneHPImage.image_name = ''
         self.setSCStats()
         self.outputMainText("\n\"...Hello?\"", True)
         self.doNext()
@@ -10734,19 +11349,19 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         else:
             self.displayMainText()
             if (not mainobject.showSide):
-                self.showAPButton()
-            self.showLGButton()
-            self.showSGButton()
-            self.showNGButton()
+                self.appearanceButton.visible = True
+            self.loadGameButton.visible = True
+            self.saveGameButton.visible = True
+            self.newGameButton.visible = True
             self.showButtons(buttonlist)
             self.doButtonChoices(tempDict)
 
             def doListen():
                 if self.buttonChoice != 9:
-                    self.hideSGButton()
-                    self.hideLGButton()
-                    self.hideNGButton()
-                    self.hideAPButton()
+                    self.saveGameButton.visible = False
+                    self.loadGameButton.visible = False
+                    self.newGameButton.visible = False
+                    self.appearanceButton.visible = False
                 if self.buttonChoice == 1:
                     self.doBag()
                 elif self.buttonChoice == 2:
@@ -10840,7 +11455,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.outputMainText(f"Something is preventing you from removing the {ITEM_STATS[self.moveItemID].name}. You may have to unequip it first or it could be cursed!\n\nPlease choose something else.", True)
                     else:
                         self.hideAmountAll()
-                        self.hidePage()
+                        self.showPage(False)
                         self.doMainText(f"Closing your bag while moving an item will discard the item.\n\nAre you sure you want to discard {ITEM_STATS[self.moveItemID].name}", True)
                         if (self.moveItemStack > 1):
                             self.doMainText(f" x{self.moveItemStack}")
@@ -10879,7 +11494,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         ItemItem = ITEM_STATS[ID]
         if ItemItem.useHidesPage:
-            self.hidePage()
+            self.showPage(False)
         self.choicePage = 1
         self.doMainText(ItemItem.longDescription, True)
         if (ItemItem.isUsable or ItemItem.isConsumable):
@@ -11071,11 +11686,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         if (which):
             if (self.moveItemID != 0):
-                self.moveItemShow()
+                self.moveItemButton.visible = True
+                self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
                 if (self.moveItemStack > 1):
                     self.moveItemAmountShow()
         else:
-            self.moveItemHide()
+            self.moveItemButton.visible = False
             self.moveItemAmountHide()
 
     def canLose(self, ID: int, check: int = 1) -> bool:
@@ -13236,7 +13852,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Discard button action
         '''
-        self.hidePage()
+        self.showPage(False)
         self.doMainText(f"Are you sure you want to discard {ITEM_STATS[self.moveItemID].name}", True)
         if (self.moveItemStack > 1):
             self.doMainText(f" x{self.moveItemStack}")
@@ -13286,7 +13902,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doListen = doListen
         else:
             self.inStash = False
-            self.hidePage()
+            self.showPage(False)
             self.hideAmountAll()
             self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
             self.outputMainText("Click 'Store' to store an item from your bag in the stash.\n\nClick 'Remove' to remove an item from your stash and put it into your bag.\n\nClick 'Return' to leave your stash.", True)
@@ -13381,13 +13997,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Function to refresh the item being moved
         '''
         if self.moveItemID != 0 and self.moveItemStack != 0:
-            self.moveItemShow()
+            self.moveItemButton.visible = True
+            self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
             if (self.moveItemStack > 1):
                 self.moveItemAmountShow()
             else:
                 self.moveItemAmountHide()
         else:
-            self.moveItemHide()
+            self.moveItemButton.visible = False
             self.moveItemAmountHide()
 
     def doStoreStash(self):
@@ -13609,7 +14226,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choiceListSelect("Bag")
             if (self.buttonChoice == 12):
                 self.hideAmountAll()
-                self.hidePage()
+                self.showPage(False)
                 self.doShop()
             elif (self.buttonChoice in {4, 8}):
                 self.displayBag()
@@ -13618,7 +14235,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 canSellItem = ITEM_STATS[self.choiceListResult[0]].value != 0 and self.canLose(self.choiceListResult[0])
                 if canSellItem:
                     self.hideAmountAll()
-                    self.hidePage()
+                    self.showPage(False)
                 if (self.bag.stack[self.choiceListResult[1]] < 2):
                     if canSellItem:
                         self.outputMainText(f"{ITEM_STATS[self.choiceListResult[0]].name} sells for {ITEM_STATS[self.choiceListResult[0]].value}.\n\nAre you sure you want to sell it?", True)
@@ -24215,7 +24832,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # TODO: See this can be simplified
         buttonlist = ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
         self.choicePage = more
-        self.showPage("Spc Abilities")
+        self.showPage(True, "Spc Abilities")
         self.fp1 = more
         tempDict = {12: "Return"}
         self.specialAbilityArray.clear()
@@ -24297,7 +24914,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.doSpecialAbility(self.fp1 - 1)
             elif self.buttonChoice == 12:
-                self.hidePage()
+                self.showPage(False)
                 self.doReturn()
         self.doListen = doListen
 
@@ -29043,252 +29660,189 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.hideTimePane()
 
     def setCStats(self):
-        self.window._children["strvallabel"].text = self.str
-        self.window._children["mentvallabel"].text = self.ment
-        self.window._children["libvallabel"].text = self.lib
-        self.window._children["senvallabel"].text = self.sen
-        self.window._children["hungervallabel"].text = self.hunger
+        self.statsPaneStrengthValue.text = self.str
+        self.statsPaneMentalityValue.text = self.ment
+        self.statsPaneLibidoValue.text = self.lib
+        self.statsPaneSensitivityValue.text = self.sen
+        self.statsPaneHungerValue.text = self.hunger
 
     def setSCStats(self):
-        self.window._children["sexpvallabel"].text = int(self.SexP)
-        self.window._children["coinvallabel"].text = int(self.coin)
+        self.levelPaneSexPValue.text = int(self.SexP)
+        self.levelPaneCoinValue.text = int(self.coin)
 
     def setDHStats(self):
-        self.window._children["dayvallabel"].text = self.day
-        self.window._children["hourvallabel"].text = f"{self.hour}:00"
+        self.timePaneDayValue.text = self.day
+        self.timePaneHourValue.text = f"{self.hour}:00"
 
     def setHPStat(self):
-        self.window._children["hpvallabel"].text = self.HP
+        self.statsPaneHPValue.text = self.HP
 
     def setLustStat(self):
         if isinstance(self.lust, float):
             self.lust = int(self.lust)
-        self.window._children["lustvallabel"].text = self.lust
+        self.statsPaneLustValue.text = self.lust
 
     def setLevelStat(self):
-        self.window._children["levelvallabel"].text = self.level
+        self.levelPaneLevelValue.text = self.level
 
     def showStatPane(self):
-        if not self.statpanevisible:
-            # Pane Title
-            self.window.addnwhLabel("display", "label1", x=20, y=30, font=self.font, text="Base Stats", background=self.backgroundColor, foreground=self.textColor)
+        # Pane Title
+        self.statsPaneTitle.visible = True
 
-            # Strength Label
-            self.window.addnwhLabel("display", "strlabel", x=20, y=70, font=self.font, text="Strength", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "strcolonlabel", x=110, y=69, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "strvallabel", x=130, y=70, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # Strength Label
+        self.statsPaneStrengthName.visible = True
+        self.statsPaneStrengthColon.visible = True
+        self.statsPaneStrengthValue.visible = True
+        self.statsPaneStrengthImage.visible = True
 
-            # Mentality Label
-            self.window.addnwhLabel("display", "mentlabel", x=20, y=90, font=self.font, text="Mentality", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "mentcolonlabel", x=110, y=89, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "mentvallabel", x=130, y=90, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # Mentality Label
+        self.statsPaneMentalityName.visible = True
+        self.statsPaneMentalityColon.visible = True
+        self.statsPaneMentalityValue.visible = True
+        self.statsPaneMentalityImage.visible = True
 
-            # Libido Label
-            self.window.addnwhLabel("display", "liblabel", x=20, y=110, font=self.font, text="Libido", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "libcolonlabel", x=110, y=109, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "libvallabel", x=130, y=110, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # Libido Label
+        self.statsPaneLibidoName.visible = True
+        self.statsPaneLibidoColon.visible = True
+        self.statsPaneLibidoValue.visible = True
+        self.statsPaneLibidoImage.visible = True
 
-            # Sensitivity Label
-            self.window.addnwhLabel("display", "senlabel", x=20, y=130, font=self.font, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "sencolonlabel", x=110, y=129, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "senvallabel", x=130, y=130, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # Sensitivity Label
+        self.statsPaneSensitivityName.visible = True
+        self.statsPaneSensitivityColon.visible = True
+        self.statsPaneSensitivityValue.visible = True
+        self.statsPaneSensitivityImage.visible = True
 
-            # Combat Stats Section Title
-            self.window.addnwhLabel("display", "label6", x=20, y=170, font=self.font, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor)
+        # Combat Stats Section Title
+        self.statsPaneCSTitle.visible = True
 
-            # HP Label
-            self.window.addnwhLabel("display", "hplabel", x=20, y=190, font=self.font, text="HP", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hpcolonlabel", x=110, y=189, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hpvallabel", x=130, y=190, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # HP Label
+        self.statsPaneHPName.visible = True
+        self.statsPaneHPColon.visible = True
+        self.statsPaneHPValue.visible = True
+        self.statsPaneHPImage.visible = True
 
-            # Lust Label
-            self.window.addnwhLabel("display", "lustlabel", x=20, y=210, font=self.font, text="Lust", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "lustcolonlabel", x=110, y=209, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "lustvallabel", x=130, y=210, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addImageLabel("display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor)
+        # Lust Label
+        self.statsPaneLustName.visible = True
+        self.statsPaneLustColon.visible = True
+        self.statsPaneLustValue.visible = True
+        self.statsPaneLustImage.visible = True
 
-            # Hunger Label
-            self.window.addnwhLabel("display", "hungerlabel", x=20, y=230, font=self.font, text="Hunger", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hungercolonlabel", x=110, y=229, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hungervallabel", x=130, y=230, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.statpanevisible = True
+        # Hunger Label
+        self.statsPaneHungerName.visible = True
+        self.statsPaneHungerColon.visible = True
+        self.statsPaneHungerValue.visible = True
 
     def hideStatPane(self):
-        if self.statpanevisible:
-            # Pane Title
-            self.window.destroyChild("label1")
+        # Pane Title
+        self.statsPaneTitle.visible = False
 
-            # Strength Label
-            self.window.destroyChild("strlabel")
-            self.window.destroyChild("strcolonlabel")
-            self.window.destroyChild("strvallabel")
-            self.window.destroyChild("strimglabel")
+        # Strength Label
+        self.statsPaneStrengthName.visible = False
+        self.statsPaneStrengthColon.visible = False
+        self.statsPaneStrengthValue.visible = False
+        self.statsPaneStrengthImage.visible = False
 
-            # Mentality Label
-            self.window.destroyChild("mentlabel")
-            self.window.destroyChild("mentcolonlabel")
-            self.window.destroyChild("mentvallabel")
-            self.window.destroyChild("mentimglabel")
+        # Mentality Label
+        self.statsPaneMentalityName.visible = False
+        self.statsPaneMentalityColon.visible = False
+        self.statsPaneMentalityValue.visible = False
+        self.statsPaneMentalityImage.visible = False
 
-            # Libido Label
-            self.window.destroyChild("liblabel")
-            self.window.destroyChild("libcolonlabel")
-            self.window.destroyChild("libvallabel")
-            self.window.destroyChild("libimglabel")
+        # Libido Label
+        self.statsPaneLibidoName.visible = False
+        self.statsPaneLibidoColon.visible = False
+        self.statsPaneLibidoValue.visible = False
+        self.statsPaneLibidoImage.visible = False
 
-            # Sensitivity Label
-            self.window.destroyChild("senlabel")
-            self.window.destroyChild("sencolonlabel")
-            self.window.destroyChild("senvallabel")
-            self.window.destroyChild("senimglabel")
+        # Sensitivity Label
+        self.statsPaneSensitivityName.visible = False
+        self.statsPaneSensitivityColon.visible = False
+        self.statsPaneSensitivityValue.visible = False
+        self.statsPaneSensitivityImage.visible = False
 
-            # Combat Stats Section Title
-            self.window.destroyChild("label6")
+        # Combat Stats Section Title
+        self.statsPaneCSTitle.visible = False
 
-            # HP Label
-            self.window.destroyChild("hplabel")
-            self.window.destroyChild("hpcolonlabel")
-            self.window.destroyChild("hpvallabel")
-            self.window.destroyChild("hpimglabel")
+        # HP Label
+        self.statsPaneHPName.visible = False
+        self.statsPaneHPColon.visible = False
+        self.statsPaneHPValue.visible = False
+        self.statsPaneHPImage.visible = False
 
-            # Lust Label
-            self.window.destroyChild("lustlabel")
-            self.window.destroyChild("lustcolonlabel")
-            self.window.destroyChild("lustvallabel")
-            self.window.destroyChild("lustimglabel")
+        # Lust Label
+        self.statsPaneLustName.visible = False
+        self.statsPaneLustColon.visible = False
+        self.statsPaneLustValue.visible = False
+        self.statsPaneLustImage.visible = False
 
-            # Hunger Label
-            self.window.destroyChild("hungerlabel")
-            self.window.destroyChild("hungercolonlabel")
-            self.window.destroyChild("hungervallabel")
-            self.statpanevisible = False
+        # Hunger Label
+        self.statsPaneHungerName.visible = False
+        self.statsPaneHungerColon.visible = False
+        self.statsPaneHungerValue.visible = False
 
     def showTimePane(self):
-        if not self.timepanevisible:
-            # Day Label
-            self.window.addnwhLabel("display", "daylabel", x=20, y=450, font=self.font, text="Day", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "daycolonlabel", x=110, y=449, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "dayvallabel", x=130, y=450, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
+        # Day Label
+        self.timePaneDayName.visible = True
+        self.timePaneDayColon.visible = True
+        self.timePaneDayValue.visible = True
 
-            # Hour Label
-            self.window.addnwhLabel("display", "hourlabel", x=20, y=470, font=self.font, text="Hour", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hourcolonlabel", x=110, y=469, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "hourvallabel", x=130, y=470, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.timepanevisible = True
+        # Hour Label
+        self.timePaneHourName.visible = True
+        self.timePaneHourColon.visible = True
+        self.timePaneHourValue.visible = True
 
     def hideTimePane(self):
-        if self.timepanevisible:
-            # Day Label
-            self.window.destroyChild("daylabel")
-            self.window.destroyChild("daycolonlabel")
-            self.window.destroyChild("dayvallabel")
+        # Day Label
+        self.timePaneDayName.visible = False
+        self.timePaneDayColon.visible = False
+        self.timePaneDayValue.visible = False
 
-            # Hour Label
-            self.window.destroyChild("hourlabel")
-            self.window.destroyChild("hourcolonlabel")
-            self.window.destroyChild("hourvallabel")
-            self.timepanevisible = False
+        # Hour Label
+        self.timePaneHourName.visible = False
+        self.timePaneHourColon.visible = False
+        self.timePaneHourValue.visible = False
 
     def showRegionPane(self):
-        if not self.regionpanevisible:
-            # Pane Title
-            self.window.addnwhLabel("display", "label10", x=110, y=280, font=self.font, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor)
-
-            # Region Label
-            self.window.addnwhLabel("display", "currentregionlabel", x=110, y=300, font=("Times New Roman", 20, "bold"), anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor)
-            self.regionpanevisible = True
+        self.regionPaneTitle.visible = True
+        self.regionPaneRegion.visible = True
         self.regionChange(self.currentZone)
 
     def hideRegionPane(self):
-        if self.regionpanevisible:
-            # Pane Title
-            self.window.destroyChild("label10")
-
-            # Region Label
-            self.window.destroyChild("currentregionlabel")
-            self.regionpanevisible = False
+        self.regionPaneTitle.visible = False
+        self.regionPaneRegion.visible = False
 
     def showLevelPane(self):
-        if not self.levelpanevisible:
-            # Level Label
-            self.window.addnwhLabel("display", "levellabel", x=20, y=370, font=self.font, text="Level", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "levelcolonlabel", x=110, y=369, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "levelvallabel", x=130, y=370, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
+        # Level Label
+        self.levelPaneLevelName.visible = True
+        self.levelPaneLevelColon.visible = True
+        self.levelPaneLevelValue.visible = True
 
-            # SexP Label
-            self.window.addnwhLabel("display", "sexplabel", x=20, y=390, font=self.font, text="SexP", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "sexpcolonlabel", x=110, y=389, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "sexpvallabel", x=130, y=390, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
+        # SexP Label
+        self.levelPaneSexPName.visible = True
+        self.levelPaneSexPColon.visible = True
+        self.levelPaneSexPValue.visible = True
 
-            # Coin Label
-            self.window.addnwhLabel("display", "coinlabel", x=20, y=410, font=self.font, text="Coin", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "coincolonlabel", x=110, y=409, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor)
-            self.window.addnwhLabel("display", "coinvallabel", x=130, y=410, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor)
-            self.levelpanevisible = True
+        # Coin Label
+        self.levelPaneCoinName.visible = True
+        self.levelPaneCoinColon.visible = True
+        self.levelPaneCoinValue.visible = True
 
     def hideLevelPane(self):
-        if self.levelpanevisible:
-            # Level Label
-            self.window.destroyChild('levellabel')
-            self.window.destroyChild('levelcolonlabel')
-            self.window.destroyChild('levelvallabel')
+        # Level Label
+        self.levelPaneLevelName.visible = False
+        self.levelPaneLevelColon.visible = False
+        self.levelPaneLevelValue.visible = False
 
-            # SexP Label
-            self.window.destroyChild('sexplabel')
-            self.window.destroyChild('sexpcolonlabel')
-            self.window.destroyChild('sexpvallabel')
+        # SexP Label
+        self.levelPaneSexPName.visible = False
+        self.levelPaneSexPColon.visible = False
+        self.levelPaneSexPValue.visible = False
 
-            # Coin Label
-            self.window.destroyChild('coinlabel')
-            self.window.destroyChild('coincolonlabel')
-            self.window.destroyChild('coinvallabel')
-            self.levelpanevisible = False
-
-    def showSGButton(self):
-        if (not self.showsavegame):
-            self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=self.font, anchor='n', text='Save Game', command=self.saveG)
-            self.showsavegame = True
-
-    def hideSGButton(self):
-        if (self.showsavegame):
-            self.window.destroyChild('savegamebutton')
-            self.showsavegame = False
-
-    def showLGButton(self):
-        if (not self.showloadgame):
-            self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=self.font, anchor='n', text='Load Game', command=self.loadG)
-            self.showloadgame = True
-
-    def hideLGButton(self):
-        if (self.showloadgame):
-            self.window.destroyChild('loadgamebutton')
-            self.showloadgame = False
-
-    def showNGButton(self):
-        if (not self.shownewgame):
-            tempcalc = (610, 90) if mainobject.originalNewGameButtonSize else (580, 100)
-            self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=self.font, anchor='n', text='New Game', command=self.newGameStart)
-            self.shownewgame = True
-
-    def hideNGButton(self):
-        if (self.shownewgame):
-            self.window.destroyChild('newgamebutton')
-            self.shownewgame = False
-
-    def showDiscard(self):
-        if not self.buttonsVisible[13]:
-            self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=self.font, text='Discard', command=self.buttonEventDiscard)
-            self.buttonsVisible[13] = True
-
-    def hideDiscard(self):
-        if self.buttonsVisible[13]:
-            self.window.destroyChild('discardbutton')
-            self.buttonsVisible[13] = False
+        # Coin Label
+        self.levelPaneCoinName.visible = False
+        self.levelPaneCoinColon.visible = False
+        self.levelPaneCoinValue.visible = False
 
     def showButtons(self, buttons: ButtonList, hideDiscard: bool = True):
         '''
@@ -29296,53 +29850,34 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         self.bc()
         if hideDiscard:
-            self.hideDiscard()
+            self.discardButton.visible = False
         for i in range(1, 13):
-            if not buttons[i] and self.buttonsVisible[i]:
-                self.window.destroyChild(f'button{i}')
-                self.buttonsVisible[i] = False
-            elif buttons[i]:
-                if self.buttonsVisible[i]:
-                    self.window._children[f'button{i}'].enabled = True
-                else:
-                    tempcalc = BUTTON_POSITIONS[i]
-                    self.window.addWidget(PyminButton, 'display', f'button{i}', x=tempcalc[0], y=tempcalc[1], width=140, height=46, font=self.font, command=getattr(self, f'buttonEvent{i}'))
-                    self.buttonsVisible[i] = True
+            button = getattr(self, f'button{i}')
+            if buttons[i]:
+                button.visible = True
+                button.enabled = True
+            else:
+                button.visible = False
 
     def buttonWrite(self, buttonNumber: int, buttonText: str):
-        self.window._children[f'button{buttonNumber}'].text = buttonText
+        getattr(self, f'button{buttonNumber}').text = buttonText
 
     def clearTextAllButtons(self):
         for i in range(1, 13):
-            if (self.buttonsVisible[i]):
-                self.window._children[f'button{i}'].text = ''
-
-    def enableAllButtons(self):
-        for i in range(1, 13):
-            if (self.buttonsVisible[i]):
-                self.window._children[f'button{i}'].enabled = True
-
-    def disableOneButton(self, buttonNum: int):
-        if (self.buttonsVisible[buttonNum]):
-            self.window._children[f'button{buttonNum}'].enabled = False
+            getattr(self, f'button{i}').text = ''
 
     def disableSelectedButtons(self, a: list):
         for i in a:
-            self.disableOneButton(i)
+            getattr(self, f'button{i}').enabled = False
 
     def writeAmount(self, number, amount):
-        self.window._children[f'amountlabel{number}'].text = amount
+        getattr(self, f'amountLabel{number}').text = amount
 
     def showAmount(self, buttonNum: int):
-        if not self.amountLabelsVisible[buttonNum]:
-            tempcalc = AMOUNT_POSITIONS[buttonNum]
-            self.window.addWidget(PyminLabel, 'display', f'amountlabel{buttonNum}', x=tempcalc[0], y=tempcalc[1], width=30, height=15, font=self.font, text='000')
-            self.amountLabelsVisible[buttonNum] = True
+        getattr(self, f'amountLabel{buttonNum}').visible = True
 
     def hideAmount(self, buttonNum: int):
-        if self.amountLabelsVisible[buttonNum]:
-            self.window.destroyChild(f'amountlabel{buttonNum}')
-            self.amountLabelsVisible[buttonNum] = False
+        getattr(self, f'amountLabel{buttonNum}').visible = False
 
     def hideAmountAll(self):
         for i in range(1, 13):
@@ -29350,93 +29885,75 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def showSidePanel(self):
         if not self.sidepanelvisible:
-            for i in range(8):
-                tempcalc = SIDE_PANEL_BUTTON_POSITIONS[i]
-                self.window.addWidget(PyminButton, 'display', SIDE_PANEL_BUTTON_NAMES[i], x=tempcalc[0], y=tempcalc[1], width=80, height=30, font=self.font, text=SIDE_PANEL_BUTTON_TEXT[i], command=getattr(self, f'side{i + 1}Event'))
-            self.window.addHTMLScrolledText('display', 'textside', x=823, y=275, width=330, height=315, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
+            self.looksButton.visible = True
+            self.statsButton.visible = True
+            self.effectsButton.visible = True
+            self.helpButton.visible = True
+            self.levelsButton.visible = True
+            self.gearButton.visible = True
+            self.titlesButton.visible = True
+            self.creditsButton.visible = True
+            self.sideTextBox.visible = True
             self.displaySideText()
         self.sidepanelvisible = True
-        self.hideAPButton()
+        self.appearanceButton.visible = False
 
     def hideSidePanel(self):
         if self.sidepanelvisible:
-            for i in range(8):
-                self.window.destroyChild(SIDE_PANEL_BUTTON_NAMES[i])
-            self.window.destroyChild('textside')
+            self.looksButton.visible = False
+            self.statsButton.visible = False
+            self.effectsButton.visible = False
+            self.helpButton.visible = False
+            self.levelsButton.visible = False
+            self.gearButton.visible = False
+            self.titlesButton.visible = False
+            self.creditsButton.visible = False
+            self.sideTextBox.visible = False
         self.sidepanelvisible = False
-        self.showAPButton()
+        self.appearanceButton.visible = True
 
     def showOption7(self):
         if (not self.option7Visible):
-            self.window._children['themebutton7'].enabled = True
+            self.sideViewButton.enabled = True
             self.option7Visible = True
             self.swapOption7()
 
     def hideOption7(self):
         if (self.option7Visible):
-            self.window._children['themebutton7'].text = ''
-            self.window._children['themebutton7'].enabled = False
+            self.sideViewButton.text = ''
+            self.sideViewButton.enabled = False
             self.option7Visible = False
 
     def swapOption7(self):
-        if (self.option7Visible):
-            if (mainobject.showSide):
-                self.window._children['themebutton7'].text = 'O'
-            else:
-                self.window._children['themebutton7'].text = '--'
-
-    def showAPButton(self):
-        if not self.appearancebuttonvisible:
-            self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=self.font, anchor='center', text='Appearance', command=self.appearance)
-            self.appearancebuttonvisible = True
-
-    def hideAPButton(self):
-        if self.appearancebuttonvisible:
-            self.window.destroyChild('appearancebutton')
-            self.appearancebuttonvisible = False
+        if (mainobject.showSide):
+            self.sideViewButton.text = 'O'
+        else:
+            self.sideViewButton.text = '--'
 
     def displayMainText(self):
-        self.window._children['textmain']._fontSize = self.fontSize - 2
-        self.window._children['textmain']._bold = self.fontBold
-        self.window._children['textmain'].text = self.currentText.get()
+        self.mainTextBox._fontSize = self.fontSize - 2
+        self.mainTextBox._bold = self.fontBold
+        self.mainTextBox.text = self.currentText.get()
 
     def displaySideText(self):
-        self.window._children['textside']._fontSize = self.fontSize - 2
-        self.window._children['textside']._bold = self.fontBold
-        self.window._children['textside'].text = self.sideText.get()
+        self.sideTextBox._fontSize = self.fontSize - 2
+        self.sideTextBox._bold = self.fontBold
+        self.sideTextBox.text = self.sideText.get()
 
     def hideUpDown(self):
-        if self.statpanevisible:
-            self.window.configureChildren(('strimglabel', 'mentimglabel', 'libimglabel', 'senimglabel', 'hpimglabel', 'lustimglabel'), image_name='')
-
-    def UpDownImage(self, which, img):
-        if self.statpanevisible:
-            self.window._children[f'{which}imglabel'].image_name = img
-
-    def moveItemShow(self):
-        text = ITEM_STATS[self.moveItemID].name
-        if (not self.moveitembuttonvisible):
-            self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=self.font, text=text)
-            self.moveitembuttonvisible = True
-        else:
-            self.window._children['moveitembutton'].text = text
-
-    def moveItemHide(self):
-        if (self.moveitembuttonvisible):
-            self.window.destroyChild('moveitembutton')
-            self.moveitembuttonvisible = False
+        self.statsPaneStrengthImage.image_name = ''
+        self.statsPaneMentalityImage.image_name = ''
+        self.statsPaneLibidoImage.image_name = ''
+        self.statsPaneSensitivityImage.image_name = ''
+        self.statsPaneHPImage.image_name = ''
+        self.statsPaneLustImage.image_name = ''
 
     def moveItemAmountShow(self):
-        if (not self.moveitemamountvisible):
-            self.window.addWidget(PyminLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=self.font, text=self.moveItemStack)
-            self.moveitemamountvisible = True
-        else:
-            self.window._children['moveitemamount'].text = self.moveItemStack
+        self.moveItemAmountLabel.visible = True
+        self.moveItemAmountLabel.text = self.moveItemStack
 
     def moveItemAmountHide(self):
-        if (self.moveitemamountvisible):
-            self.window.destroyChild('moveitemamount')
-            self.moveitemamountvisible = False
+        self.moveItemAmountLabel.visible = False
 
     def debugChangeAffinity(self, affinity, amount):
         if affinity == '1':
@@ -29477,7 +29994,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.eightBoobAffinity += amount
         elif affinity == 'B10':
             self.tenBoobAffinity += amount
-        if self.currentState == GameState.GENERAL and self.showsavegame and self.showloadgame and self.shownewgame:
+        if self.currentState == GameState.GENERAL and self.saveGameButton.visible and self.loadGameButton.visible and self.newGameButton.visible:
             # Should only happen when in doGeneral
             self.doProcess(override='aff')
         mainobject.detailedDebug()
