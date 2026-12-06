@@ -8331,7 +8331,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.bsUpdateButtonsWhenMoveItem('Bag')
 
     def bagDisableEmpty(self):
-        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if getattr(self, f'button{i}').text in {'', ' '})
+        for i in RANGE9_BUTTON_MAP:
+            button = getattr(self, f'button{i}')
+            if button.text == '':
+                button.enabled = False
 
     def choiceListButtons(self, which: str):
         tempDict = {12: 'Return'}
@@ -8352,15 +8355,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     tempDict[tempInt] = tempArray[tempI]
         self.showButtons(buttonlist)
         self.doButtonChoices(tempDict)
-
-    def choiceListBlanks(self):
-        '''
-        dlist = [1, 2, 3, 5, 6, 7, 9, 10, 11]
-        for i in range(1, 12):
-            if self.buttonsVisible[i] and i not in {4, 8}:
-                dlist.remove(i)
-        '''
-        self.disableSelectedButtons(i for i in RANGE9_BUTTON_MAP if not getattr(self, f'button{i}').visible)
 
     def choiceListSelect(self, which: str):
         if which == 'Bag':
