@@ -30183,10 +30183,8 @@ class PyminMain:
 
     @originalNewGameButtonSize.setter
     def originalNewGameButtonSize(self, value: bool):
-        temp = self._oNewGameButton
         self._oNewGameButton = value
-        if temp != value:
-            self.game.updateNewGameButtonSize()
+        self.game.updateNewGameButtonSize()
 
     @property
     def staticdoLevelUPButtons(self) -> bool:
@@ -30431,8 +30429,6 @@ class PyminMain:
         self.saveLocation = DEFAULT_SAVE_LOCATION
         self._customFontColor = False
         self._customThemeColor = False
-
-        self._oNewGameButton = False
 
         self.loadPreferences()
 
