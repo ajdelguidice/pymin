@@ -8505,7 +8505,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.pregRate = Math.round(self.pregRate * 100) / 100
 
     def bc(self):
-        self.clearTextAllButtons()
+        self.button1.text = ''
+        self.button2.text = ''
+        self.button3.text = ''
+        self.button4.text = ''
+        self.button5.text = ''
+        self.button6.text = ''
+        self.button7.text = ''
+        self.button8.text = ''
+        self.button9.text = ''
+        self.button10.text = ''
+        self.button11.text = ''
+        self.button12.text = ''
         self.buttonChoice = 0
 
     def buttonConfirm(self, b6: bool = True, b7: bool = True):
@@ -29886,10 +29897,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def buttonWrite(self, buttonNumber: int, buttonText: str):
         getattr(self, f'button{buttonNumber}').text = buttonText
 
-    def clearTextAllButtons(self):
-        for i in range(1, 13):
-            getattr(self, f'button{i}').text = ''
-
     def disableSelectedButtons(self, a: list):
         for i in a:
             getattr(self, f'button{i}').enabled = False
@@ -29900,12 +29907,19 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def showAmount(self, buttonNum: int):
         getattr(self, f'amountLabel{buttonNum}').visible = True
 
-    def hideAmount(self, buttonNum: int):
-        getattr(self, f'amountLabel{buttonNum}').visible = False
-
     def hideAmountAll(self):
-        for i in range(1, 13):
-            self.hideAmount(i)
+        self.amountLabel1.visible = False
+        self.amountLabel2.visible = False
+        self.amountLabel3.visible = False
+        self.amountLabel4.visible = False
+        self.amountLabel5.visible = False
+        self.amountLabel6.visible = False
+        self.amountLabel7.visible = False
+        self.amountLabel8.visible = False
+        self.amountLabel9.visible = False
+        self.amountLabel10.visible = False
+        self.amountLabel11.visible = False
+        self.amountLabel12.visible = False
 
     def showOption7(self):
         if (not self.sideViewButton.enabled):
