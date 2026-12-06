@@ -30414,10 +30414,7 @@ class PyminMain:
         self.debugaffwindow = DebugAffinityChange()
         self.debuggiveitemwindow = DebugGiveItem()
 
-        self.backgroundColor = "#FFFFFF"
-        self.textColor = "#000000"
-
-        self.saveLocation = DEFAULT_SAVE_LOCATION
+        self._saveLocation = DEFAULT_SAVE_LOCATION
         self._customFontColor = False
         self._customThemeColor = False
 
