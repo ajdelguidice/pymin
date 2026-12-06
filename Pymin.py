@@ -30412,7 +30412,6 @@ class PyminMain:
     def __init__(self, startType):
         self.startType = startType
         self.style = None
-        self.finshedLoading = False
         self._previousPreferences = None
 
         self.game = PyminGame()
@@ -30435,7 +30434,6 @@ class PyminMain:
         self._oNewGameButton = False
 
         self.loadPreferences()
-        self.finshedLoading = True
 
     def updateStyle(self):
         if self.main.isOpen and THEME_DIR.is_dir():
@@ -30453,23 +30451,19 @@ class PyminMain:
 
     def fontSizeDown(self):
         self.fontSize -= 2
-        if self.finshedLoading:
-            self.savePreferences()
+        self.savePreferences()
 
     def fontSizeReset(self):
         self.fontSize = 11  # originally 14
-        if self.finshedLoading:
-            self.savePreferences()
+        self.savePreferences()
 
     def fontSizeUp(self):
         self.fontSize += 2
-        if self.finshedLoading:
-            self.savePreferences()
+        self.savePreferences()
 
     def toggleBold(self):
         self.fontBold = not self.fontBold
-        if self.finshedLoading:
-            self.savePreferences()
+        self.savePreferences()
 
     def detailedDebug(self, *e):
         self.debugvarwindow.updateText()
