@@ -8336,26 +8336,38 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if button.text == '':
                 button.enabled = False
 
-    # TODO: Optimise the choicelist
     def choiceListButtons(self, which: str):
-        tempDict = {12: 'Return'}
-        buttonlist = ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
-        tempArray = Array(*self.choiceListArray)
+        self.button12.visible = True
+        self.button12.enabled = True
+        self.button12.text = 'Return'
+        tempArray = self.choiceListArray
         if (tempArray.length > 9):
-            buttonlist[4] = 1
-            buttonlist[8] = 1
-            tempDict.update({4: '<<', 8: '>>'})
+            self.button4.visible = True
+            self.button4.enabled = True
+            self.button4.text = '<<'
+            self.button8.visible = True
+            self.button8.enabled = True
+            self.button8.text = '>>'
             self.showPage(True, which)
-        # TODO: Make use of RANGE9_BUTTON_MAP
+        else:
+            self.button4.visible = False
+            self.button8.visible = False
+
+        pageOffset = (self.choicePage * 9 - 9)
         for i in range(9):
-            tempI = i + (self.choicePage * 9 - 9)
-            if tempArray[tempI]:
-                tempInt = RANGE9_BUTTON_MAP[i]
-                buttonlist[tempInt] = 1
-                if (tempArray[tempI] != ' '):
-                    tempDict[tempInt] = tempArray[tempI]
-        self.showButtons(buttonlist)
-        self.doButtonChoices(tempDict)
+            choiceListItem = tempArray[i + pageOffset]
+            buttonNumber = RANGE9_BUTTON_MAP[i]
+            button = getattr(self, f'button{buttonNumber}')
+            if choiceListItem:
+                button.visible = True
+                if (choiceListItem == ' '):
+                    button.enabled = False
+                    button.text = ''
+                else:
+                    button.enabled = True
+                    button.text = choiceListItem
+            else:
+                button.visible = False
 
     def choiceListSelect(self, which: str):
         if which == 'Bag':
