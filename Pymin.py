@@ -8376,14 +8376,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempArray = self.stash.items
         else:
             tempArray = self.choiceListArray
-        if self.buttonChoice in {12, 13}:
-            tempInt = 0
-        else:
-            tempInt = self.buttonChoice - (1 + Math.floor(self.buttonChoice / 4))
-        if self.buttonChoice in {4, 8, 12}:
+        if self.buttonChoice in {4, 8, 12, 13}:
             self.choiceListResult[0] = ''
             self.choiceListResult[1] = -1
         else:
+            tempInt = self.buttonChoice - (1 + Math.floor(self.buttonChoice / 4))
             self.choiceListResult[0] = tempArray[tempInt + (self.choicePage * 9 - 9)]
             self.choiceListResult[1] = tempInt + (self.choicePage * 9 - 9)
         if which not in {'Bag', 'Stash'} and not self.inShop:
@@ -11652,6 +11649,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.stash.items[i] = 0
 
     def doDiscard(self, ID: int):
+        # TODO: Add self.buttonChoice == 13
         '''
         Function to discard an item
         '''
@@ -12286,6 +12284,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             def doListen():
                 self.choiceListSelect("Reduction")
                 self.doMainText("You splash the elixir out onto your ", True)
+                # TODO: Check for button 4, 8, and 12 before checking the string
                 temp = self.choiceListResult[0]
                 if temp == "Cock":
                     self.doMainText(f"{self.cockDesc()} cock{self.plural(1)} and watch with a shiver as the flesh receeds.")
@@ -13737,6 +13736,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             def doListen():
                 self.choiceListSelect("Reduc Reduc")
                 self.doMainText("You splash the elixir out onto your ", True)
+                # TODO: Check for button 4, 8, and 12 before checking the string
                 temp = self.choiceListResult[0]
                 if temp == "Cock":
                     self.doMainText(f"{self.cockDesc()} cock{self.plural(1)} and watch the appendage{self.plural(1)} quiver and shrivel down by {2 * self.cockSizeMod} inches.")
@@ -16548,6 +16548,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doAlchemy()
             else:
                 self.choicePage = 1
+            # TODO: These still get checked even if a special cased button is pressed
             if (self.choiceListResult[0] == "Blondie"):
                 self.makeAlchemy(Item.BLONDE_DYE, 1)
             elif (self.choiceListResult[0] == "Reduc Reduc"):
@@ -16617,6 +16618,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doAlchemy()
             else:
                 self.choicePage = 1
+            # TODO: These still get checked even if a special cased button is pressed
             if (self.choiceListResult[0] == "Black Dye"):
                 self.makeAlchemy(Item.BLACK_DYE, 2)
             elif (self.choiceListResult[0] == "S Lust Draft"):
@@ -16684,6 +16686,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doAlchemy()
             else:
                 self.choicePage = 1
+            # TODO: These still get checked even if a special cased button is pressed
             if (self.choiceListResult[0] == "Red Dye"):
                 self.makeAlchemy(Item.RED_DYE, 3)
             elif (self.choiceListResult[0] == "S Baby free"):
@@ -16931,6 +16934,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doReturn()
             else:
                 self.choicePage = 1
+            # TODO: These still get checked even if a special cased button is pressed
             if self.choiceListResult[0] == "Body Build":
                 self.outputMainText(f"Body Builder is training to make you strong and more buff.\n\nWith every level in Body Builder, you gain a +2 increase to your maximum HP.\n\nWith every 2 levels, your Strength score increases by 2.\n\nEvery 3 levels, you grow 2 inches taller and your body fills out more.\n\nYou have {self.bodyBuildLevel} levels in Body Builder.\n\n\nAre you sure you want to spend a Perk on Body Builder?", True)
                 self.buttonConfirm()
@@ -16980,6 +16984,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                             def doListen():
                                 self.choiceListSelect("Hyper Happy")
+                                # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Cock":
                                     self.doMainText(f"Your cock{self.plural(1)} grow{self.plural(3)} slightly larger.", True)
@@ -17043,6 +17048,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.choiceListSelect("Hyper Happy")
                                 if (self.buttonChoice != 4 and self.buttonChoice != 8 and self.buttonChoice != 12):
                                     self.outputMainText("With some focus and a sudden surge of growth, your ", True)
+                                # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Cock":
                                     self.doMainText(f"cock{self.plural(1)} extend{self.plural(3)} within your {self.clothesBottom()}, growing thicker and longer until {self.plural(11)} spring{self.plural(3)} out and you catch {self.plural(11)} in your hands. Heavier and more cumbersome, you barely manage to fit {self.plural(9)} back into your {self.clothesBottom()}...")
@@ -17291,6 +17297,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         self.lockTail -= 1
                                     elif self.shapeshiftyFirst == "Cock":
                                         self.lockCock -= 1
+                                # TODO: Check special cased buttons before string check
                                 if self.choiceListResult[0] == "Face":
                                     if (tempBool):
                                         self.shapeshiftySecond = "Face"
@@ -17411,6 +17418,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                             def doListen():
                                 self.choiceListSelect("Shapeshifty")
+                                # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Human":
                                     self.aff(1, 20, 0)
@@ -17470,6 +17478,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                     def doListen():
                         self.choiceListSelect("Super Perks")
+                        # TODO: Check special cased buttons before string check
                         if self.choiceListResult[0] == "Pure Blood":
                             self.outputMainText("Pure Blood will allow you to select a single racial blood type to make pure, boosting it and flushing out all other blood types currently in your system. Only blood types that are significant in your body will be available.\n\nWARNING: Any items or abilities that prevent racial transformations can and likely will impede Pure Blood.\n\nAre you sure you want to spend 3 perks to gain Pure Blood?", True)
                             self.buttonConfirm()
@@ -17507,6 +17516,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     def doListen():
                                         self.choiceListSelect("Pure Blood")
                                         self.outputMainText("You take a moment to focus, channeling the experience you have gained to single out the blood coursing through your body, making yourself racially pure blood-wise, though you may have some 'leftovers'...", True)
+                                        # TODO: Check special cased buttons before string check
                                         temp = self.choiceListResult[0]
                                         if temp == "Human":
                                             self.aff(1, 10, -1000)
