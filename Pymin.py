@@ -13911,14 +13911,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Stash dialog
         '''
         if mainobject.useNewStash:
-            # TODO: Disable empty slots when not moving an item
             self.mtb = False
             self.inStash = True
             self.tempBagPage = 1
             self.showMoveItem(True)
 
             self.displayStash()
-            #self.bagDisableEmpty()
+            self.bagDisableEmpty()
 
             def doListen():
                 self.choiceListSelect("Stash")
@@ -13936,6 +13935,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.choicePage = self.stash.page
                     self.itemMove(self.buttonChoice)
+                    if self.moveItemID == 0:
+                        self.bagDisableEmpty()
             self.doListen = doListen
         else:
             self.inStash = False
