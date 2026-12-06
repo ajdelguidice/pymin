@@ -8569,12 +8569,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         This function also disables any button that is not defined in the list but is visible on screen.
         '''
         mainobject.detailedDebug()
-        self.bc()
-        dlist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-        for k, v in buttondict.items():
-            dlist.remove(k)
-            self.buttonWrite(k, v)
-        self.disableSelectedButtons(dlist)
+
+        self.buttonChoice = 0
+
+        for i in range(1, 13):
+            button = getattr(self, f'button{i}')
+            if i in buttondict:
+                button.text = buttondict[i]
+            else:
+                button.enabled = False
+                button.text = ''
 
     def doProcess(self, override: str = None):
         if self.goToInDoProcess != Zone.NONE:
@@ -29890,16 +29894,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def buttonWrite(self, buttonNumber: int, buttonText: str):
         getattr(self, f'button{buttonNumber}').text = buttonText
-
-    def disableSelectedButtons(self, a: list):
-        for i in a:
-            getattr(self, f'button{i}').enabled = False
-
-    def writeAmount(self, number, amount):
-        getattr(self, f'amountLabel{number}').text = amount
-
-    def showAmount(self, buttonNum: int):
-        getattr(self, f'amountLabel{buttonNum}').visible = True
 
     def hideAmountAll(self):
         self.amountLabel1.visible = False
