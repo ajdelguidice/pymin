@@ -6804,8 +6804,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     Main class
     '''
     # These functions have been moved
-    # sideHide -> hideSidePanel
-    # sideShow -> showSidePanel
     # viewButtonText -> doButtonChoices
     # viewButtonOutline -> showButtons
     @property
@@ -6857,6 +6855,22 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.newGameButton._y = tempcalc[0]
             self.newGameButton._width = tempcalc[1]
             self.newGameButton.update()
+
+    def updateShowSide(self):
+        if self.isOpen:
+            showSide = mainobject.showSide
+            self.looksButton.visible = showSide
+            self.statsButton.visible = showSide
+            self.effectsButton.visible = showSide
+            self.helpButton.visible = showSide
+            self.levelsButton.visible = showSide
+            self.gearButton.visible = showSide
+            self.titlesButton.visible = showSide
+            self.creditsButton.visible = showSide
+            if not self.sideTextBox.visible:
+                self.displaySideText()
+            self.sideTextBox.visible = showSide
+            self.appearanceButton.visible = not showSide
 
     # Stats Pane
     @property
@@ -7827,7 +7841,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=self.font, visible=False)
         self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=self.font, visible=False)
         self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=self.font, text='000', visible=False)
-        self.sidepanelvisible = False
 
         self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=self.font, text='Look', command=self.side1Event, visible=False)
         self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=self.font, text='Stats', command=self.side2Event, visible=False)
@@ -8212,12 +8225,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.newGameGo()
 
     def toggleSide(self):
+        mainobject.showSide = not mainobject.showSide
         if (mainobject.showSide):
-            mainobject.showSide = False
-            self.hideSidePanel()
-        else:
-            mainobject.showSide = True
-            self.showSidePanel()
             self.updateSide()
         self.swapOption7()
         if (self.option7Visible):
@@ -8225,8 +8234,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def updateText(self):
         self.displayMainText()
-        if self.sidepanelvisible:
-            self.displaySideText()
+        self.displaySideText()
         mainobject.detailedDebug()
 
     def outputMainText(self, texts: str, reset: bool = False, *textCheck):
@@ -9060,7 +9068,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.showStatPane()
                 self.showTimePane()
                 self.showLevelPane()
-                self.hideSidePanel()
+                self.looksButton.visible = False
+                self.statsButton.visible = False
+                self.effectsButton.visible = False
+                self.helpButton.visible = False
+                self.levelsButton.visible = False
+                self.gearButton.visible = False
+                self.titlesButton.visible = False
+                self.creditsButton.visible = False
+                self.sideTextBox.visible = False
                 self.appearanceButton.visible = False
                 self.hideOption7()
                 self.hideUpDown()
@@ -10902,8 +10918,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.setDHStats()
         self.setSCStats()
         self.showOption7()
+        self.updateShowSide()
         if (mainobject.showSide):
-            self.showSidePanel()
             self.updateSide()
         self.doReturn()
 
@@ -11307,8 +11323,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.doNext()
 
                                     def doListen():
+                                        self.updateShowSide()
                                         if (mainobject.showSide):
-                                            self.showSidePanel()
                                             self.updateSide()
                                         self.showOption7()
                                         self.doGeneral()
@@ -29893,35 +29909,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         for i in range(1, 13):
             self.hideAmount(i)
 
-    def showSidePanel(self):
-        if not self.sidepanelvisible:
-            self.looksButton.visible = True
-            self.statsButton.visible = True
-            self.effectsButton.visible = True
-            self.helpButton.visible = True
-            self.levelsButton.visible = True
-            self.gearButton.visible = True
-            self.titlesButton.visible = True
-            self.creditsButton.visible = True
-            self.sideTextBox.visible = True
-            self.displaySideText()
-        self.sidepanelvisible = True
-        self.appearanceButton.visible = False
-
-    def hideSidePanel(self):
-        if self.sidepanelvisible:
-            self.looksButton.visible = False
-            self.statsButton.visible = False
-            self.effectsButton.visible = False
-            self.helpButton.visible = False
-            self.levelsButton.visible = False
-            self.gearButton.visible = False
-            self.titlesButton.visible = False
-            self.creditsButton.visible = False
-            self.sideTextBox.visible = False
-        self.sidepanelvisible = False
-        self.appearanceButton.visible = True
-
     def showOption7(self):
         if (not self.option7Visible):
             self.sideViewButton.enabled = True
@@ -30077,7 +30064,7 @@ class PyminMain:
     @showSide.setter
     def showSide(self, value: bool):
         self._showSide = value
-        ...  # TODO: Handle updating
+        self.game.updateShowSide()
 
     @property
     def newSaveLoadDialog_SortOrder(self) -> int:
