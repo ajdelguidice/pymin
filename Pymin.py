@@ -8265,27 +8265,36 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.detailedCredits()
 
     def bsShowButtons(self, storage: PlayerItemContainer):
-        # TODO: See if this can be simplified
         mainobject.detailedDebug()
         self.discardButton.visible = not self.inShop
-        buttonDict = {12: "Return", 4: "<<", 8: ">>"}
+        self.discardButton.text = "Discard"
+
+        self.button4.visible = True
+        self.button4.enabled = True
+        self.button4.text = "<<"
+        self.button8.visible = True
+        self.button8.enabled = True
+        self.button8.text = ">>"
+        self.button12.visible = True
+        self.button12.enabled = True
+        self.button12.text = "Return"
+
         for buttonNum in RANGE9_BUTTON_MAP:
             storageSlot = BAG_BUTTON_MAP[self.choicePage][buttonNum]
-            if (storage.items[storageSlot] != 0):
-                buttonDict[buttonNum] = ITEM_STATS[storage.items[storageSlot]].name
-        for i in range(1, 13):
-            text = buttonDict.get(i, '')
-            button = getattr(self, f'button{i}')
+            if (storage.items[storageSlot] == 0):
+                text = ''
+            else:
+                text = ITEM_STATS[storage.items[storageSlot]].name
+            button = getattr(self, f'button{buttonNum}')
             button.visible = True
             button.enabled = True
             button.text = text
-            if i not in {4, 8, 12}:
-                tempI = BAG_BUTTON_MAP[self.choicePage][i]
-                if (text and storage.stack[tempI] > 1):
-                    self.showAmount(i)
-                    self.writeAmount(i, f'{storage.stack[tempI]}')
-                else:
-                    self.hideAmount(i)
+            amount = getattr(self, f'amountLabel{buttonNum}')
+            if (text and storage.stack[storageSlot] > 1):
+                amount.visible = True
+                amount.text = f'{storage.stack[storageSlot]}'
+            else:
+                amount.visible = False
 
     def bsUpdateButtonsWhenMoveItem(self, which: str):
         if self.inShop:
