@@ -8336,6 +8336,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if button.text == '':
                 button.enabled = False
 
+    # TODO: Optimise the choicelist
     def choiceListButtons(self, which: str):
         tempDict = {12: 'Return'}
         buttonlist = ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
@@ -8407,8 +8408,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def showPage(self, changes: bool, which: str = None):
         self.pageLabel.visible = changes
-        if (changes):
-            self.pageLabel.text = f'{which}: {self.choicePage}'
+        self.pageLabel.text = f'{which}: {self.choicePage}'
 
     def hidePage(self):
         self.pageLabel.visible = False
@@ -13911,15 +13911,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Stash dialog
         '''
         if mainobject.useNewStash:
+            # TODO: Disable empty slots when not moving an item
             self.mtb = False
             self.inStash = True
             self.tempBagPage = 1
             self.showMoveItem(True)
 
             self.displayStash()
+            #self.bagDisableEmpty()
 
             def doListen():
                 self.choiceListSelect("Stash")
+
                 if self.buttonChoice == 13:
                     self.doButtonDiscard(self.doStash)
                 elif self.buttonChoice == 12:
