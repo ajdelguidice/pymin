@@ -7863,7 +7863,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=self.font, anchor='center', text='Appearance', command=self.appearance, visible=False)
 
-        self.option7Visible = True  # TODO: See if this can be removed
         self.newSLDialogVisible = False
         self.frame1()
 
@@ -8166,7 +8165,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif (keyCode == Keyboard.COMMA) and keyEnabled:
             mainobject.fontSizeReset()
 
-        elif (keyCode == Keyboard.PERIOD) and keyEnabled and self.option7Visible and self.sideViewButton.enabled:
+        elif (keyCode == Keyboard.PERIOD) and keyEnabled and self.sideViewButton.enabled:
             self.toggleSide()
 
         elif (keyCode == Keyboard.SLASH) and keyEnabled:
@@ -8229,8 +8228,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if (mainobject.showSide):
             self.updateSide()
         self.swapOption7()
-        if (self.option7Visible):
-            mainobject.savePreferences()
+        mainobject.savePreferences()
 
     def updateText(self):
         self.displayMainText()
@@ -29910,16 +29908,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.hideAmount(i)
 
     def showOption7(self):
-        if (not self.option7Visible):
+        if (not self.sideViewButton.enabled):
             self.sideViewButton.enabled = True
-            self.option7Visible = True
             self.swapOption7()
 
     def hideOption7(self):
-        if (self.option7Visible):
+        if (self.sideViewButton.enabled):
             self.sideViewButton.text = ''
             self.sideViewButton.enabled = False
-            self.option7Visible = False
 
     def swapOption7(self):
         if (mainobject.showSide):
