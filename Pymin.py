@@ -11722,10 +11722,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.moveItemButton.visible = True
                 self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
                 if (self.moveItemStack > 1):
-                    self.moveItemAmountShow()
+                    self.moveItemAmountLabel.visible = True
+                    self.moveItemAmountLabel.text = self.moveItemStack
         else:
             self.moveItemButton.visible = False
-            self.moveItemAmountHide()
+            self.moveItemAmountLabel.visible = False
 
     def canLose(self, ID: int, check: int = 1) -> bool:
         '''
@@ -14033,12 +14034,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.moveItemButton.visible = True
             self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
             if (self.moveItemStack > 1):
-                self.moveItemAmountShow()
+                self.moveItemAmountLabel.visible = True
+                self.moveItemAmountLabel.text = self.moveItemStack
             else:
-                self.moveItemAmountHide()
+                self.moveItemAmountLabel.visible = False
         else:
             self.moveItemButton.visible = False
-            self.moveItemAmountHide()
+            self.moveItemAmountLabel.visible = False
 
     def doStoreStash(self):
         self.displayBag()
@@ -29939,13 +29941,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.statsPaneSensitivityImage.image_name = ''
         self.statsPaneHPImage.image_name = ''
         self.statsPaneLustImage.image_name = ''
-
-    def moveItemAmountShow(self):
-        self.moveItemAmountLabel.visible = True
-        self.moveItemAmountLabel.text = self.moveItemStack
-
-    def moveItemAmountHide(self):
-        self.moveItemAmountLabel.visible = False
 
     def debugChangeAffinity(self, affinity, amount):
         if affinity == '1':
