@@ -8310,7 +8310,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         else:
             self.discardButton.enabled = True
             if mainobject.useNewStash and self.currentState == GameState.GENERAL:
-                self.buttonWrite(12, which)
+                self.button12.text = which
 
     def displayBag(self):
         if (self.inBag):
@@ -8517,23 +8517,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         mainobject.detailedDebug()
         self.showButtons(ButtonList(0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0))
         if b6:
-            self.buttonWrite(6, 'Yes')
+            self.button6.text = 'Yes'
         else:
             self.button6.enabled = False
         if b6:
-            self.buttonWrite(7, 'No')
+            self.button7.text = 'No'
         else:
             self.button7.enabled = False
 
     def doNext(self):
         mainobject.detailedDebug()
         self.showButtons(ButtonList(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0))
-        self.buttonWrite(6, 'Next')
+        self.button6.text = 'Next'
 
     def doLeave(self):
         mainobject.detailedDebug()
         self.showButtons(ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))
-        self.buttonWrite(12, 'Leave')
+        self.button12.text = 'Leave'
 
     def doEnd(self, leave: bool = False):
         mainobject.detailedDebug()
@@ -29891,9 +29891,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 button.enabled = True
             else:
                 button.visible = False
-
-    def buttonWrite(self, buttonNumber: int, buttonText: str):
-        getattr(self, f'button{buttonNumber}').text = buttonText
 
     def hideAmountAll(self):
         self.amountLabel1.visible = False
