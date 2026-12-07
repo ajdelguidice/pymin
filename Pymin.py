@@ -7793,41 +7793,41 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=self.font, anchor='n', text='New Game', command=self.newGameStart)
 
         # Button Panel
-        self.window.addWidget(PyminButton, 'display', f'button1', x=200, y=30, width=140, height=46, font=self.font, command=self.buttonEvent1, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel1', x=310, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button1', x=200, y=30, width=140, height=46, font=self.font, command=self.buttonEvent1, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel1', x=310, y=63, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button2', x=360, y=30, width=140, height=46, font=self.font, command=self.buttonEvent2, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel2', x=470, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button2', x=360, y=30, width=140, height=46, font=self.font, command=self.buttonEvent2, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel2', x=470, y=63, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button3', x=520, y=30, width=140, height=46, font=self.font, command=self.buttonEvent3, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel3', x=630, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button3', x=520, y=30, width=140, height=46, font=self.font, command=self.buttonEvent3, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel3', x=630, y=63, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button4', x=680, y=30, width=140, height=46, font=self.font, command=self.buttonEvent4, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel4', x=790, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button4', x=680, y=30, width=140, height=46, font=self.font, command=self.buttonEvent4, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel4', x=790, y=63, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button5', x=200, y=96, width=140, height=46, font=self.font, command=self.buttonEvent5, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel5', x=310, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button5', x=200, y=96, width=140, height=46, font=self.font, command=self.buttonEvent5, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel5', x=310, y=129, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button6', x=360, y=96, width=140, height=46, font=self.font, command=self.buttonEvent6, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel6', x=470, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button6', x=360, y=96, width=140, height=46, font=self.font, command=self.buttonEvent6, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel6', x=470, y=129, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button7', x=520, y=96, width=140, height=46, font=self.font, command=self.buttonEvent7, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel7', x=630, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button7', x=520, y=96, width=140, height=46, font=self.font, command=self.buttonEvent7, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel7', x=630, y=129, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button8', x=680, y=96, width=140, height=46, font=self.font, command=self.buttonEvent8, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel8', x=790, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button8', x=680, y=96, width=140, height=46, font=self.font, command=self.buttonEvent8, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel8', x=790, y=129, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button9', x=200, y=162, width=140, height=46, font=self.font, command=self.buttonEvent9, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel9', x=310, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button9', x=200, y=162, width=140, height=46, font=self.font, command=self.buttonEvent9, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel9', x=310, y=195, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button10', x=360, y=162, width=140, height=46, font=self.font, command=self.buttonEvent10, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel10', x=470, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button10', x=360, y=162, width=140, height=46, font=self.font, command=self.buttonEvent10, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel10', x=470, y=195, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button11', x=520, y=162, width=140, height=46, font=self.font, command=self.buttonEvent11, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel11', x=630, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button11', x=520, y=162, width=140, height=46, font=self.font, command=self.buttonEvent11, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel11', x=630, y=195, width=30, height=15, font=self.font, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', f'button12', x=680, y=162, width=140, height=46, font=self.font, command=self.buttonEvent12, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', f'amountlabel12', x=790, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button12', x=680, y=162, width=140, height=46, font=self.font, command=self.buttonEvent12, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel12', x=790, y=195, width=30, height=15, font=self.font, text='000', visible=False)
 
         self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=self.font, text='Discard', command=self.buttonEventDiscard, visible=False)
 
@@ -10438,7 +10438,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             mainobject.savePreferences()
 
     def showNewSaveLoadDialog(self):
-        # TODO: Convert to use visible
         '''
         Displays nsld
         '''
@@ -11604,7 +11603,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.hideAmountAll()
         tempNum = 0
         openSlot = self.bag.getEmptySlot(ID)
-        if openSlot < 0:
+        if openSlot == -1:
             self.outputMainText(f"You have obtained a {ITEM_STATS[ID].name}!\n\nHowever, you do not have enough room in your bag. Click on an item in your bag to replace it with the new one or click a non-item button to ignore the new item.", True)
             self.doDiscard(ID)
             return
@@ -11834,7 +11833,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Does the behaviour of item "ID"
         '''
-        # TODO: optimize
         if ID == Item.TEAPOT:
             self.outputMainText("You pour yourself a cup of tea from the strange teapot and drink it. You feel very refreshed.", True)
             self.doHP(100000)
@@ -12170,6 +12168,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.clitPump = 0
                                 self.clitSize += 1
                                 self.doMainText(f"\n\nAlthough, after cleaning up, the swelling from the suction doesn't seem to go down, your clit{self.plural(1)} permanently slightly larger...")
+                            # TODO: There is no difference between these if statements
                             if (self.clitSize * 24 > self.tallness and self.gender == Gender.HERM):
                                 self.doLust(-Math.floor(self.sen / 4), 2, 1)
                             elif (self.clitSize * 24 > self.tallness):
@@ -13419,11 +13418,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.vagBellyChange(self.cockSize, self.cockTotal)
                 self.vagTotal = self.cockTotal
                 for i in range(self.vagTotal):
-                    # TODO: I'm pretty sure this "< 1" case can be removed
-                    if (self.pregArray.length < 1):
-                        self.pregArray = Array(PlayerPregnancyContainer(False, 0, 0, 0, 0))
-                    elif (self.pregArray.length < self.vagTotal):
-                        self.pregArray.push(PlayerPregnancyContainer(False, 0, 0, 0, 0))
+                    self.pregArray.push(PlayerPregnancyContainer(False, 0, 0, 0, 0))
                 self.vagSize = self.cockSize
                 self.vulvaSize = self.ballSize
                 self.clitSize = self.ballSize
@@ -13924,7 +13919,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Stash dialog
         '''
         if mainobject.useNewStash:
-            # TODO: Fix bagDisableEmpty usage
+            # TODO: Fix bagDisableEmpty usage. It doesn't work sometimes
             self.mtb = False
             self.inStash = True
             self.tempBagPage = 1
