@@ -4109,7 +4109,6 @@ class PlayerItemContainer:
 
     @page.setter
     def page(self, value: int):
-        # TODO: Implement page wrapping behaviour here so choiceListSelect doesn't have to handle it
         self._page = value
 
     def __init__(self, items=None, stack=None):
@@ -8369,47 +8368,48 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             else:
                 button.visible = False
 
-    def choiceListSelect(self, which: str):
-        if which == 'Bag':
-            tempArray = self.bag.items
-        elif which == 'Stash':
-            tempArray = self.stash.items
-        else:
-            tempArray = self.choiceListArray
+    def _choiceListSelect(self, choiceArray: Array):
         if self.buttonChoice in {4, 8, 12, 13}:
             self.choiceListResult[0] = ''
             self.choiceListResult[1] = -1
         else:
             tempInt = self.buttonChoice - (1 + Math.floor(self.buttonChoice / 4))
-            self.choiceListResult[0] = tempArray[tempInt + (self.choicePage * 9 - 9)]
+            self.choiceListResult[0] = choiceArray[tempInt + (self.choicePage * 9 - 9)]
             self.choiceListResult[1] = tempInt + (self.choicePage * 9 - 9)
-        if which not in {'Bag', 'Stash'} and not self.inShop:
-            self.hideAmountAll()
         if self.buttonChoice == 4:
             if (self.choicePage > 1):
                 self.choicePage -= 1
             elif (self.choicePage == 1):
-                self.choicePage = Math.ceil(tempArray.length / 9)
+                self.choicePage = Math.ceil(choiceArray.length / 9)
         elif self.buttonChoice == 8:
-            if (self.choicePage < Math.ceil(tempArray.length / 9)):
+            if (self.choicePage < Math.ceil(choiceArray.length / 9)):
                 self.choicePage += 1
             else:
                 self.choicePage = 1
-        if (self.inBag):
-            if (self.mts):
-                self.tempBagPage = self.choicePage
-            else:
-                self.bag.page = self.choicePage
-        elif (self.inStash):
-            if (self.mtb):
-                self.tempBagPage = self.choicePage
-            else:
-                self.stash.page = self.choicePage
+
+    def choiceListSelect(self):
+        self._choiceListSelect(self.choiceListArray)
+        self.hideAmountAll()
         if (self.buttonChoice != 4 and self.buttonChoice != 8):
-            if not (self.inBag or self.inStash):
-                if not self.inShop:
-                    self.showPage(False)
-                self.tempBagPage = self.choicePage
+            self.showPage(False)
+            self.choicePage = 1
+
+    def bagSelect(self):
+        self._choiceListSelect(self.bag.items)
+        if (self.inBag):
+            self.bag.page = self.choicePage
+        elif (self.mtb or self.inShop):
+            self.tempBagPage = self.choicePage
+        if (self.buttonChoice != 4 and self.buttonChoice != 8):
+            self.choicePage = 1
+
+    def stashSelect(self):
+        self._choiceListSelect(self.stash.items)
+        if (self.inStash):
+            self.stash.page = self.choicePage
+        elif (self.mts):
+            self.tempBagPage = self.choicePage
+        if (self.buttonChoice != 4 and self.buttonChoice != 8):
             self.choicePage = 1
 
     def choiceListCheck(self, which: object) -> bool:
@@ -11480,7 +11480,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.displayBag()
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
 
             if self.buttonChoice == 13:
                 # TODO: This is broken only here
@@ -11653,10 +11653,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Function to discard an item
         '''
+        # NOTE: This might be broken because it self.inBag isn't set
         self.displayBag()
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
             if (self.buttonChoice == 12):
                 while ID in self.itemGainArray:
                     self.itemGainArray.pop()
@@ -12282,7 +12283,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputMainText("Select which body part you would like to halve in size. If you don't have that part, this elixer will do nothing but will still be consumed.", True)
 
             def doListen():
-                self.choiceListSelect("Reduction")
+                self.choiceListSelect()
                 self.doMainText("You splash the elixir out onto your ", True)
                 # TODO: Check for button 4, 8, and 12 before checking the string
                 temp = self.choiceListResult[0]
@@ -13734,7 +13735,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputMainText("Select which body part you would like to shrink a bit. If you don't have that part, this elixir will do nothing but will still be consumed.", True)
 
             def doListen():
-                self.choiceListSelect("Reduc Reduc")
+                self.choiceListSelect()
                 self.doMainText("You splash the elixir out onto your ", True)
                 # TODO: Check for button 4, 8, and 12 before checking the string
                 temp = self.choiceListResult[0]
@@ -13923,16 +13924,17 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         Stash dialog
         '''
         if mainobject.useNewStash:
+            # TODO: Fix bagDisableEmpty usage
             self.mtb = False
             self.inStash = True
             self.tempBagPage = 1
             self.showMoveItem(True)
 
             self.displayStash()
-            self.bagDisableEmpty()
+            #self.bagDisableEmpty()
 
             def doListen():
-                self.choiceListSelect("Stash")
+                self.stashSelect()
 
                 if self.buttonChoice == 13:
                     self.doButtonDiscard(self.doStash)
@@ -13947,8 +13949,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.choicePage = self.stash.page
                     self.itemMove(self.buttonChoice)
-                    if self.moveItemID == 0:
-                        self.bagDisableEmpty()
+                    #if self.moveItemID == 0:
+                    #    self.bagDisableEmpty()
             self.doListen = doListen
         else:
             self.inStash = False
@@ -14000,7 +14002,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText(f"Click on the stash slot you would like to place {ITEM_STATS[self.moveItemID].name} in. If you click on a slot that is already used, you will swap the items.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Stash")
+            self.stashSelect()
             if (self.buttonChoice == 13):
                 self.doButtonDiscard(self.moveToStash)
             elif (self.buttonChoice == 12):
@@ -14026,7 +14028,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText(f"Click on the bag slot you would like to place {ITEM_STATS[self.moveItemID].name} in. If you click on a slot that is already used, you will swap the items.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
             if (self.buttonChoice == 13):
                 self.doButtonDiscard(self.moveToBag)
             elif (self.buttonChoice == 12):
@@ -14064,7 +14066,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText("Click on an item you would like to stash.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
             if self.buttonChoice == 12:
                 self.doStash()
             elif self.buttonChoice in {4, 8}:
@@ -14085,7 +14087,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText("Click on an item you would like to remove from stash.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Stash")
+            self.stashSelect()
             if self.buttonChoice == 12:
                 self.doStash()
             elif self.buttonChoice in {4, 8}:
@@ -14125,7 +14127,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText(f"Click on the stash slot you would like to place {ITEM_STATS[self.bag.items[storeItem]].name} in. If you click on a slot that is already used, you will swap the items.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Stash")
+            self.stashSelect()
             if (self.buttonChoice == 12):
                 self.doStash()
             elif (self.buttonChoice == 4 or self.buttonChoice == 8):
@@ -14140,7 +14142,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.outputMainText(f"Click on the bag slot you would like to place {ITEM_STATS[self.stash.items[storeItem]].name} in. If you click on a slot that is already used, you will swap the items.\n\nClick 'Return' to return to the main stash options.", True)
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
             if (self.buttonChoice == 12):
                 self.doStash()
             elif (self.buttonChoice == 4 or self.buttonChoice == 8):
@@ -14274,7 +14276,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputMainText("Click on an item you would like to sell.", True)
 
         def doListen():
-            self.choiceListSelect("Bag")
+            self.bagSelect()
             if (self.buttonChoice == 12):
                 self.hideAmountAll()
                 self.showPage(False)
@@ -16541,7 +16543,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.choiceListButtons("Simple")
 
         def doListen():
-            self.choiceListSelect("Simple")
+            self.choiceListSelect()
             if (self.buttonChoice == 4 or self.buttonChoice == 8):
                 self.simpleAlchemy()
             elif (self.buttonChoice == 12):
@@ -16611,7 +16613,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.choiceListButtons("Complex")
 
         def doListen():
-            self.choiceListSelect("Complex")
+            self.choiceListSelect()
             if (self.buttonChoice == 4 or self.buttonChoice == 8):
                 self.complexAlchemy()
             elif (self.buttonChoice == 12):
@@ -16679,7 +16681,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.choiceListButtons("Advanced")
 
         def doListen():
-            self.choiceListSelect("Advanced")
+            self.choiceListSelect()
             if (self.buttonChoice == 4 or self.buttonChoice == 8):
                 self.advancedAlchemy()
             elif (self.buttonChoice == 12):
@@ -16924,7 +16926,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.choiceListButtons("Level Up")
 
         def doListen():
-            self.choiceListSelect("Level Up")
+            self.choiceListSelect()
             # NOTE: Unused
             '''
             if (self.buttonChoice == 4 or self.buttonChoice == 8):
@@ -16983,7 +16985,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.choiceListButtons("Hyper Happy")
 
                             def doListen():
-                                self.choiceListSelect("Hyper Happy")
+                                self.choiceListSelect()
                                 # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Cock":
@@ -17045,7 +17047,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.choiceListButtons("Hyper Happy")
 
                             def doListen():
-                                self.choiceListSelect("Hyper Happy")
+                                self.choiceListSelect()
                                 if (self.buttonChoice != 4 and self.buttonChoice != 8 and self.buttonChoice != 12):
                                     self.outputMainText("With some focus and a sudden surge of growth, your ", True)
                                 # TODO: Check special cased buttons before string check
@@ -17262,7 +17264,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.choiceListButtons("Shapeshifty")
 
                             def doListen():
-                                self.choiceListSelect("Shapeshifty")
+                                self.choiceListSelect()
                                 if (tempBool):
                                     if self.shapeshiftySecond == "Face":
                                         self.lockFace -= 1
@@ -17369,7 +17371,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.doButtonChoices(tempDict)
 
                             def doListen():
-                                self.choiceListSelect("Shapeshifty")
+                                self.choiceListSelect()
                                 if self.buttonChoice == 1:
                                     self.outputMainText("You meditate and focus hard, riling up your blood and allowing it to become more influenced by change.", True)
                                     self.changeMod += 0.1
@@ -17417,7 +17419,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.choiceListButtons("Shapeshifty")
 
                             def doListen():
-                                self.choiceListSelect("Shapeshifty")
+                                self.choiceListSelect()
                                 # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Human":
@@ -17477,7 +17479,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.choiceListButtons("Super Perks")
 
                     def doListen():
-                        self.choiceListSelect("Super Perks")
+                        self.choiceListSelect()
                         # TODO: Check special cased buttons before string check
                         if self.choiceListResult[0] == "Pure Blood":
                             self.outputMainText("Pure Blood will allow you to select a single racial blood type to make pure, boosting it and flushing out all other blood types currently in your system. Only blood types that are significant in your body will be available.\n\nWARNING: Any items or abilities that prevent racial transformations can and likely will impede Pure Blood.\n\nAre you sure you want to spend 3 perks to gain Pure Blood?", True)
@@ -17514,7 +17516,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.outputMainText("Select the racial blood type you would like to purify. Only those that are significant in your body are noticeable enough to select.", True)
 
                                     def doListen():
-                                        self.choiceListSelect("Pure Blood")
+                                        self.choiceListSelect()
                                         self.outputMainText("You take a moment to focus, channeling the experience you have gained to single out the blood coursing through your body, making yourself racially pure blood-wise, though you may have some 'leftovers'...", True)
                                         # TODO: Check special cased buttons before string check
                                         temp = self.choiceListResult[0]
