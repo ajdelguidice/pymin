@@ -12343,22 +12343,22 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif ID == Item.SKIN_BALM:
             self.outputMainText("Smearing the balm around your body, you feel slightly more sensitive and your curiousity is slightly piquied.", True)
             self.stats(0, 1, 0, 1)
-            self.aff(1, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.HUMAN, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.BOL_JUICE:
             self.outputMainText("Downing the 'juice', you realize it's a lot thicker and stickier than you expected, and quite heady. Your heart beats a bit stronger and you shudder a bit.", True)
             self.stats(1, 0, 1, 0)
-            self.aff(2, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.HORSE, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.TAINT_LEAF:
             self.outputMainText("Biting into the leaf, it feels oddly sour. However, afterward your mind feels a bit clearer and your body more prepared for whatever may come.", True)
             self.stats(1, 1, 0, 0)
-            self.aff(3, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.WOLF, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.SWEET_SAP:
             self.outputMainText("Drinking the slick, slimey, slightly sweet sap, you realize it probably isn't sap... The thought makes you tingle with arousal, your whole body slightly more sensitive.", True)
             self.stats(0, 0, 1, 1)
-            self.aff(4, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.CAT, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.POULTICE:
             self.doMainText("You rub the soothing poultice all over your wounds, quickly making them heal. Rubbing yourself down with the wet rag, you rub a little too much in some areas and become slightly more aroused.", True)
@@ -12459,7 +12459,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.stats(1, 0, 1, 0)
             else:
                 self.stats(0, 0, 1, 1)
-            self.aff(6, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.LIZARD, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.TAIL_SPIKE:
             if self.tail in {4, 5, 6, 8}:
@@ -12634,7 +12634,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             else:
                 self.nipplePlay += 20
             self.doLust(Utils.percent() / 10, 0)
-            self.aff(5, Math.floor(Utils.percent() / 20 + 2), -1)
+            self.aff(Race.COW, Math.floor(Utils.percent() / 20 + 2), -1)
             self.displayMainText()
             self.doEnd()
         elif ID == Item.RED_MUSH:
@@ -12687,7 +12687,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doMainText("You down the bottle of milk and feel refreshed!", True)
             self.doHP(15 + self.milkHPMod)
             self.displayMainText()
-            self.aff(5, Math.floor(Utils.percent() / 10), 0)
+            self.aff(Race.COW, Math.floor(Utils.percent() / 10), 0)
             self.exhaustion -= 3
             self.doEnd()
         elif ID == Item.PINK_INK:
@@ -12739,7 +12739,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doEnd()
         elif ID == Item.KINKY_CARR:
             self.doMainText("Happy with how clean you've gotten it, you munch on the tasty vegetable. It makes you feel healthier to the point where you're nearly hopping with energy.", True)
-            self.aff(7, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.RABBIT, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doHP(4)
             self.displayMainText()
             self.doEnd()
@@ -12991,12 +12991,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif ID == Item.SQU_CHEESE:
             self.outputMainText("Nibbling the cheese, the delicious flavor melts in your mouth and feels so good going down. It feels good just eating it, like you could go hunting for lots more. Though... Hey, did your clothes get looser, or is it just your imagination?", True)
             self.tallness -= 1
-            self.aff(8, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.MOUSE, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.SHINY_ROCK:
             self.outputMainText("You take out the rock and stare at it, intently focused on how shiny it is. Your mind grows sharper, allowing you to focus even harder and... Wait, what? One last glint of shininess and the rock suddenly became dull. Maybe you stared too hard? Either way, you toss the now dull rock, no longer interested in it.", True)
             self.stats(0, 1, 0, 0)
-            self.aff(9, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.BIRD, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.AUBURN_DYE:
             self.dyeThing(ID)
@@ -13029,7 +13029,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif ID == Item.FACIAL_MUD:
             self.outputMainText(f"You pour the mud out into your hands and slather it all over your face. You let it sit there for a few moments, enjoying the warm sensation and feeling it creep into your pores and make your {self.skinDesc()} feel nice.\n\nYou soon wipe it off once it has had its effect, but tickle your nose a little in the process and make you laugh until you oink- err... snort.", True)
             self.stats(0, 0, 0, 1)
-            self.aff(10, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.PIG, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.FERTILE_GEL:
             self.doMainText("You pour out the gel into your hand and rub it into your loins, making sure it gets in niiice and deeeep.", True)
@@ -13152,7 +13152,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif ID == Item.FRAG_FLOWER:
             self.outputMainText("You bring the flower to your nose and inhale deeply. It smells so good, the delightful scent filling your nostils and your lungs and leaving you feeling quite tingly all over.\n\nHowever, once you look back down afterwards, the flower has wilted and no longer has any scent at all...", True)
             self.stats(0, 0, 0, 2)
-            self.aff(11, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.SKUNK, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
         elif ID == Item.NECTAR_CANDY:
             self.doMainText("You suck on the hard candy, the nutrient-rich ingredients making you feel stronger as the sweet flavors fill your belly.", True)
@@ -13161,7 +13161,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doMainText(" And your womb gets a good workout, the pro-something bacteria or whatever helping with its functions. Or something.")
                 self.eggTime -= 4
             self.stats(1, 0, 0, 0)
-            self.aff(12, Math.floor(Utils.percent() / 15 + 2), -2)
+            self.aff(Race.BUG, Math.floor(Utils.percent() / 15 + 2), -2)
             self.displayMainText()
             self.doEnd()
         elif ID == Item.TOO_HUMAN:
@@ -13601,7 +13601,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.addManyItem(Item.FRESH_EGG, 3)
                 if (Utils.percent() <= 10):
                     self.doMainText("\n\nIt feels as though your blood has thinned out a bit.")
-                    self.aff(0, 0, -10)
+                    self.aff(Race.NONE, 0, -10)
                 if (Utils.percent() <= 10):
                     self.doMainText("\n\nYou suddenly feel very aroused.")
                     self.doLust(50, 0)
@@ -13653,7 +13653,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.addManyItem(Item.FRESH_EGG, 3)
                 if (Utils.percent() <= 10):
                     self.doMainText("\n\nIt feels as though your blood has thinned out a bit.")
-                    self.aff(0, 0, -10)
+                    self.aff(Race.NONE, 0, -10)
                 if (Utils.percent() <= 10):
                     self.doMainText("\n\nYou suddenly feel very aroused.")
                     self.doLust(50, 0)
@@ -13931,7 +13931,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.showMoveItem(True)
 
             self.displayStash()
-            #self.bagDisableEmpty()
+            self.bagDisableEmpty()
 
             def doListen():
                 self.stashSelect()
@@ -13949,8 +13949,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.choicePage = self.stash.page
                     self.itemMove(self.buttonChoice)
-                    #if self.moveItemID == 0:
-                    #    self.bagDisableEmpty()
+                    if self.moveItemID == 0:
+                        self.bagDisableEmpty()
             self.doListen = doListen
         else:
             self.inStash = False
@@ -15309,7 +15309,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.doMainText("the back of your head")
                 self.doMainText(" with both of his huge, powerful hands. Your find your jaws stretched to their very limits as he forcefully pulls your head down upon his throbbing erection. He forces inch after thick, throbbing inch deep down your throat. You shudder and convulse in shock as your warm, wet throat grips and strokes every inch of his huge maleness. The sensations cause your partner to moan aloud in uncontrollable bliss. Your writhing tongue is pressed flush against the bottom of your mouth as the first gush of cum further bloats his already huge cock. You can only struggle futilely as you feel the blast of hot, thick cream shoot inward and coat your hungering belly. His powerful hands hold your lips flush against his velvet-furred sheath and you can only shiver with lust while you’re flooded with his essence. Your distended, cum-bloated belly gurgles in discomfort when he finally pulls his massive endowment free. You fall to the ground limply, panting as you're finally able to breathe again. With his thanks and a mumbled compliment, the equan stumbles out of the tent in a hazy afterglow, leaving you with his payment and a warm, sticky meal...")
-                self.aff(2, Math.floor(Utils.percent() / 20 + 2), -2)
+                self.aff(Race.HORSE, Math.floor(Utils.percent() / 20 + 2), -2)
                 self.doLust(Math.floor(self.lib / 4), 0, 6)
                 self.hrs = 2
 
@@ -15326,7 +15326,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 if (self.breastSize > 24):
                     self.doMainText(f"\n\nNoting his constant gaze at your {self.boobDesc()} breasts, you grin wickedly at him as you push him back onto the couch. You begin to rub your {self.boobDesc()} breasts with your hands, moaning in delight as you play with your nipples in a teasing manner. When they’re finally erect and he is sufficiently blue-balled, you approach him, straddling his legs and enveloping his massive member with your breasts. You slowly move up and down with them, your mouth opening to accept the flared head of his cock into your mouth.\n\nIt takes some doing, but soon you’re in a good rhythm. You run your tongue all over his cock before you greedily slide it into your throat. The boy’s face is in ecstasy as you continue your expert skills on him. The hot flesh of his member warms your entire body. Your heart beats likes a drum in your ears as you bounce up and down, swallowing him as far as you can. Fighting off the desire to gag, you devour him until his manhood bashes somewhere in your stomach. Your eyes bulge open in surprise as the young male's climax hits unexpectedly. His cock explodes with a river of spooge and rapidly begins to fill your stomach with his seed. You can feel the constant stream as his cock twitches and he whinnies loudly. Even as you pull out, he still hasn’t finished. Your throat and mouth are filled to overflowing with the thick liquid. As you pull him from your mouth, a few jets of stray cum strike you across your face and breasts. Despite your outrageously full belly, you scoop some from your bust and lick it off of your fingers.\n\nYour clothes may not fit as well now, but you head out of the tent to leave the Equan to recover.")
                     self.doLust(Math.floor(self.lib / 4), 0, 3)
-                    self.aff(2, Math.floor(Utils.percent() / 8), 0)
+                    self.aff(Race.HORSE, Math.floor(Utils.percent() / 8), 0)
                 else:
                     if (self.vagLimit() > 60):
                         self.doMainText(f"\n\nYou straddle his lap after he lays down on the bed. For a moment, you toy with the tip of his erection before slowly lowering yourself onto it. The feeling is intense as you proceed to take his cock all the way to the hilt. His hands grip your hips and he slowly begins to lift you up, shuddering slightly as your inner walls massage his incredible length. He pulls you back down after only half of his impressive tool is exposed to the air between you. You use your {self.legDesc(2)} to take your weight off of his arms and help guide him into a steady rhythm. Eventually the two of you are in sync while one of your hands moves to your breasts to feel them and play with your sensitive nipples. Your other has gone to your cunt to stroke and rub your clit. It's only a few minutes before the Equan begins to breathe hard. It's pretty obvious to you that this is probably his first time. You speed up your own actions, wanting to give him his money’s worth. Each time your fingers dart across your clit, you feel a pleasurable wave creep up your spine. Moans escape your mouth as your fingers work fast on your sensitive body. Soon your pussy begins to contract and clench as your toes curl. The boy lets out a loud whinny, the new feelings too great for him as he erupts into you pussy like a firehose. The constant gushing begins to distort your stomach. By the time you feel he’s stopped, it almost looks like a basketball has been shoved inside your womb. You wait for a moment before carefully lifting yourself off of him. His cock falls to the bed with a wet slap. You giggle softly as you notice he’s fallen asleep.\n\nSmiling proudly, you get dressed and see yourself out, though you feel quite full.")
@@ -17423,29 +17423,29 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 # TODO: Check special cased buttons before string check
                                 temp = self.choiceListResult[0]
                                 if temp == "Human":
-                                    self.aff(1, 20, 0)
+                                    self.aff(Race.HUMAN, 20, 0)
                                 elif temp == "Equan":
-                                    self.aff(2, 20, 0)
+                                    self.aff(Race.HORSE, 20, 0)
                                 elif temp == "Lupan":
-                                    self.aff(3, 20, 0)
+                                    self.aff(Race.WOLF, 20, 0)
                                 elif temp == "Felin":
-                                    self.aff(4, 20, 0)
+                                    self.aff(Race.CAT, 20, 0)
                                 elif temp == "Cow":
-                                    self.aff(5, 20, 0)
+                                    self.aff(Race.COW, 20, 0)
                                 elif temp == "Lizan":
-                                    self.aff(6, 20, 0)
+                                    self.aff(Race.LIZARD, 20, 0)
                                 elif temp == "Rabbit":
-                                    self.aff(7, 20, 0)
+                                    self.aff(Race.RABBIT, 20, 0)
                                 elif temp == "Mouse":
-                                    self.aff(8, 20, 0)
+                                    self.aff(Race.MOUSE, 20, 0)
                                 elif temp == "Bird":
-                                    self.aff(9, 20, 0)
+                                    self.aff(Race.BIRD, 20, 0)
                                 elif temp == "Pig":
-                                    self.aff(10, 20, 0)
+                                    self.aff(Race.PIG, 20, 0)
                                 elif temp == "Skunk":
-                                    self.aff(11, 20, 0)
+                                    self.aff(Race.SKUNK, 20, 0)
                                 elif temp == "Bug":
-                                    self.aff(12, 20, 0)
+                                    self.aff(Race.BUG, 20, 0)
                                 if (self.buttonChoice == 4 or self.buttonChoice == 8):
                                     self.choiceListButtons("Shapeshifty")
                                 elif (self.buttonChoice == 12):
@@ -17521,29 +17521,29 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         # TODO: Check special cased buttons before string check
                                         temp = self.choiceListResult[0]
                                         if temp == "Human":
-                                            self.aff(1, 10, -1000)
+                                            self.aff(Race.HUMAN, 10, -1000)
                                         elif temp == "Equan":
-                                            self.aff(2, 10, -1000)
+                                            self.aff(Race.HORSE, 10, -1000)
                                         elif temp == "Lupan":
-                                            self.aff(3, 10, -1000)
+                                            self.aff(Race.WOLF, 10, -1000)
                                         elif temp == "Felin":
-                                            self.aff(4, 10, -1000)
+                                            self.aff(Race.CAT, 10, -1000)
                                         elif temp == "Cow":
-                                            self.aff(5, 10, -1000)
+                                            self.aff(Race.COW, 10, -1000)
                                         elif temp == "Lizan":
-                                            self.aff(6, 10, -1000)
-                                        elif temp == "Mouse":
-                                            self.aff(8, 10, -1000)
-                                        elif temp == "Bird":
-                                            self.aff(9, 10, -1000)
-                                        elif temp == "Pig":
-                                            self.aff(10, 10, -1000)
+                                            self.aff(Race.LIZARD, 10, -1000)
                                         elif temp == "Rabbit":
-                                            self.aff(7, 10, -1000)
+                                            self.aff(Race.RABBIT, 10, -1000)
+                                        elif temp == "Mouse":
+                                            self.aff(Race.MOUSE, 10, -1000)
+                                        elif temp == "Bird":
+                                            self.aff(Race.BIRD, 10, -1000)
+                                        elif temp == "Pig":
+                                            self.aff(Race.PIG, 10, -1000)
                                         elif temp == "Skunk":
-                                            self.aff(11, 10, -1000)
+                                            self.aff(Race.SKUNK, 10, -1000)
                                         elif temp == "Bug":
-                                            self.aff(12, 10, -1000)
+                                            self.aff(Race.BUG, 10, -1000)
                                         if (self.buttonChoice == 4 or self.buttonChoice == 8):
                                             self.choiceListButtons("Pure Blood")
                                         elif (self.buttonChoice == 12):
@@ -18477,7 +18477,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.hrs = 2
                         self.doSexP(5)
                         self.doCoin(40)
-                        self.aff(2, Math.floor(Utils.percent() / 20 + 4), -1)
+                        self.aff(Race.HORSE, Math.floor(Utils.percent() / 20 + 4), -1)
                         self.doLust(Math.floor(self.lib / 5), 0)
                     elif (self.buttonChoice == 10):
                         self.doMainText("\"Oh, you don't want to do anything right now?\" He says with increasing blush as he begins to ponder how he's going to deal with the monster. \"I-I'll see you around then!\"\n\nJamie is quick to be on his way undeterred, rather focused on trying to get through the streets without flashing his cock at random people or drawing other unwanted attention. He slinks away, allowing you to leave in peace.", True)
@@ -19157,11 +19157,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.skipExhaustion = True
                             self.exhaustion = 0
                             if (self.lilaVulva <= 8):
-                                self.aff(4, Math.floor(Utils.percent() / 20 + 4), -1)
+                                self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 4), -1)
                             elif (self.lilaVulva <= 16):
-                                self.aff(4, Math.floor(Utils.percent() / 10 + 4), -3)
+                                self.aff(Race.CAT, Math.floor(Utils.percent() / 10 + 4), -3)
                             else:
-                                self.aff(4, Math.floor(Utils.percent() / 10 + 6), -6)
+                                self.aff(Race.CAT, Math.floor(Utils.percent() / 10 + 6), -6)
                             self.doEnd()
                         self.doListen = doListen
 
@@ -19209,7 +19209,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.loseManyItem(Item.LILAS_GIFT, 1)
                                     self.itemAdd(Item.DEWY_GIFT)
                                 self.hrs = 4
-                                self.aff(4, Math.floor(Utils.percent() / 10 + 4), -3)
+                                self.aff(Race.CAT, Math.floor(Utils.percent() / 10 + 4), -3)
                                 self.doHP(10)
                                 self.doLust(Math.floor(self.lib / 1.5), 0)
                                 self.displayMainText()
@@ -19310,7 +19310,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         self.doMainText(" She pauses and looks at her daughter, especially at the large erotic mass between the legs. \"Okay, maybe not 'little' in that regard...\"")
                                     self.doMainText(" Checking to make sure Lila is alright, she leans over and strokes a cheek until Lila's eyes open up with an embarassed blush. \"I guess you two just got carried away. You just have to be a little more cautious about going- err..., 'too deep', I guess? You both seem to be perfectly fine though, so even if this happens again by accident, there won't be a serious problem. Just be calm and you should be able to handle it, hun.\" Lila nods, leaning up to give her mother a hug while her loins are still gurgling towards you.\n\nHer mother hugs back, but then is quick to release her. She shakes her head. \"I don't even know what the heck I'm saying... My daughter just sucked in her lover and then gave birth to her lover. I don't even...\" She proceeds to walk out of the room, trying her best not to think too hard about it.\n\nLila giggles hesitantly before hopping down and giving you a hug as well. \"I... I didn't mean to do that to yew...\" Her tail lowers shamefully and she blushes harder, a hand rubbing over her belly. \"It did feel weally good though... So, umm, thank yew... If it happens again, I'll twy to be bettew about it.\"\n\nWith another peck on your cheek, Lila then runs out of the room as well, too embarassed to hear what your response might be. Left alone in her bedroom, you take the opportunity to use her sheets to wipe yourself off a bit more thoroughly. Not that it makes much of a difference, as her sheets are already (and probably always are) quite slick... A bit dumbfounded and confused, you leave the hut without saying goodbye. You'll see her again, but at the moment it's probably a good idea to continue on with your day.")
                                     self.hrs = 4
-                                    self.aff(4, Math.floor(Utils.percent() / 10 + 4), -3)
+                                    self.aff(Race.CAT, Math.floor(Utils.percent() / 10 + 4), -3)
                                     self.lilaUB = True
                                     self.doLust(Math.floor(self.lib / 2), 0, 2)
                                     self.displayMainText()
@@ -19642,7 +19642,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         self.doMainText("\"Oh, ok, so you'd rather just help Lila then? An extra tongue is always welcome!\" Mommy speaks as though you already knew what the job entailed.\n\nYou step inside to spot Lila already removing her sundress, standing there naked with her nipples and dainty slit exposed for you both to see as she waits. Her mother then guides you both along into the bathroom, making sure the girl doesn't dawdle.\n\nThe bathroom is fiarly sparse and actually lacks any sort of tub or main faucet to get water from. It even has a rather plush carpet. Though it's quickly apparent as to why when the two of them sit down upon it. Lila's mother holds a cup she has been carrying up to her mouth and takes a swig, swishing it around before swallowing with a gasp. Lila then does the same and proceeds to begin licking at the fur of her arm. Her mother's tongue, being much larger, assists her daughter and starts licking at the girls back.\n\nWith each lick, Lila's coat seems to shine cleanly and softly, thanks to whatever was in that concoction. Shortly, her mother hands you the cup as well and urges you to take a sip to help with the process. As it goes into your mouth and down your throat, it feels quite tingly and fresh, your mouth feeling both burning and cold at the same time and continuing on down your throat as you swallow. Besides feeling a bit... odd, you otherwise have no problem joining in.\n\nWith her mother on the back, you decide to take the front. The fur is soft and sweet smelling, and actually tastes fairly nice as well. Your tongue laps across Lila's nipples, making them stiffen against your lips. Lila stretches her leg high over her head, curling around to lick along her thigh as you begin to touch down further and further towards her nethers. You can hear her begin to pant, her breathing growing heavy until her tender lips are swollen and red with her heat kicking in once again.\n\nHer mother rolls her eyes and chuckles, nodding for you to take care of her. With another nod, Lila begins to whimper and mewl as you lick and lap at her sensitive sex, making sure to clean every crevice. You continue on, even as honey begins to ooze out and dab your nose and fill your mouth. You gulp down as much as you can, trying to make everything clean, but eventually Lila rolls backwards with a quiver, blushing as she climaxes softly...", True)
                                         self.doLust(10, 0)
                                         self.displayMainText()
-                                        self.aff(4, Math.floor(Utils.percent() / 20 + 4), -1)
+                                        self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 4), -1)
                                         self.doNext()
 
                                         def doListen():
@@ -19720,7 +19720,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                         def doListen():
                             self.outputMainText(f"Wrapping your arms around her body, just above her tight little tush, you can feel her long soft tail whisk back and forth, twitchin expectantly. You drag your chin down between her legs and a mewling moan escapes her lips as your mouth opens around her small mound, softly biting down on it. Her hands rake across your {self.clothesTop()}, grasping to hold on as her legs thrust her faster against your face. Sufficiently coated in her feminine slickness, just a slight lick from your tongue around her little button sends her over the edge.\n\nHer body seizes against your head. A flood of her fluid spills across the floor with an audible splash. All the while a meek whimper echoes about her throat, desparate to not turn into a loud cry of joy.\n\nShe quickly goes limp, relying on you for support. You slowly push her backwards, lifting her up onto your bed. She looks as though she's about to dose off, her tail wistfully brushing from side to side, but her hand dances across her nipples in thought before she looks up to you.\n\n\"D-Do you like my flavow? Would... Would you like me to keep making more?\"", True)
-                            self.aff(4, Math.floor(Utils.percent() / 20 + 4), -1)
+                            self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 4), -1)
                             self.buttonConfirm()
 
                             def doListen():
@@ -19954,7 +19954,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.lilaWetStatus = 72
                         self.hrs = 4
                         self.doLust(Math.floor(self.lib / 4), 0)
-                        self.aff(4, Math.floor(Utils.percent() / 20 + self.lilaWetness / 2), -3)
+                        self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + self.lilaWetness / 2), -3)
                     elif (self.buttonChoice == 12):
                         self.doMainText("You can't really do much to help her right now, but maybe next time.\n\n\"Oh, okay. I'll see yew later!\" She proceeds to creep away, cautious of her undergarment beneath.", True)
                         self.hrs = 1
@@ -20066,7 +20066,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                             self.stats(0, 4, 0, 2)
                                             self.lilaRep = 3
                                             self.itemAdd(Item.LILAS_GIFT)
-                                            self.aff(4, Math.floor(Utils.percent() / 20 + 4), -1)
+                                            self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 4), -1)
                                             self.doSexP(45)
                                             self.doEnd()
                                         self.doListen = doListen
@@ -20101,7 +20101,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.lilaRep = 1
                                 self.doLust(Math.floor(self.lib / 4), 0)
                                 self.displayMainText()
-                                self.aff(4, Math.floor(Utils.percent() / 20 + 4), -1)
+                                self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 4), -1)
                                 self.hrs = 3
                                 self.doEnd()
                             elif (self.buttonChoice == 7):
@@ -20115,7 +20115,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.displayMainText()
                                     self.itemAdd(Item.LILAS_GIFT)
                                     self.lilaRep = 3
-                                    self.aff(4, Math.floor(Utils.percent() / 20 + 8), -2)
+                                    self.aff(Race.CAT, Math.floor(Utils.percent() / 20 + 8), -2)
                                     self.doSexP(45)
                                     self.exhaustion = 0
                                     self.skipExhaustion = True
@@ -20284,7 +20284,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                             self.exhaustion = 0
                                             self.skipExhaustion = True
                                             self.doHP(50)
-                                            self.aff(4, Math.floor(Utils.percent() / 10), -1)
+                                            self.aff(Race.CAT, Math.floor(Utils.percent() / 10), -1)
                                             self.doSexP(5)
                                             self.mistressRep += 1
                                             self.displayMainText()
@@ -20317,7 +20317,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 self.exhaustion = 0
                                                 self.skipExhaustion = True
                                                 self.doHP(50)
-                                                self.aff(4, Math.floor(Utils.percent() / 10), -1)
+                                                self.aff(Race.CAT, Math.floor(Utils.percent() / 10), -1)
                                                 self.itemAdd(Item.PUSS_JUICE)
                                                 self.doSexP(15)
                                                 self.mistressRep += 1
@@ -20346,7 +20346,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 self.exhaustion = 0
                                                 self.skipExhaustion = True
                                                 self.doHP(50)
-                                                self.aff(4, Math.floor(Utils.percent() / 10), -1)
+                                                self.aff(Race.CAT, Math.floor(Utils.percent() / 10), -1)
                                                 self.doSexP(10)
                                                 self.mistressRep += 1
                                                 self.displayMainText()
@@ -20812,7 +20812,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.hrs = 4
                                     self.stats(-1, 0, 0, 0)
                                     self.doHP(-15)
-                                    self.aff(6, Math.floor(Utils.percent() / 20 + 2), -1)
+                                    self.aff(Race.LIZARD, Math.floor(Utils.percent() / 20 + 2), -1)
                                     self.doLust(Math.floor(self.lib / 4), 0)
                                     self.displayMainText()
                                     self.doEnd()
@@ -20820,7 +20820,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             elif tempInt == 3:
                                 self.doMainText("Asking the attractive mother to present her passage, she eyes you suspiciously for a moment. Then she shrugs, removing the hand blocking your access and even leans back further to give you greater access to her sex. You crawl forward through the shallow water, ducking in between her thighs. She squirms a bit as you reach in towards her exposed slit, making her shiver as you press the sensitive lips with your fingers, spreading and massaging them. Already you can feel her quiver within as a fresh egg begins its voyage out, easily slipping through the widened gap and plopping into the pile below, causing her to let out a low moan the whole way through. Her clitoris stands stiffly amidst her dangling folds, all the meaty labia engorged with her arousal. She lets out a squeak as your mouth comes in to nibble on the tasty flesh, surprised at the efforts you are taking to 'comfort' her.\n\nThe oasis waters flooding over your tongue as you sip her genitals, the taste of sweet feminine lubrication is nearly overwhelming as she breathes more heavily above you. As you dip further into the water to nom on more of her labia, her hand briskly sweeps down to grind against her clitoris. The next egg begins to drop into her passage, pouring slime over your lips as it passes through while her ample rump twitches and splashes over the water's surface above you. You come up every now and then for a breath, only to dive back in to continue munching away, making the eggs speed through quicker and quicker as she takes a fondness to your efforts.\n\nAfter about a half hour and a great deal of pussy flavor filling your mouth, the woman seems to have finally finished laying all that the eggcelerator had caused. Coming up to look at her, her face is thoroughly dazed from the experience, her nipples stiff from all her own fondling while you were underwater and even leaking a few drops of milk.\n\n\"Well... that worked out much better than I thought it would. Though I suppose now I should really be getting back to my husband and children.\" She smiles as she teasingly disapproves of the minor infidelity. \"Thank you for your efforts though, it was a pleasant experience.\"\n\nStanding to gather the eggs together, she also bends forward before you, giving you a generous view of her rear, tail up and all, while she grabs some coins to give you in return. Then she gathers up the eggs for the cake she needs in the suit before slowly walking away, her tail swaying from side to side with the rest of her hips, making her way through a nude beach to get home.")
                                 self.doCoin(10 + Math.ceil(Utils.percent() / 10))
-                                self.aff(6, Math.floor(Utils.percent() / 20 + 6), -5)
+                                self.aff(Race.LIZARD, Math.floor(Utils.percent() / 20 + 6), -5)
                                 self.doLust(Math.floor(5 + self.lib / 4), 0)
                                 self.displayMainText()
                                 self.hrs = 3
@@ -20840,7 +20840,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             elif tempInt == 3:
                                 self.doMainText("Asking the attractive mother to present her passage, she eyes you suspiciously for a moment. Then she shrugs, removing the hand blocking your access and even leans back further to give you greater access to her sex. You gently press your fingers against her outer labia as you push the eggcelerator into her supple hole, letting it slip up into her womb.\n\nShe gasps for a moment as she feels the tingling in her belly progress, then her eyes grow wide as an egg immediately pushes out through her folds. Suddenly, she leans backwards even more, pointing her pussy right at your face as more eggs coming flying out. Her strong motherly hips propel an onslaught of eggs at you, smacking and cracking over your head and body. She eventually crashes back into the water, crushing the pile of eggs she had already laid and firing a couple more past you.\n\nThe splash of water across her face snaps her out of the egg-laying haze and she jumps up, just in time for another egg to shoot down between her thighs. \"Oh no, all the eggs for the cake!\" She cries out in dismay and attempts to block the next with her hand, only to result in a yolky mess. With that failing, she turns away from you and bends down, giving you a perfect view of her round rear as well as another egg that propels straight into your face, while she picks up her bathing suit. Rapidly folding the elastic garment a bit and tucking it between her legs, she manages to improvise a basket. Then she takes off through a nude beach, carrying the suit-basket between her legs as it slowly stretches with the depositing eggs, her hips and tail twitching sporadically with each lay.\n\nLeft covered in yolk and slightly pained from the firing squad, there's not much left to do but wash off in the oasis waters and head off...")
                                 self.doHP(-10)
-                                self.aff(6, Math.floor(Utils.percent() / 20 + 4), -3)
+                                self.aff(Race.LIZARD, Math.floor(Utils.percent() / 20 + 4), -3)
                             self.hrs = 3
                             self.displayMainText()
                             self.doEnd()
@@ -26949,7 +26949,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.displayMainText()
             self.doEnd()
 
-    def affinity(self, humanChange: int, horseChange: int, wolfChange: int, catChange: int, cowChange: int, lizardChange: int, rabbitChange: int):  # not used
+    # NOTE: Unused
+    def affinity(self, humanChange: int, horseChange: int, wolfChange: int, catChange: int, cowChange: int, lizardChange: int, rabbitChange: int):
         self.human += Math.ceil(humanChange * self.changeMod)
         self.horse += Math.ceil(horseChange * self.changeMod)
         self.wolf += Math.ceil(wolfChange * self.changeMod)
@@ -26958,7 +26959,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.lizard += Math.ceil(lizardChange * self.changeMod)
         self.rabbit += Math.ceil(rabbitChange * self.changeMod)
 
-    def aff(self, tempRace, tempChange, otherChange):
+    def aff(self, tempRace: Race, tempChange: Number, otherChange: Number):
         self.human += Math.ceil(otherChange * self.changeMod)
         self.horse += Math.ceil(otherChange * self.changeMod)
         self.wolf += Math.ceil(otherChange * self.changeMod)
