@@ -2034,15 +2034,20 @@ class RecipeStatsItem(GenericStatsItem):
         return f'DIFFICULTY ERROR {self.level}'
 
     @property
-    def learn(self):
-        func = self.get('learn')
-        if func is None:
-            return lambda player: None
-        return func
-
-    @property
     def difficultyDescription(self):
         return f'Alchemy difficulty: {self.difficultyName}'
+
+    def learn(self, player):
+        var = self.get('knowlegdeVariable')
+        if var is None:
+            return
+        setattr(player, var, True)
+
+    def knowsRecipe(self, player):
+        var = self.get('knowlegdeVariable')
+        if var is None:
+            return True
+        return getattr(player, var)
 
 
 RECIPE_STATS = GameStatsContainer('RECIPE', {
@@ -2052,7 +2057,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=20,
         level=AlchemyLevel.SIMPLE,
         creates=Item.LUST_DRAFT,
-        learn=lambda player: setattr(player, 'knowLustDraft', True),
+        knowlegdeVariable = 'knowLustDraft',
         description="For those who need a boost in the bedroom."
     ),
     Recipe.REJUV_POT: RecipeStatsItem(
@@ -2061,7 +2066,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=25,
         level=AlchemyLevel.SIMPLE,
         creates=Item.REJUV_POT,
-        learn=lambda player: setattr(player, 'knowRejuvPot', True),
+        knowlegdeVariable = 'knowRejuvPot',
         description="Useful for soothing what ailes you."
     ),
     Recipe.EXP_PREG: RecipeStatsItem(
@@ -2070,7 +2075,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=25,
         level=AlchemyLevel.SIMPLE,
         creates=Item.EXP_PREG,
-        learn=lambda player: setattr(player, 'knowExpPreg', True),
+        knowlegdeVariable = 'knowExpPreg',
         description="Helps quicken the gestation period."
     ),
     Recipe.BALL_SWELL: RecipeStatsItem(
@@ -2079,7 +2084,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=20,
         level=AlchemyLevel.SIMPLE,
         creates=Item.BALL_SWELLER,
-        learn=lambda player: setattr(player, 'knowBallSwell', True),
+        knowlegdeVariable = 'knowBallSwell',
         description="Gives your nuts a jump in their production."
     ),
     Recipe.S_LUST_DRAFT: RecipeStatsItem(
@@ -2088,7 +2093,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_LUST_DRAFT,
-        learn=lambda player: setattr(player, 'knowSLustDraft', True),
+        knowlegdeVariable = 'knowSLustDraft',
         description="For when you've got a long night ahead with your spouse."
     ),
     Recipe.S_REJUV_POT: RecipeStatsItem(
@@ -2097,7 +2102,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=40,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_REJUV_POT,
-        learn=lambda player: setattr(player, 'knowSRejuvPot', True),
+        knowlegdeVariable = 'knowSRejuvPot',
         description="Greatly soothes your ailments."
     ),
     Recipe.S_EXP_PREG: RecipeStatsItem(
@@ -2106,7 +2111,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_EXP_PREG,
-        learn=lambda player: setattr(player, 'knowSExpPreg', True),
+        knowlegdeVariable = 'knowSExpPreg',
         description="Because that baby just needs to get out."
     ),
     Recipe.S_BALL_SWELL: RecipeStatsItem(
@@ -2115,7 +2120,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=30,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_BALL_SWELLER,
-        learn=lambda player: setattr(player, 'knowSBallSwell', True),
+        knowlegdeVariable = 'knowSBallSwell',
         description="If you like that swollen, achy, full of seed feeling, this is what you want."
     ),
     Recipe.GEN_SWAP: RecipeStatsItem(
@@ -2124,7 +2129,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.GEN_SWAP,
-        learn=lambda player: setattr(player, 'knowGenSwap', True),
+        knowlegdeVariable = 'knowGenSwap',
         description="Don't like your current path in life? This will help start you off from a new perspective."
     ),
     Recipe.MASO_POT: RecipeStatsItem(
@@ -2133,7 +2138,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.MASO_POT,
-        learn=lambda player: setattr(player, 'knowMasoPot', True),
+        knowlegdeVariable = 'knowMasoPot',
         description="Makes some the pain feel pleasurable instead."
     ),
     Recipe.BABY_FREE: RecipeStatsItem(
@@ -2142,7 +2147,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=40,
         level=AlchemyLevel.COMPLEX,
         creates=Item.BABY_FREE,
-        learn=lambda player: setattr(player, 'knowBabyFree', True),
+        knowlegdeVariable = 'knowBabyFree',
         description="A good contraceptive."
     ),
     Recipe.POT_POT: RecipeStatsItem(
@@ -2151,7 +2156,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.POT_POT,
-        learn=lambda player: setattr(player, 'knowPotPot', True),
+        knowlegdeVariable = 'knowPotPot',
         description="Makes your testicles more efficient in their duties."
     ),
     Recipe.S_GEN_SWAP: RecipeStatsItem(
@@ -2160,7 +2165,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=60,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_GEN_SWAP,
-        learn=lambda player: setattr(player, 'knowSGenSwap', True),
+        knowlegdeVariable = 'knowSGenSwap',
         description="For when you're bored and wanna try out something new."
     ),
     Recipe.S_MASO_POT: RecipeStatsItem(
@@ -2169,7 +2174,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=70,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_MASO_POT,
-        learn=lambda player: setattr(player, 'knowSMasoPot', True),
+        knowlegdeVariable = 'knowSMasoPot',
         description="Really helps take on the big fellas; all that soreness will be delightful instead."
     ),
     Recipe.S_BABY_FREE: RecipeStatsItem(
@@ -2178,7 +2183,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=55,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_BABY_FREE,
-        learn=lambda player: setattr(player, 'knowSBabyFree', True),
+        knowlegdeVariable = 'knowSBabyFree',
         description="Necessary in Siz'Calit."
     ),
     Recipe.S_POT_POT: RecipeStatsItem(
@@ -2187,7 +2192,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=65,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_POT_POT,
-        learn=lambda player: setattr(player, 'knowSPotPot', True),
+        knowlegdeVariable = 'knowSPotPot',
         description="Helps make sure you absolutely fertilize all those eggs with a good coating."
     ),
     Recipe.MILK_SUPPRESS: RecipeStatsItem(
@@ -2196,7 +2201,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.MILK_SUPPRESS,
-        learn=lambda player: setattr(player, 'knowMilkSuppress', True),
+        knowlegdeVariable = 'knowMilkSuppress',
         description="Sometimes all that leaking can be a bit of a nuisance... So, they came up with this!"
     ),
     Recipe.BLONDIE: RecipeStatsItem(
@@ -2209,7 +2214,8 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         name='R: PussJuice',
         longName="Recipe: Pussy Juice",
         level=AlchemyLevel.ADVANCED,
-        creates=Item.PUSS_JUICE
+        creates=Item.PUSS_JUICE,
+        knowlegdeVariable = 'knowPussJuice'
     ),
     Recipe.BLACK_DYE: RecipeStatsItem(
         name='R: BlackDye',
@@ -2227,7 +2233,8 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         name='R: Pheromone',
         longName="Recipe: Pheromone",
         level=AlchemyLevel.ADVANCED,
-        creates=Item.PHEROMONE
+        creates=Item.PHEROMONE,
+        knowlegdeVariable = 'knowPheromone'
     ),
     Recipe.REDUC_REDUC: RecipeStatsItem(
         name='R: ReducReduc',
@@ -2239,13 +2246,15 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         name='R: MaleEnhance',
         longName="Recipe: Male Enhancement Drug",
         level=AlchemyLevel.SIMPLE,
-        creates=Item.MALE_ENHANCE
+        creates=Item.MALE_ENHANCE,
+        knowlegdeVariable = 'knowMaleEnhance'
     ),
     Recipe.BAZOOMBA: RecipeStatsItem(
         name='R: Bazoomba',
         longName="Recipe: Bazoomba!",
         level=AlchemyLevel.ADVANCED,
-        creates=Item.BAZOOMBA
+        creates=Item.BAZOOMBA,
+        knowlegdeVariable = 'knowBazoomba'
     )
 })
 
@@ -7588,7 +7597,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # self.fertilityStatueCurse = 0
         # self.dairyFarmBrand = False
 
-        # Alchemy
+        # Knowledge
         # self.knowLustDraft = False
         # self.knowRejuvPot = False
         # self.knowExpPreg = False
