@@ -447,6 +447,20 @@ class PregnancyStatus:
     ...  # 0, 1, 2, or 3
 
 
+class PregnancyType:
+    WOLF_PUP = 100  # Enemy.LONE_WOLF
+    CALF = 101  # Experimental Milking Machine
+    OCTOPUS_GIRL = 200
+    LITTLE_BIG_BUNNY_GIRL_UNBIRTH = 201
+    LITTLE_BIG_BUNNY_MAN_UNBIRTH = 202
+    MINOTAUR = 307
+    FREAKY_LITTLE_GIRL = 308
+    EXP_MILKING_MACHINE_OVERFILLED_CALF = 501
+    EXP_MILKING_MACHINE_OVERFILLED_DOMINANT = 502
+    COCK_SNAKE_PREG = 503
+    FERTILITY_STATUE_MILK_PREG = 504
+
+
 class DyeColor:
     NONE = 0
     BLACK = 1
@@ -2404,7 +2418,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=0,
         SexP=20,
         item=Item.WOLF_FUR,
-        baby=100
+        baby=PregnancyType.WOLF_PUP
     ),
     Enemy.GAY_WOLF: EnemyStatsItem(
         name="gay wolf",
@@ -2450,7 +2464,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=25,
         item=Item.SM_POUCH2,
-        baby=2
+        baby=Race.HORSE
     ),
     Enemy.OCTOPUS_GIRL: EnemyStatsItem(
         name="octopus girl",
@@ -2481,7 +2495,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=30,
         item=Item.KINKY_CARR,
-        baby=7
+        baby=Race.RABBIT
     ),
     Enemy.LITTLE_BIG_BUNNY_GIRL: EnemyStatsItem(
         name="little big bunny-girl",
@@ -2527,7 +2541,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=50,
         item=Item.CUM_JUG,
-        baby=307
+        baby=PregnancyType.MINOTAUR
     ),
     Enemy.FREAKY_LITTLE_GIRL: EnemyStatsItem(
         name="freaky little girl",
@@ -2543,7 +2557,7 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=55,
         item=Item.SWEET_AND_SOUR,
-        baby=308
+        baby=PregnancyType.FREAKY_LITTLE_GIRL
     ),
     Enemy.SUCCUBUS: EnemyStatsItem(
         name="succubus",
@@ -15332,18 +15346,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doMainText(f"Despite being incredibly drunk the two women move rather quickly, pushing you over to lay on the somewhat clean cobblestones of the alleyway. Wasting no time, they begin vying for your cocks, sloppily arguing over who will get what member. Having decided, the two intertwine their arms and begin to lower themselves on top of you in unison, guiding the heads of your selected members to momentarily rest softly in the gape of their identical vulvas. Almost letting themselves fall onto your shafts, the two are already dripping wet and your twin dicks are swallowed almost instantly to the hilt because of it.\n\nThe two begin to expertly bounce on top of you and soon have you screaming at the dual sensations of your {self.cockDesc()} cocks being squeezed and milked by the tight cunts surrounding them. As the two horny women gyrate on top of you, one of the sisters reaches down and guides her shaft toward your face. Taking the hint, you immediately slide the member into your mouth and begin to suck and stroke it with your tongue as best as you can, striving to match the incredible rhythm of the two women mercilessly grinding on top of you. It's only a matter of time before the dual sensations of your cocks being milked causes you to erupt in orgasm. Stifling a scream you tense and begin to forcefully ejaculate deep into the two women.\n\nThe sister in your mouth erupts down your throat like a volcano and soon leaves you gulping, fruitlessly trying to keep up with the torrent she is releasing. The other sister grabs her own cock and directs it toward her mouth as she orgasms, spraying thick ropes of semen into her gaping mouth and somehow managing to gulp it down as quickly as it appears.\n\nAlmost falling off of you, the two women stagger to their feet and begin to gather their clothes, leaving you panting and oozing cum. The two sisters throw another small bag of coins at your {self.legDesc(10)}, thanking you for the best fuck they have had in a while. Not even bothering to get dressed the two wobble and stagger away, clearly exhausted by their ordeal. You notice they leave behind two identical trails of your cum as they leave and can't help but wonder if they will get pregnant from the deluge you have just released.")
                 elif (self.vagTotal > 1):
                     self.doMainText(f"Despite being incredibly drunk, the two women act rather quickly. One of the sisters motions for you to bend over, and an argument erupts behind you as to who gets dibs on what orifice. The two quickly come to an agreement and waste no time in guiding the tips of their rigid tumescences to rest lightly on the lips of two of your vaginas. With only a moments hesitation spent arranging their body parts so as to not collide with each other, the two begin to urgently slide their lengths into you. The two women's cocks are some of the biggest you have taken and soon bottom out inside you.\n\nThe two thrust in unison, the combined sensation of being filled by two cocks at the same time soon leaves you panting and drooling, barely conscious of anything but the motion of the two cocks inside you. Their thrusts come faster and faster as they push you closer and closer to the edge, their lengths sliding in and out of your slick cunts with ease. As they near orgasm their thrusts become more and more shallow. You can feel the heads of their cocks hitting the walls of your cervices with every movement, and without warning the two tense and shudder in unison as they begin to spasm jets of torrid jizz deep into your wombs. They continue to ejaculate for what seems like forever. If you could muster the energy you wouldn't be surprised to look and see your belly has begun to swell from the sheer amount of liquid which has been pumped into you. Exhausted and still rather tipsy the two fall off you, their quickly softening cocks make a wet slap against the insides of your thighs as they slide from you.\n\nThe two women stagger to their feet and begin to gather their clothes, leaving you below still panting and oozing cum. The two sisters throw another small bag of coins at your {self.legDesc(10)}, thanking you for the best fuck they have had in a while. Not even bothering to get clothed, the two stagger away, clearly exhausted by their ordeal. You notice they leave behind two identical trails of cum, their cocks still oozing the white sticky substance onto the ground below them. You cant help but wonder if you will get pregnant from the deluge they just released.")
-                    self.doMultiImpregnate(1, 2)
+                    self.doMultiImpregnate(Race.HUMAN, 2)
                 elif (self.cockTotal == 1 and self.vagTotal == 1):
                     self.doMainText("Despite being incredibly drunk, the two women act rather quickly. One of the sisters motions for you to bend over, and while doing so an argument erupts behind you as to who gets dibs on your pussy and who gets your cock. The two quickly reach an agreement and one of the sisters wastes no time in guiding the tip of her rigid tumescence to rest lightly on the swollen lips of your vagina. The other sister vying for your cock eases underneath you and raises her ass up to the level of your crotch. Reaching behind her she takes your now absolutely rigid member and begins to guide it to rest against her vulva. With only a moments hesitation spent arranging their body parts so as to not collide with one another, the two begin to urgently grind against you.\n\nThe sister behind you begins by sliding her rigid length into you and following her thrust you plunge deep into the sister below you. Your movement is reciprocated by the sister below you as she grinds her hips against your groin")
                     if not mainobject.respectShowBalls or mainobject.respectShowBalls and self.showBalls:
                         self.doMainText(", your balls wetly slapping the inside of her thighs")
                     self.doMainText(f". The cock inside of you is one of the biggest you have taken and it soon bottoms out, rubbing the wall of your cervix pleasurably. The two move in near perfect unison, the combined sensation of being filled and filling another at the same time soon leaves you panting and drooling, barely conscious of the outside world.\n\nThe two women's thrusts come faster and faster as they surge closer and closer towards the edge. As they near orgasm, their movements get shorter and faster and you can feel the head of your cock hitting the wall of the bottom sister's cervix with your every movement. Without warning you feel the sister in your pussy tense and shudder as she begins to spasm jets of torrid jizz deep into your womb. The immense warmth filling you sends you flying over the edge and you erupt into the depths of the beauty below you as she lets loose onto the ground below her, her jism quickly forming a small pool. You all continue to ejaculate for what seems forever; if you could muster the energy you wouldn't be surprised to look and see that your belly and the belly of the sister below you have swelled from the sheer amount of liquid which has been expelled. Exhausted and still rather tipsy, the two help each other up.\n\nThe two women stagger to their feet and begin to gather their clothes, leaving you on the ground still panting and oozing cum. The two sisters throw another small bag of coins at your {self.legDesc(10)}, thanking you for the best fuck they have had in a long while. Not even bothering to get clothed the two wobble and stagger away, clearly exhausted by their ordeal. You notice they leave behind two identical trails of your combined cum, their cocks still oozing the white sticky substance onto the ground below them and the excessive amount you pumped into the womb of the sister dripping slowly out. You can't help but wonder if you will get pregnant from the deluge they just released or if they will get pregnant from the seed you just planted deep in one of the sister's bellies.")
-                    self.doImpregnate(1)
+                    self.doImpregnate(Race.HUMAN)
                 elif (self.cockTotal == 1):
                     self.doMainText(f"Despite being incredibly drunk the two women move rather quickly, pushing you over to lay on the somewhat clean cobblestones of the alleyway. Wasting no time they begin desperately fighting over your cock, sloppily arguing over who will get 'the privilege'. Having almost come to blows, an agreement is finally reached and one of the sisters begins to lower herself on top of you. She gently grabs and guides the head of your member to momentarily rest softly in the gape of her drooling vulva before letting herself fall onto your shaft, the wet lubrication more than adequate to any resistance. The other sister, feeling somewhat put off, sits to one side and wraps a hand around the base of her cock, inserting several fingers of her other hand into the oozing cunt below to begin jacking and jilling off at the sight of the two of you going at it.\n\nThe sister on top of you expertly grinds and slides along your entire length, and you're surprised to find her cunt is almost a perfect fit. She soon has you screaming at the sensation of your cock being squeezed and milked by her perfect cunt. The other sister is now vigorously jacking herself off with the hand previously probing the depths of her pussy, using her own juices as a lubricant. It's only a matter of time before the sensation of your cock being milked within the steaming depths of this drunken beauty causes you to orgasm.\n\nYou stifle a scream as you tense and begin to forcefully ejaculate deep into her. The sister to your side and the one on top of you loudly reach climax in uncanny unison. Both of their cocks shudder visibly and shoot thick ropes of fertile seed into the air, arcing to land on top of the both of you. Falling off of you, the women stagger to their feet and begin to gather their clothes, leaving you below still panting and oozing cum.\n\nThe two sisters throw another small bag of coins at your {self.legDesc(10)}, thanking you for the best fuck they had had in a while. Not even bothering to get clothed the two wobble and stagger away, clearly exhausted by their ordeal. You notice the one you just fucked leaves behind a trail of your cum and you can't help but wonder if she will get pregnant from the deluge you've just released.")
                 elif (self.vagTotal == 1):
                     self.doMainText(f"Despite being incredibly drunk, the two women act rather quickly. One of the sisters motions for you to bend over, and while doing so an argument erupts behind you as to who gets dibs on which orifice. The two come to an agreement and waste no time in guiding the tips of their rigid tumescences to rest lightly on the lips of vagina and the slight pucker of your backdoor. With only a moments hesitation spent arranging their body parts so as to not collide with each other, the two begin to urgently slide their lengths into you.\n\nThe two herms' cocks are some of the biggest you have taken and both soon bottom out. The two thrust in unison and the combined sensation of being filled by two dicks at the same time soon leaves you panting and drooling, barely conscious of the outside world. Their thrusts come faster and faster as they come closer to the edge, their lengths sliding in and out of your slick cunt and ass with ease. As they near orgasm their thrusts become more and more shallow. You can feel the heads of their cocks hitting the wall of your cervix and colon with every movement. Without warning, the two tense and shudder in unison as they begin to spasm jets of torrid jizz deep into your womb and stomach.\n\nThey continue to ejaculate for what seems forever. If you could muster the energy, you wouldn't be surprised to look and see your belly has swelled from the sheer amount of liquid which has been injected into you. Exhausted and still rather tipsy the two fall off of you, their now flaccid members making a wet slap against the insides of your thighs.\n\nFalling off of you the two women stagger to their feet, share a kiss, and begin to gather their clothes. Leaving you below still panting and oozing cum, the two sisters throw another small bag of coins at your {self.legDesc(10)}, thanking you for the best fuck they have had in a while. Not even bothering to get clothed the two wobble and stagger away, clearly exhausted by their ordeal. You notice they leave behind two identical trails of cum, their cocks still oozing the white sticky substance onto the ground below them. You can't help but wonder if you will get pregnant from the deluge they have just released.")
-                    self.doImpregnate(1)
+                    self.doImpregnate(Race.HUMAN)
                 self.hrs = 2
                 self.cumAmount()
                 if (self.cockTotal > 1 and self.cockTotal >= self.vagTotal):
@@ -15401,7 +15415,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     if (self.vagLimit() > 60):
                         self.doMainText(f"\n\nYou straddle his lap after he lays down on the bed. For a moment, you toy with the tip of his erection before slowly lowering yourself onto it. The feeling is intense as you proceed to take his cock all the way to the hilt. His hands grip your hips and he slowly begins to lift you up, shuddering slightly as your inner walls massage his incredible length. He pulls you back down after only half of his impressive tool is exposed to the air between you. You use your {self.legDesc(2)} to take your weight off of his arms and help guide him into a steady rhythm. Eventually the two of you are in sync while one of your hands moves to your breasts to feel them and play with your sensitive nipples. Your other has gone to your cunt to stroke and rub your clit. It's only a few minutes before the Equan begins to breathe hard. It's pretty obvious to you that this is probably his first time. You speed up your own actions, wanting to give him his money’s worth. Each time your fingers dart across your clit, you feel a pleasurable wave creep up your spine. Moans escape your mouth as your fingers work fast on your sensitive body. Soon your pussy begins to contract and clench as your toes curl. The boy lets out a loud whinny, the new feelings too great for him as he erupts into you pussy like a firehose. The constant gushing begins to distort your stomach. By the time you feel he’s stopped, it almost looks like a basketball has been shoved inside your womb. You wait for a moment before carefully lifting yourself off of him. His cock falls to the bed with a wet slap. You giggle softly as you notice he’s fallen asleep.\n\nSmiling proudly, you get dressed and see yourself out, though you feel quite full.")
-                        self.doImpregnate(2)
+                        self.doImpregnate(Race.HORSE)
                     else:
                         self.doMainText("\n\nYou're a bit worried as you begin to sink his massive cock into your pussy. Only part of the way in, you know it won’t fit, but the boy has paid for the full service. You suggest trying something else and sigh with relief as he nods in agreement. You quickly get into a doggy style position and pat your ass. He catches on quickly and prods at your asshole with his very large member. Why you thought this might be a good idea is beyond you, but as the flared head sinks in and the rest follows, you can only grin and bear it. To both his surprise and yours, his balls touch your pussy with a slap.\n\nGrabbing you carefully around the waist, the Equan begins to pull himself out, only to thrust himself back in after a few inches. Once the initial pain fades, pleasure begins to fill your body. You move forward and backwards on his shaft to further encourage him. Soon his erratic pace evens out and the only sound is the tell-tale slap of his large balls hitting against your now wet pussy. Before you can find real pleasure in the act though, the Equan begins to whinny in warning of his coming climax. His frantic thrusts become more apparent as you feel the thick cock pulse and grow slightly. He bottoms out one last time and a waterfall of Equan seed erupts from his flared head, which you are now painfully aware of deep inside you. You don’t even notice that your belly has started to grow, getting bigger and bigger until it almost touches the bed. You feel nauseous for a moment and cough a little, the surprising taste of semen fills your mouth. Just as he pulls free from your backside, you swallow it back down with all your willpower. \n\nSlowly, you get up and proceed to get dressed. You're rather satisfied with yourself and decide to keep your belly as it is, a trophy of sorts.")
                     self.doLust(-Math.floor(self.sen / 2), 2, 2)
@@ -15513,7 +15527,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.doMainText(f" The younger priest starts to stroke your now highly sensitive and throbbing erection{self.plural(1)} in rhythm with the chanting, grinning as your pre begins leaking out at the slightest touch.")
                     self.doMainText("All of the priests fuck you in rhythm with the chanting, changing places in turn, fucking all of your needy holes. You writhe in ecstasy as your whole body is used, giving in to your baser instincts, straining at the cuffs which limit how much you can move in rhythm with their tempo. You start climaxing uncontrollably, over and over, too overcome by your lust to bother counting them, for what seems like an eternity. The chanting takes on more desperate note and then, on one final word, all four of them cum simultaneously, filling your every hole to overflowing, with the rest spraying on your body, ripping one final climax out of you, more powerful than the rest, before you pass out in a haze of sheer bliss.")
                     if (self.vagTotal > 0):
-                        self.doImpregnate(3)
+                        self.doImpregnate(Race.WOLF)
                     self.doLust(-Math.floor(self.sen / 1.5), 2, 1, 2)
                 else:
                     self.milkAmount(1)
@@ -15537,7 +15551,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     if (self.vagLimit() > 24):
                         self.doMainText("\n\nYou were prepared for this. Your hungry cunt eagerly envelops and squeezes him. He grabs you by the waist now and begins to pound away into you with a great deal of force. You have been fucked like this before, but it still makes you bite your lip as you feel him push onto your back while his hands move to your breasts. He kneads and squishes them in his hands without remorse while his hips jack-hammer his thick cock into your depths. Very few times can you remember a fuck as great as this. Powerful waves of pleasure run through your body as you feel his hot breath on your neck.\n\nA sharp cry leaves your mouth as you feel something all too familiar... the strain of his knot as it pushes into you. It's then that the fast strokes of the Lupan become even faster and more powerful. You can barely contain yourself as plunges into you over and over again, his claws raking harshly over your skin; tomorrow's reminder of this encounter being etched into your skin brings you only more pleasure. You pant heavily, half in fear that this experienced lover is going to actually give you an orgasm, which only seconds later, hits like a rock. Your muscles tense up around him and you let out a small cry of pleasure as your eyes roll into the back of your head, but he does not stop or even slow down.\n\nEven after recovering from your climax, even after your pussy stops pulsing and trying to milk him, he continues on with his vigorous assault. It's only a front however. It is not long before his breath quickens and his pace becomes a bit more erratic. Just as he hits your buttons for one more climax, he plunges into you and you feel him reach his own. His cum fires into you like a hot stream and soon you find your belly distending a little bit as your pussy fills with his Lupan seed.\n\nIt takes him a few minutes to recover, catching his breath while waiting for his knot to deflate, but soon he pulls from you with a slurping noise and shoves his manhood back into his pants before leaving you in the alley.")
                         self.doLust(-Math.floor(self.sen / 2), 2, 2)
-                        self.doImpregnate(3)
+                        self.doImpregnate(Race.WOLF)
                     else:
                         self.doMainText(f"\n\nWith a squeal of pain, you feel as he pushes against the entrance of your womb, your pussy stretches beyond anything you’ve ever experienced before. You look back and in the dim light, you realize that he’s not even fully in yet! Some still remains, as well as the painful looking knot. He mutters as he slowly pulls out of you. You turn around to face him, only to find that he is forcing you on your {self.legDesc(6)}.\n\nSuddenly his cock is in your mouth, his hands grab you roughly around the back of the head! He thrusts hard and strong, the pointed tip of his cock assaults your poor mouth mercilessly. Even if you try to fight, you are no match for the Lupan as he manages to continue his relentless charge down your throat. You feel a strange pain in your jaw and realize that he’s forcing his knot into your maw as well! You struggle and protest, but eventually the large bulb jams into your mouth. It’s hard to breathe, but you quickly fall into a rhythm, breathing through your nose when you can to grab fresh air. Your hands lower to your snatch, which you begin to rub furiously as the intruder in your mouth continues to ram down your throat. It doesn’t take long for the Lupan to near his end. You feel him tense up and you gag horrendously as he shoves himself as far down your throat as possible. You can feel every pulsing vein of his cock on your tongue as you try to push him out, but to no avail. You can feel something hot spray down your throat and a somewhat powerful wave of nausea trembles over you. Once his knot deflates, he pulls from your mouth, pulses of his seed still spray from his cock, filling your mouth as it goes. You swallow it all quickly, if only to get some air.\n\nPanting harshly, you stagger to your {self.legDesc(10)} while he leaves.")
                         self.doLust(Math.floor(self.lib / 8), 0, 2)
@@ -15667,7 +15681,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doMainText(" Streams of your own semen fly into the air and land mostly on your chest.")
                 self.doMainText("You've broken in plenty of beginners, but this is one you probably won't be forgetting any time soon.\n\nTired from his exertions, you help him lay down and he pulls a bag of coins from beneath the bed.\n\n\"That was fun.\" He purrs softly as he puts the whole bag in your hands.")
                 self.doLust(-Math.floor(self.sen / 2), 2, 2)
-                self.doImpregnate(4)
+                self.doImpregnate(Race.CAT)
                 self.hrs = 2
 
             elif chance == 6:
@@ -15735,7 +15749,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doMainText("pussy")
                 self.doMainText(". Even through his own climax, he keeps rubbing your tender arousal, and brings you to orgasm, making your sexual fluids spill all over the bed.\n\nHe slowly pulls, out grinning at you. \"So, have you ever had a fuck like that sexy?\" he asks, sounding on the arrogant side about his size and skill in the sexual fields. As you turn to leave he presses a few more coins into your hand.\n\n\"A bonus, you're a good fuck.\" he tells you before he steps aside to let you leave his home.")
                 if (self.vagTotal > 0):
-                    self.doImpregnate(4)
+                    self.doImpregnate(Race.CAT)
                 if (self.cockTotal > 0):
                     self.cumAmount()
                 self.doLust(-Math.floor(self.sen / 2), 2, 1, 2)
@@ -20372,7 +20386,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                             if (self.cockTotal > 0):
                                                 self.doMainText(f", your cock{self.plural(1)} exploding over the Mistress' womb,")
                                             self.doMainText(" and you drench Fidoris in your fem-cum.\n\nYour intense climax reverberates through the other two, causing the Mistress to writhe upon her bed and Fidoris to spray his seed against your own womb. The hot spunk coats your inner walls, being smeared about by his fur and mixed with your juices. The high energy permeates all three of you, quickly exhausting your muscles and minds.\n\nYou all soon pass out blissfully in your cozy states...")
-                                            self.doImpregnate(4)
+                                            self.doImpregnate(Race.CAT)
                                             self.doLust(-Math.floor(self.sen / 2), 2, 2)
                                             self.displayMainText()
                                             self.doNext()
@@ -20401,7 +20415,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 self.doMainText(f"you find yourself turned away from Fidoris, your {self.buttDesc()} rump grinding his small prick between your cheeks. He lets out a whine of surprise as his loincloth slides away, leaving his pointy erection to feel your butt first-hand. His arms wrap around you in embrace, unable to prevent his cock from gliding into your moist ass.")
                                             elif (self.gender == Gender.FEMALE or self.gender == Gender.HERM):
                                                 self.doMainText(f"you find your {self.legDesc(2)} {self.legVerb(2)}, straddling Fidoris' lap, your {self.vulvaDesc()} slit{self.plural(2)} wedging around his small prick. He lets out a whine of surprise as his loincloth slides away, leaving his pointy erection to feel your folds first-hand. His arms wrap around you in embrace, unable to prevent his cock from gliding into {self.oneYour(2)} wet cunt{self.plural(2)}.")
-                                                self.doImpregnate(4)
+                                                self.doImpregnate(Race.CAT)
                                             self.doMainText("\n\nThe two of you quickly begin writhing against each other within the mistress' belly, Fidoris plunging his cat-cock into you again and again. The barbs around the tip of his tiny prick scrape against the walls of your flesh insides, but not nearly large enough to cause any pain. The scraping merely arouses you further, bringing you to orgasm much faster, despite his small size. His little cock begins to squirt a smoldering batch of cum into you, making your own hips buck back in turn with climax.")
                                             if (self.gender == Gender.MALE or self.gender == Gender.HERM):
                                                 self.doMainText(f" Your cock{self.plural(1)} begin{self.plural(3)} to launch your cum within the confined space, smearing about the mistress' womb and making you both sticky.")
@@ -20771,7 +20785,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.doMainText("They welcome you into the group, eager to have some more feminine attributes around. Within moments of joining, ", True)
                         if (self.vagTotal > 2):
                             self.doMainText(f" multiple males approach you, noticing your rather generous amount of available pussies and beginning to stroke their stiffening appendages. They crowd around you, pulling {self.pullUD(2)} your {self.clothesBottom()} for easier access as they lift you up amongst them, {self.legVerb(2)} your {self.legDesc(2)} wide while their many cocks swarm about beneath you. Each of your holes soon finds a guest burrowing inside, stretching your {self.vulvaDesc()} lips all the way to accomodate the many invaders. The men all grunt and groan as they toss you about, jiggling you up and down in the air and thrusting in different rhythms. The whole situation is difficult to track, yet soon enough you can feel a flood of fluid spray about beneath you as they go off one after the other, each feeling the churning of cum through the walls of your separate cunts. Your own orgasm forces the semen to squirt about your thighs and drench their legs, with even more leaking out in collective gobs as the guys slowly bring you back down to the ground, your {self.legDesc(2)} a bit bowed from the experience.")
-                            self.doMultiImpregnate(6, self.vagTotal)
+                            self.doMultiImpregnate(Race.LIZARD, self.vagTotal)
                             self.doLust(Math.floor(-self.sen / 1.5), 2, 2)
                             tempInt += 1
                             self.hrs += 1
@@ -20784,7 +20798,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             else:
                                 self.doMainText("scrotum")
                             self.doMainText(". He nuzzles into your neck, grunting loudly as both things jerk inside of you, pounding both holes in unison until painting them with spunk. You can feel both wombs filling at almost the same time, bringing you to quite a high. The experience was so powerful that when he eventually pulls out, he's as limp as a noodle and can hardly participate in the orgy anymore...")
-                            self.doMultiImpregnate(6, 2)
+                            self.doMultiImpregnate(Race.LIZARD, 2)
                             self.doLust(Math.floor(-self.sen / 2), 2, 2)
                             tempInt += 1
                             self.hrs += 1
@@ -20792,7 +20806,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.doMainText("\n\nSoon after, ")
                         if (self.vagSize * self.vagSizeMod > 30):
                             self.doMainText(f"one of the males approaches you, stroking his double dongs as they point towards you. He nudges you towards a wall until you lean back up against it and he lifts your {self.legDesc(2)} for easier access to your slit{self.plural(2)}. Smiling at how large {self.oneYour(2)} hole{self.plural(2)} is, just from glancing at it, he grabs his two cocks together and inserts them both slowly into your entrance, letting you stretch and easily gobble them both up. Delighted with how well he was able to get both into your passageway, he immediately begins to thrust, bouncing you up and down the side of the wall, letting your body toss about with it. You brace yourself, biting your lip as he thoroughly fucks you, his cocks slipping past each other and twisting about inside of you. The feel of your walls with the thumping of his wangs together quickly makes his tail curl around behind him, flexing as he pumps two large loads into you at the same time. You climax soon after, squeezing his cocks back out as they soften, spunk spilling from your {self.vulvaDesc()} pussy, the hole still gaping after he releases your {self.legDesc(2)}.")
-                            self.doImpregnate(6)
+                            self.doImpregnate(Race.LIZARD)
                             self.doLust(Math.floor(-self.sen / 2), 2, 2)
                             tempInt += 1
                             self.hrs += 1
@@ -20800,12 +20814,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.doMainText("\n\nHaving had a moment to gather yourself, ")
                         self.doMainText("your attention is taken by one of the few lizan girls there, who waves you over as she lays on her back with a guy on top of her. You move closer and see she's already plugged up with one of his two shlongs. Looking a tad pained, it seemed the guy tried to fit both in at the same time, to no success, leaving his other cock bouncing awkwardly upon her clit. Yet, with you there, she's able to get a bit more fun as she directs you to lay on top of her, mushing her soft breasts against your ")
                         if mainobject.grammarFixes and self.breastSize < 1:
+                            # TODO: Word this better
                             self.doMainText("flat chest")
                         else:
                             self.doMainText("own")
                         self.doMainText(f". She leans up to kiss you, pressing your {self.buttDesc()} rump down so the man can slip his other schlong into you while your own {self.clitDesc()} clit grinds against hers. A few seconds pass as the three of you gain momentum and soon you become a writhing mass, humping against each other with the twin pistons plunging into the shared cunts. The girl's tongue swirls around yours and her hands reach between to pinch each your nipples together. The man quickly begins to seize, greatly enjoying the taste of pussies from two different girls, and gushes within. A slight harmony of vibrations can be felt between your two bellies, causing both of your to cry out into each others mouths in orgasm. Eventually, the guy can't stand it anymore and has to pull out to collapse in bliss, letting his spunk drip down from your pussy onto hers and down her crack to her tail. The girl, however, remains latched on for a couple minutes longer before letting go with an enthused gasp, rolling you off to catch her breath.")
                         self.doLust(Math.floor(-self.sen / 2), 2, 2)
-                        self.doImpregnate(6)
+                        self.doImpregnate(Race.LIZARD)
                         tempInt += 1
                         self.hrs += 2
                         self.doMainText("\n\nHaving taken all you can for now, you slowly clean yourself up and thank the carnal group for the delightful experience, then walk away with a satisfied kink in your step.")
@@ -21980,12 +21995,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 for item in each(self.pregArray):
                                                     if (not item.hasPregnancy):
                                                         item.hasPregnancy = True
-                                                        item.type = 501
+                                                        item.type = PregnancyType.EXP_MILKING_MACHINE_OVERFILLED_CALF
                                                         item.totalTime = 230
                                                         item.timeElapsed = 220
                                                         break
                                             elif (self.vagTotal > 0):
-                                                self.doMultiImpregnate(101, 12)
+                                                self.doMultiImpregnate(PregnancyType.CALF, 12)
                                             self.doLust(-Math.floor(self.sen / 1.5), 2, 2, 4)
                                             self.doLust(-Math.floor(self.sen / 1.5), 2, 2, 4)
                                             self.doLust(-Math.floor(self.sen / 1.5), 2, 2, 4)
@@ -22030,10 +22045,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 for item in each(self.pregArray):
                                                     if (not item.hasPregnancy):
                                                         item.hasPregnancy = True
-                                                        item.type = 502
+                                                        item.type = EXP_MILKING_MACHINE_OVERFILLED_DOMINANT
                                                         item.totalTime = 230
                                                         item.timeElapsed = 220
                                                         break
+                                            # TODO: Refactor these if/else statements
                                             else:
                                                 if (self.vagTotal > 1):
                                                     self.doMainText(" Then, once it has given your pussy a nice load, it pulls back out, making you shudder. It swerves from side to side, scanning for any more. Of course, you have more than one, so it doesn't take long before it finds another hole and plunges back in.")
@@ -22052,7 +22068,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                             self.doImpregnate(self.dominant)
                                                             getCum -= 500
                                                         else:
-                                                            self.doImpregnate(101)
+                                                            self.doImpregnate(PregnancyType.CALF)
                                         else:
                                             self.doMainText("The stuff is thick and heavy, probably perfect for a cow. It doesn't take much of a guess as to what the machine is trying to make you pregnant with.")
                                             if (self.vagTotal > 1):
@@ -22060,6 +22076,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 if (self.vagTotal > 2):
                                                     self.doMainText(" Again and again you're injected with spunk, the dildo checking for each one of your holes.")
                                             if (self.vagTotal > 0):
+                                                # TODO: This is wrong, the first argument should be a race (Probably PregnancyType.CALF if it is the same as the surrounding stuff)
                                                 self.doMultiImpregnate(self.vagTotal)
                                         self.displayMainText()
                                         self.doNext()
@@ -23222,9 +23239,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                             if (not item.hasPregnancy):
                                                 item.hasPregnancy = True
                                                 if (Utils.percent() <= 50):
-                                                    item.type = 201
+                                                    item.type = PregnancyType.LITTLE_BIG_BUNNY_GIRL_UNBIRTH
                                                 else:
-                                                    item.type = 202
+                                                    item.type = PregnancyType.LITTLE_BIG_BUNNY_MAN_UNBIRTH
                                                 item.totalTime = 230
                                                 item.timeElapsed = 220
                                                 break
@@ -24408,7 +24425,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.hrs = 3
                         elif self.buttonChoice == 11:
                             self.doMainText("You push the bottle of milk up against the statue's pussy, shaking it to try and get some milk inside. A strange act, but you seem to get a response as white wispy fumes come flowing back out from the hole and begin to swirl around yourself. You gasp as your belly begins to swell, filling with something warm and liquid, sloshing about within. You continue to swell more and more, until you're looking rather pregnant!\n\nThen, just before a glint of light obscures your vision, you could almost swear that the statue gave you a joking wink, and then you find yourself teleported outside of the valley. Left with a much larger gut, you cradle it the best you can as you try to heft it back to town...", True)
-                            self.pregArray.push(PlayerPregnancyContainer(True, 504, 208, 200, 0))
+                            self.pregArray.push(PlayerPregnancyContainer(True, PregnancyType.FERTILITY_STATUE_MILK_PREG, 208, 200, 0))
                             if (self.bag.hasItem(Item.MILK_BOTTLE)):
                                 self.loseManyItem(Item.MILK_BOTTLE, 1)
                             else:
@@ -24784,7 +24801,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.doMainText("A couple hours later, you wake up and find yourself laying on a bench, clothes stacked next to you, and feeling very relieved from the experience.\n\nGathering your clothes, and trying to stand, you wobble a bit, still feeling the fuck you had not long ago, your ", True)
                         if (self.vagTotal > 0):
                             self.doMainText("pussy")
-                            self.doImpregnate(3)
+                            self.doImpregnate(Race.WOLF)
                         else:
                             self.doMainText("ass")
                         self.doMainText(" dripping a bit from the cum still filling it as you -slowly- take your leave of the knothole.")
@@ -25567,7 +25584,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     for item in each(self.pregArray):
                         if (not item.hasPregnancy):
                             item.hasPregnancy = True
-                            item.type = 503
+                            item.type = PregnancyType.COCK_SNAKE_PREG
                             item.totalTime = 240
                             item.timeElapsed = 150
                             break
@@ -25690,7 +25707,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     for item in each(self.pregArray):
                         if (not item.hasPregnancy):
                             item.hasPregnancy = True
-                            item.type = 200
+                            item.type = PregnancyType.OCTOPUS_GIRL
                             item.totalTime = 216
                             item.timeElapsed = 180
                             break
@@ -25716,7 +25733,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     for item in each(self.pregArray):
                         if (not item.hasPregnancy):
                             item.hasPregnancy = True
-                            item.type = 200
+                            item.type = PregnancyType.OCTOPUS_GIRL
                             item.totalTime = 252
                             item.timeElapsed = 216
                             break
@@ -26463,7 +26480,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doBirth(item.type, item.extraBirthCount, birthCount)
                     birthCount += 1
                 else:
-                    if (item.type != 503):
+                    if (item.type != PregnancyType.COCK_SNAKE_PREG):
                         item.timeElapsed += Math.ceil(time * self.pregRate)
                     self.pregnancyTime += item.timeElapsed
 
@@ -26539,7 +26556,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doMainText(f"\n\nYou feel a sudden squirming within your womb. You brace yourself as you feel the cock-snake within slither its way through your passage. Your {self.clothesBottom()} becomes drenched by your feminine lubricant as a bunch of it splashes out, the phallic head of the snake breaching your {self.vulvaDesc()} lips. Its body constantly drags over your sensitive flesh as it flees what is about to come, making you shudder in mild orgasm as the creature descends down your {self.legDesc(1)}. You gasp and regain yourself, the snake slithering away. It must have been too hungry too survive inside you any longer...")
                 self.cockSnakePreg = 0
                 for item in each(self.pregArray):
-                    if (item.type == 503):
+                    if (item.type == PregnancyType.COCK_SNAKE_PREG):
                         item.hasPregnancy = False
                         item.timeElapsed = 0
                         if (birthCount == 2):
@@ -28189,7 +28206,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doMainText(f"\n\nWith the changing size of your passageway, you feel a sudden squirming within your womb. You brace yourself as you feel the cock-snake within slither its way through your passage. Your {self.clothesBottom()} becomes drenched by your feminine lubricant as a bunch of it splashes out, the phallic head of the snake breaching your {self.vulvaDesc()} lips. Its body constantly drags over your sensitive flesh as it flees what is about to come, making you shudder in mild orgasm as the creature descends down your {self.legDesc(1)}. You gasp and regain yourself, the snake slithering away. It must have been frightened by the shrinking of its home and fleed...")
                 self.cockSnakePreg = 0
                 for item in each(self.pregArray):
-                    if (item.type == 503):
+                    if (item.type == PregnancyType.COCK_SNAKE_PREG):
                         item.hasPregnancy = False
                         item.timeElapsed = 0
                         if (birthCount == 2):
@@ -28509,52 +28526,52 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 i += 1
             for item in each(self.pregArray):
                 if (not item.hasPregnancy):
-                    if erace == 1:
+                    if erace == Race.HUMAN:
                         item.totalTime = 140 + Math.floor(Utils.percent() / 5) + extra * 70
                         item.extraBirthCount = extra
-                    elif erace == 2:
+                    elif erace == Race.HORSE:
                         item.totalTime = 210 + Math.floor(Utils.percent() / 5) + extra * 100
                         item.extraBirthCount = extra
-                    elif erace == 3:
+                    elif erace == Race.WOLF:
                         item.totalTime = 110 + Math.floor(Utils.percent() / 5) + extra * 40
                         item.extraBirthCount = extra * 2
-                    elif erace == 4:
+                    elif erace == Race.CAT:
                         item.totalTime = 90 + Math.floor(Utils.percent() / 5) + extra * 35
                         item.extraBirthCount = extra * 2
-                    elif erace == 5:
+                    elif erace == Race.COW:
                         item.totalTime = 240 + Math.floor(Utils.percent() / 5) + extra * 120
                         item.extraBirthCount = extra
-                    elif erace == 6:
+                    elif erace == Race.LIZARD:
                         item.totalTime = 80 + Math.floor(Utils.percent() / 10) + extra * 60
                         item.extraBirthCount = extra * 3
-                    elif erace == 7:
+                    elif erace == Race.RABBIT:
                         item.totalTime = 50 + Math.floor(Utils.percent() / 10) + extra * 40
                         item.extraBirthCount = extra * 3
-                    elif erace == 8:
+                    elif erace == Race.MOUSE:
                         item.totalTime = 40 + Math.floor(Utils.percent() / 10) + extra * 60
                         item.extraBirthCount = extra * 5
-                    elif erace == 9:
+                    elif erace == Race.BIRD:
                         item.totalTime = 90 + Math.floor(Utils.percent() / 10) + extra * 40
                         item.extraBirthCount = extra
-                    elif erace == 10:
+                    elif erace == Race.PIG:
                         item.totalTime = 180 + Math.floor(Utils.percent() / 10) + extra * 70
                         item.extraBirthCount = extra * 2
-                    elif erace == 11:
+                    elif erace == Race.SKUNK:
                         item.totalTime = 120 + Math.floor(Utils.percent() / 10) + extra * 50
                         item.extraBirthCount = extra * 2
-                    elif erace == 12:
+                    elif erace == Race.BUG:
                         item.totalTime = 50 + Math.floor(Utils.percent() / 10) + extra * 40
                         item.extraBirthCount = extra * 4
-                    elif erace == 100:
+                    elif erace == PregnancyType.WOLF_PUP:
                         item.totalTime = 80 + Math.floor(Utils.percent() / 10) + extra * 30
                         item.extraBirthCount = extra * 2
-                    elif erace == 101:
+                    elif erace == PregnancyType.CALF:
                         item.totalTime = 220 + Math.floor(Utils.percent() / 5) + extra * 110
                         item.extraBirthCount = extra
-                    elif erace == 307:
+                    elif erace == PregnancyType.MINOTAUR:
                         item.totalTime = 280 + Math.floor(Utils.percent() / 5) + extra * 140
                         item.extraBirthCount = extra
-                    elif erace == 308:
+                    elif erace == PregnancyType.FREAKY_LITTLE_GIRL:
                         item.totalTime = 80 + Math.floor(Utils.percent() / 5) + extra * 30
                         item.extraBirthCount = extra * 2
                     item.type = erace
@@ -28569,7 +28586,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doMainText(f"\n\nSuddenly, you feel water splash across your thighs, flooding from {self.oneYour(2)} cunt{self.plural(2)}. You've gone into labor!\n\nYou sit on the ground, huffing and heaving as pain envelops your body. Between each heave and your hands on your belly, you push with all your might!")
         elif (birthCount > 0):
             self.doMainText("\n\nYet, you're still not quite done with the birthing process as fluid splashes out of another one of your vaginas. You tense yourself, already on the ground, and your breathing progresses rapidly as your nearly crush your belly, trying to get more of your babies out!")
-        if pregnancyType == 1:
+        if pregnancyType == Race.HUMAN:
             birthNumber = 1 + extra
             self.doMainText(f" Slowly, a large round head pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a cry as it breaches {self.oneYour(2)} {self.vulvaDesc()} pair{self.plural(2)} of lips. Shortly after, you heave for fresh air as the rest of the body slides out. As the newborn cries out, your reach down and bring it up to your {self.boobDesc()} chest. With a round face and soft skin, it's easy to tell you've given birth to a human child. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting it suckle from its mother.")
             if (self.vagLimit() < 16):
@@ -28582,7 +28599,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (birthNumber > 1):
                 self.doMainText("\n\nEventually, you prepare the human children to bring to your own personal day-care the next time you're in town.")
             self.humanChildren += birthNumber
-        elif pregnancyType == 2:
+        elif pregnancyType == Race.HORSE:
             birthNumber = 1 + extra
             self.doMainText(f" Slowly, a large body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a snort as the long muzzle breaches {self.oneYour(2)} {self.vulvaDesc()} pair{self.plural(2)} of lips. Shortly after, you heave for fresh air as the rest of the body slides out. As the newborn cries out, you reach down and bring it up to your {self.boobDesc()} chest. With a horse-like muzzle and rather large body, it's easy to tell you've given birth to an equan child. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting it suckle from its mother.")
             if (self.vagLimit() < 36):
@@ -28599,15 +28616,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (birthNumber > 1):
                 self.doMainText("\n\nEventually, you prepare the equan children to your bring to own personal day-care the next time you're in town.")
             self.equanChildren += birthNumber
-        elif pregnancyType == 3:
+        elif pregnancyType == Race.WOLF:
             birthNumber = Math.floor(Utils.percent() / 20 + 2 + extra)
             self.doMainText(f" Quite soon, you feel a small fuzzy body push out {self.legWhere(1)} your {self.legDesc(2)}. A soft yip escapes its lips, taking its first gasp of air. Pulling the babe up to your chest and cradling it, the small humanoid body is covered in fur with wolf-like ears and tail. Especially small, the lupan child is just the first, as several more could easily fit within your belly... As another contraction yanks back your attention, another whimper cries out, with another soon on its way...\n\nEventually, you have given birth to a litter of {birthNumber} pup-like lupan babies. They crawl around your body as you let them suckle from your nipples and you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.lupanChildren += birthNumber
-        elif pregnancyType == 4:
+        elif pregnancyType == Race.CAT:
             birthNumber = Math.floor(Utils.percent() / 20 + 2 + extra)
             self.doMainText(f" Quite soon, you feel a small fuzzy body push out {self.legWhere(1)} your {self.legDesc(2)}. A soft mewl escapes its lips, taking its first gasp of air. Pulling the babe up to your chest and cradling it, the small humanoid body is covered in fur with cat-like ears and tail. Especially small, the felin child is just the first, as several more could easily fit within your belly... As another contraction yanks back your attention, another mewl cries out, with another soon on its way...\n\nEventually, you have given birth to a litter of {birthNumber} kitten-like felin babies. They crawl around your body as you let them suckle from your nipples and you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.felinChildren += birthNumber
-        elif pregnancyType == 5:
+        elif pregnancyType == Race.COW:
             birthNumber = 1 + extra
             self.doMainText(f" Slowly, a large body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a quiet groan as the muzzle breaches {self.oneYour(2)} {self.vulvaDesc()} pair{self.plural(2)} of lips. Shortly after, you heave for fresh air as the rest of the body slides out. As the newborn cries out, your reach down and bring it up to your {self.boobDesc()} chest. With a cow-like muzzle and rather large body, it seems as though you have given birth to a cow-like child. The relatively large nipples for a newborn and small udder, its obviously a she before even checking her genitals, and a long thin tail that ends with a bushy-haired tip. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting her suckle from her mother.")
             if (self.vagLimit() < 36):
@@ -28627,42 +28644,42 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (birthNumber > 1):
                 self.doMainText("\n\nEventually, you prepare the bovine children to your bring to own personal day-care the next time you're in town.")
             self.cowChildren += birthNumber
-        elif pregnancyType == 6:
+        elif pregnancyType == Race.LIZARD:
             birthNumber = Math.floor(Utils.percent() / 15 + 3 + extra)
             self.doMainText(f" You soon feel your passage begin to stretch as a hard, smooth body begins to slip out past your lips. It doesn't take much effort before it plops to the floor and rolls a little, a white egg a bit larger than your average unfertilized Lizan egg. Another contraction gets you pushing again as the rest of its brood push out, one egg right after the next.\n\nEventually, you have laid a batch of {birthNumber} fertilized eggs, all with Lizan embryos slowly growing inside them. You have no idea how long they'll take to hatch, but you'll bring them back to your personal day-care anyways to make sure they're taken care of until they do.")
             self.lizanEggs += birthNumber
-        elif pregnancyType == 7:
+        elif pregnancyType == Race.RABBIT:
             birthNumber = Math.floor(Utils.percent() / 20 + 3 + extra)
             self.doMainText(f" Quite rapidly, you feel a small fuzzy body push out {self.legWhere(1)} your {self.legDesc(2)}. Cute squeaks erupt from it as it takes its first breaths, writhing around softly. You pull it up to your chest, cradling the small humanoid body that is covered in downy fur with long ears and a puffy tail. So small, the bunny-like child is just the first, as more are most definitely on the way. They don't call it 'breeding like rabbits' for nothing...\n\nMore squeaks are soon heard as the bunny-like babes pour from your womb, until you have a litter of {birthNumber}. They kick about your body, trying to crawl and suckle from you, until you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.bunnionChildren += birthNumber
-        elif pregnancyType == 8:
+        elif pregnancyType == Race.MOUSE:
             birthNumber = Math.floor(Utils.percent() / 20 + 4 + extra)
             self.doMainText(f" Quite rapidly, you feel a small naked body push out {self.legWhere(1)} your {self.legDesc(2)}. Cute squeaks erupt from it as it takes its first breaths, pawing at the ground confusedly. You pull it up to your chest, cradling the small humanoid body that is quite naked, not having grown any fur yet, with large circular ears and long thin tail. So small, the mouse-like child is just the first, as more are most definitely on the way. Mice are very... 'excessive' breeders...\n\nMore squeaks are soon heard as the mouse-like babes pour from your womb, until you have a litter of {birthNumber}. They blindly grope about your body, trying to figure out what the hell is going on, drinking from your nipples when they can, until you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.miceChildren += birthNumber
-        elif pregnancyType == 9:
+        elif pregnancyType == Race.BIRD:
             birthNumber = Math.floor(Utils.percent() / 15 + 3 + extra)
             self.doMainText(f" You soon feel your passage begin to stretch as a hard, smooth body begins to slip out past your lips. It takes a bit of effort before it plops to the floor and rolls a little, a speckled egg much larger than your average unfertilized egg. Another contraction gets you pushing again as the rest of the clutch push out, one egg right after the next.\n\nEventually, you have laid a batch of {birthNumber} fertilized eggs, all with embryos slowly growing inside them. You have no idea how long they'll take to hatch, but you'll bring them back to your personal day-care anyways to make sure they're taken care of until they do.")
             self.birdEggs += birthNumber
-        elif pregnancyType == 10:
+        elif pregnancyType == Race.PIG:
             birthNumber = Math.floor(Utils.percent() / 33 + 1 + extra)
             self.doMainText(f" Slowly, a round body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a squeal cutely as it breaches {self.oneYour(2)} {self.vulvaDesc()} pair{self.plural(2)} of lips. Shortly after, you heave for fresh air before the next body begins to make its way out. A litter of {birthNumber} smooth-skinned babes cry and squeal, trying to crawl around and looking for their mother's bosom. With snubbed noses and long floppy ears with little curly tails, these humanoid babies look a bit like pigs. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting them suckle before you bring them to the day-care where they'll be carefully watched after.")
             self.pigChildren += birthNumber
-        elif pregnancyType == 11:
+        elif pregnancyType == Race.SKUNK:
             birthNumber = Math.floor(Utils.percent() / 20 + 2 + extra)
             self.doMainText(f" Quite soon, you feel a small fuzzy body push out {self.legWhere(1)} your {self.legDesc(2)}. A soft mewl escapes its lips, taking its first gasp of air. Pulling the babe up to your chest and cradling it, the small humanoid body is covered in fur with skunk-like ears and a big fluffy tail. Especially small, the skunk-like child is just the first, as several more could easily fit within your belly... As another contraction yanks back your attention, another mewl cries out, with another soon on its way...\n\nEventually, you have given birth to a litter of {birthNumber} skunk-like babies. They crawl around your body as you let them suckle from your nipples and you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.skunkChildren += birthNumber
-        elif pregnancyType == 12:
+        elif pregnancyType == Race.BUG:
             birthNumber = Math.floor(Utils.percent() / 10 + 4 + extra)
             self.doMainText(f" You soon feel your passage begin to stretch as a soft, smooth body begins to slip out past your lips. It slides out rather quickly, hitting the floor with a wet plop and rolls away, a soft-shelled translucent gooey egg much larger than your average bug egg, a body visibly growing within. Another contraction gets you pushing again as the rest of the clutch push out, one egg right after the next until you have a small pile.\n\nEventually, you have laid a batch of {birthNumber} fertilized eggs, all with embryos slowly growing inside them. You have no idea how long they'll take to hatch, but you'll bring them back to your personal day-care anyways to make sure they're taken care of until they do.")
             self.bugEggs += birthNumber
-        elif pregnancyType == 100:
+        elif pregnancyType == PregnancyType.WOLF_PUP:
             birthNumber = Math.floor(Utils.percent() / 20 + 3 + extra)
             self.doMainText(f" Rather quickly, a small body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a small, high-pitched whine come from it. Pausing from your labor, you pull the child up to your chest, cradling it. Covered in fur, eyes shut to the world, it's a small puppy. A wolf puppy, to be more accurate. Although, you have little time to consider the symantics as another contraction makes you seize in pain. Soon, another whine cries out. Followed by another contraction... Until you have given birth to a litter of {birthNumber} wolf pups! Congratulations, Mommy!\n\nYou'll bring the pups to your personal day-care the next time you're in town.")
             if (self.vagLimit() < 12):
                 self.vulvaSize += 1
                 self.vagChange(1, 0)
             self.wolfPupChildren += birthNumber
-        elif pregnancyType == 101:
+        elif pregnancyType == PregnancyType.CALF:
             birthNumber = 1 + extra
             self.doMainText(f" Slowly, a large body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. Hooves scrape across the ground as the forelegs come out first. Shortly after, you heave for fresh air as the rest of the body slides out. As the newborn lets out a surprised moo, trying to figure out what happened, you reach down and bring it up to your {self.boobDesc()} chest. A cow from head to hoof, the calf is already licking over the fabric in an attempt to latch onto your teat. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting it suckle from its mother.")
             if (self.vagLimit() < 36):
@@ -28679,17 +28696,17 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (birthNumber > 1):
                 self.doMainText("\n\nEventually, you prepare the calves to your bring to own personal day-care the next time you're in town.")
             self.calfChildren += birthNumber
-        elif pregnancyType == 200:
+        elif pregnancyType == PregnancyType.OCTOPUS_GIRL:
             self.doMainText(f" It doesn't take much effort as you feel a round object roll out of {self.oneYour(2)} {self.vulvaDesc()} cunt{self.plural(2)} with a wet plop. You attempt to look around your body to see what it is, but you don't have much time before another squeezes through your cervix, demanding your attention to get back to pushing.\n\nThere's not much of a rest in between contractions to see what is coming out exactly, but all you can tell is that there are a lot. At least a dozen; although it's impossible to keep track amidst all the birthing. It's not until the very last one exits that you're given a long enough reprieve to actually look...\n\nYou seem to be just in time to spot the clear, jelly-like egg unravel around something pink in the center. The pink thing tumbles out from the egg, spreading apart into several small tentacles. Eight, to be exact. And in the center of them is a cute little girl. Not quite a baby, just a really small child, no taller than half a foot. You can hear her giggle a little as she kisses your thighs, thanking you a little before wiggling her way away from you.\n\nYour {self.legDesc(2)} are too weak at the moment to chase after her, but you can see a trail of slime that all of the others had used. They seem to be headed in the same direction: back to the beach where you had obtained them.")
             self.itemAdd(Item.EGG_JELLY)
-        elif pregnancyType == 201:
+        elif pregnancyType == PregnancyType.LITTLE_BIG_BUNNY_GIRL_UNBIRTH:
             self.doMainText(f" However, it takes less effort than you thought possible as small hands manually spread you wider and then anchor themselves further and further out. Two tall, narrow ears pop out {self.legWhere(1)} your {self.legDesc(2)}, your slime forming a web between them. In another moment, an entire body rolls out of you, wet and almost covered in white fur, around two feet tall.\n\nHer well-developed chest wobbles about as she turns to look at you with am absolutely naughty grin. Then she dashes off, hopping away with her large feet and one hand still jerking furiously between her legs...\n\nSeems like you had obtained a horny stowaway during your time as a giant, though you're unsure if it was an accident on your part or intentional on hers... Shortly after, however, you realize she had left something behind, fishing it out after having been caught between your {self.vulvaDesc()} pussy-lips. ")
             self.itemAdd(Item.KINKY_CARR)
-        elif pregnancyType == 202:
+        elif pregnancyType == PregnancyType.LITTLE_BIG_BUNNY_MAN_UNBIRTH:
             self.doMainText(f" However, it takes less effort than you thought possible as small hands manually spread you wider and then anchor themselves further and further out. Two tall, narrow ears pop out {self.legWhere(1)} your {self.legDesc(2)}, your slime forming a web between them. In another moment, an entire body rolls out of you, wet and almost covered in white fur, around two feet tall.\n\nHis hand still on his pointy prick, a strand of cum drooling from its tip back to your pussy, he turns to look at you with am absolutely naughty grin. Then he dashes off, hopping away with his large feet and one hand still jerking furiously between his legs...\n\nSeems like you had obtained a horny stowaway during your time as a giant, though you're unsure if it was an accident on your part or intentional on his... Shortly after, however, you realize he had left something behind, fishing it out after having been caught between your {self.vulvaDesc()} pussy-lips. ")
-            self.doImpregnate(7)
+            self.doImpregnate(Race.RABBIT)
             self.itemAdd(Item.KINKY_CARR)
-        elif pregnancyType == 307:
+        elif pregnancyType == PregnancyType.MINOTAUR:
             birthNumber = 1 + extra
             self.doMainText(f" Slowly, a large body pushes out from {self.legWhere(1)} your {self.legDesc(2)}. You hear a snort as the long muzzle breaches {self.oneYour(2)} {self.vulvaDesc()} pair{self.plural(2)} of lips. Shortly after, you heave for fresh air as the rest of the body slides out. As the newborn cries out, you reach down and bring it up to your {self.boobDesc()} chest. With a bull-like muzzle, small horns, and rather huge human-like body, it looks like you've given birth to the Minotaur's child. With a sigh, you pull {self.pullUD(1)} your {self.clothesTop()}, letting it suckle from its mother.")
             if (self.vagLimit() < 25):
@@ -28706,19 +28723,19 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (birthNumber > 1):
                 self.doMainText("\n\nEventually, you prepare the Minotaur's children to your bring to own personal day-care the next time you're in town.")
             self.minotaurChildren += birthNumber
-        elif pregnancyType == 308:
+        elif pregnancyType == PregnancyType.FREAKY_LITTLE_GIRL:
             birthNumber = Math.floor(Utils.percent() / 20 + 2 + extra)
             self.doMainText(f" Quite soon, you feel a small fuzzy body push out {self.legWhere(1)} your {self.legDesc(2)}. A soft mewl escapes its lips, taking its first gasp of air. Pulling the babe up to your chest and cradling it, it's... just a ball of fuzz with the face of a human in the center and two large long ears poking out on either side. You're not exactly sure what it is, only the ears look familiar, like that girl from the cave... Plus it's rather small, obviously just the first, as several more could easily fit within your belly... As another contraction yanks back your attention, another mewl cries out, with another soon on its way...\n\nEventually, you have given birth to a pile of {birthNumber} strange round fuzzy babies. They roll around your body as you let them suckle from your nipples and you eventually prepare them to bring to your personal day-care the next time you're in town.")
             self.freakyGirlChildren += birthNumber
-        elif pregnancyType == 501:
+        elif pregnancyType == PregnancyType.EXP_MILKING_MACHINE_OVERFILLED_CALF:
             self.doMainText(f" Thick bull-cum splorts out from between your legs, coating your {self.legDesc(4)} with the white sticky spunk. More continues to lewdly pour from your vagina, your belly deflating as the stuff forms a puddle beneath you. You shudder as the warm stuff flows out, feeling like you just ejaculated through your cunt...\n\nIt is like a great weight has been lifted from you, your womb twitching from holding all that stuff inside for several hours. Rather embarassing, you leave the puddle behind, quickly escaping while some leftover stuff dribbles out as you go...")
-            self.doMultiImpregnate(101, 5)
+            self.doMultiImpregnate(PregnancyType.CALF, 5)
             self.doLust(-Math.floor(self.sen / 4), 2, 2)
-        elif pregnancyType == 502:
+        elif pregnancyType == PregnancyType.EXP_MILKING_MACHINE_OVERFILLED_DOMINANT:
             self.doMainText(f" Your own thick cum splorts out from between your legs, coating your {self.legDesc(4)} with the white sticky spunk. More continues to lewdly pour from your vagina, your belly deflating as the stuff forms a puddle beneath you. You shudder as the warm stuff flows out, feeling like you just ejaculated through your cunt...\n\nIt is like a great weight has been lifted from you, your womb twitching from holding all that stuff inside for several hours. Rather embarassing, you leave the puddle behind, quickly escaping while some leftover stuff dribbles out as you go...")
             self.doMultiImpregnate(self.dominant, 3)
             self.doLust(-Math.floor(self.sen / 4), 2, 2)
-        elif pregnancyType == 504:
+        elif pregnancyType == PregnancyType.FERTILITY_STATUE_MILK_PREG:
             self.doMainText(f" White fluids explode from your fresh pussy, drenching your {self.legDesc(4)} and slightly flooding the area around you. It only takes a few moments for it to all escape, your belly quickly deflating. Dabbing your fresh new pussy and taking a taste, the white fluid was a bunch of milk...\n\nThe statue must have enjoyed it's practical joke on you.")
 
     def plural(self, topic: int) -> str:
