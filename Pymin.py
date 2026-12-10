@@ -5791,7 +5791,7 @@ class PyminWiki(PyminWindow):
         elif self.focus == 1:
             self.focus = 0
 
-    def displayMenu(self):
+    def displayMenu(self, cursorSel: str = None):
         # Add indication for submenus
         temp = []
         for k, v in self.currentMenu.items():
@@ -5809,8 +5809,12 @@ class PyminWiki(PyminWindow):
         # Display menu
         self.window._children['menu'].delete(0, 'end')
         self.window._children['menu'].insert('end', *temp, back)
-        self.window._children['menu'].select_set(0)
-        self.window._children['menu'].activate(0)
+        if cursorSel is None:
+            index = 0
+        else:
+            index = list(self.currentMenu.keys()).index(cursorSel)
+        self.window._children['menu'].select_set(index)
+        self.window._children['menu'].activate(index)
 
         # Fix for horizontal scroll sometimes not being all the way to the left
         self.window._children['menu'].xview_moveto(0)
@@ -5833,9 +5837,9 @@ class PyminWiki(PyminWindow):
     def _selectOption(self, selection, item):
         if selection == 'Back':
             if len(self.menuHistory):
-                self.menuHistory.pop()
+                currentMenuName = self.menuHistory.pop()
                 self.currentMenu = self.retrieveMenu()
-                self.displayMenu()
+                self.displayMenu(currentMenuName)
         elif selection == 'Close':
             self.close()
         elif isinstance(item, frozendict):
