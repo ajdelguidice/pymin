@@ -22075,8 +22075,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 if (self.vagTotal > 2):
                                                     self.doMainText(" Again and again you're injected with spunk, the dildo checking for each one of your holes.")
                                             if (self.vagTotal > 0):
-                                                # TODO: This is wrong, the first argument should be a race (Probably PregnancyType.CALF if it is the same as the surrounding stuff)
-                                                self.doMultiImpregnate(self.vagTotal)
+                                                self.doMultiImpregnate(PregnancyType.CALF, self.vagTotal)
                                         self.displayMainText()
                                         self.doNext()
 
