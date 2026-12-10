@@ -1813,11 +1813,16 @@ class ClothesStatsItem(GenericStatsItem):
     def slot(self) -> int:
         return self['slot']
 
+    @property
+    def isBottomOpen(self) -> bool:
+        return self.get('isBottomOpen', False)
+
 
 CLOTHES_STATS = GameStatsContainer('CLOTHES', {
     Clothes.TATTERED_SHREDS: ClothesStatsItem(
         name="Tattered Shreds",
-        slot=ClothesSlot.BOTH
+        slot=ClothesSlot.BOTH,
+        isBottomOpen=True
     ),
     Clothes.INVISIBLE_UNDERWEAR: ClothesStatsItem(
         name="Invisible Underwear",
@@ -1851,6 +1856,7 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         name="Elegant Dress",
         value=45,
         slot=ClothesSlot.BOTH,
+        isBottomOpen=True,
         description="A courtly dress that's more about giving a good impression than a slutty one, improving mentality, but the caution to prevent ripping reduces strength. It also increases the speed of your pregnancies slightly, in the attempt to not look slutty, or something.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.LATEX_SUIT: ClothesStatsItem(
@@ -1863,6 +1869,7 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         name="Skirt",
         value=25,
         slot=ClothesSlot.BOTTOM,
+        isBottomOpen=True,
         description="A modest skirt, very helpful in terms of function. Improves run chance, strength, and cum production, but reduces mentality and increases pregnancy chance with its 'ease of access'.\n\nTakes bottom clothes slot."
     ),
     Clothes.SHORTS: ClothesStatsItem(
@@ -1893,18 +1900,21 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         name="Sundress",
         value=40,
         slot=ClothesSlot.BOTH,
+        isBottomOpen=True,
         description="A casual dress that gives your body a lot of exposure, improving sensitivity, cum production, and libido, but reduces run chance, strength, and increases pregnancy chance.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.SKIMPY_DRESS: ClothesStatsItem(
         name="Skimpy Dress",
         value=50,
         slot=ClothesSlot.BOTH,
+        isBottomOpen=True,
         description="A skimpy dress that really hugs your curves, improving sensitivity, enticement, and libido, but reduces strength and mentality with its slutty appearance, and increases pregnancy chance with its ease of access.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.SHORT_SKIRT: ClothesStatsItem(
         name="Short Skirt",
         value=35,
         slot=ClothesSlot.BOTTOM,
+        isBottomOpen=True,
         description="A short skirt that's more attractive than modest, improving cum production, sensitivity, and enticement, but reduces mentality and increases pregnancy chance with its ease of access.\n\nTakes bottom clothes slot."
     ),
     Clothes.SHORT_SHORTS: ClothesStatsItem(
@@ -1917,6 +1927,7 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         name="Loin Cloth",
         value=40,
         slot=ClothesSlot.BOTTOM,
+        isBottomOpen=True,
         description="A loin cloth that is more suited for the simplicity of the wild, but also a bit uncivilized, improving cum production, run chance, strength, and sensitivity, but reduces mentality and increases pregnancy chance.\n\nTakes bottom clothes slot."
     ),
     Clothes.BATHING_SUIT: ClothesStatsItem(
@@ -1971,6 +1982,7 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         name="Gothic Dress",
         value=60,
         slot=ClothesSlot.BOTH,
+        isBottomOpen=True,
         description="A dark and decorated frilly dress of the gothic variety, it increases your mentality and the intimidation helps you rape others, but it also makes vaginal passages more stretchy for some strange reason.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.TUBE_TOP: ClothesStatsItem(
@@ -4523,19 +4535,22 @@ class WikiPages:
 
     def Configuration(option: str) -> str:
         # TODO: Move options window stuff here
+        # TODO: Add more information about what these values can be set to
+        # TODO: Split this out into a CONFIG_DOCS dict so this info can be access in other places
         # Game section
         if option == 'theme':
             return "<u>Theme Color</u> (theme)\n\nThe background color of most of the ui elements. Only accepts hex color codes (#RRGGBB)."
         if option == 'fontSize':
-            return "<u>Font Size</u> (fontSize)"
+            return "<u>Font Size</u> (fontSize)\n\nThe font size of most scrollable text areas."
         if option == 'fontBold':
-            return "<u>Font Bold</u> (fontBold)"
+            return "<u>Font Bold</u> (fontBold)\n\nThe boldness of most scrollable text areas."
         if option == 'fontColor':
-            return "<u>Font Color</u> (fontColor)"
+            return "<u>Font Color</u> (fontColor)\n\nThe font color of most of the ui elements. Only accepts hex color codes (#RRGGBB)."
         if option == 'showSide':
-            return "<u>Show Side</u> (showSide)"
+            # TODO: Word this better
+            return "<u>Show Side</u> (showSide)\n\nWhether the game's side bar thing is shown."
         if option == 'nsldSortOrder':
-            return "<u>File List Sort Order</u> (nsldSortOrder)"
+            return "<u>File List Sort Order</u> (nsldSortOrder)\n\nThe sort order of the file selection box used for the new save/load dialog."
 
         # Options section
 
@@ -29647,9 +29662,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def domName(self) -> str:
         return Grammar.raceName(self.dominant)
 
-    # TODO: Move out of game class
     def isBottomOpen(self, ID: int) -> bool:
-        return ID in {Clothes.TATTERED_SHREDS, Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH, Clothes.GOTHIC_DRESS}
+        return CLOTHES_STATS[ID].isBottomOpen
 
     def genName(self) -> str:
         if self.gender == Gender.ANDRO:
