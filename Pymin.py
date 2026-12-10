@@ -2083,7 +2083,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=20,
         level=AlchemyLevel.SIMPLE,
         creates=Item.LUST_DRAFT,
-        knowlegdeVariable = 'knowLustDraft',
+        knowlegdeVariable='knowLustDraft',
         description="For those who need a boost in the bedroom."
     ),
     Recipe.REJUV_POT: RecipeStatsItem(
@@ -2092,7 +2092,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=25,
         level=AlchemyLevel.SIMPLE,
         creates=Item.REJUV_POT,
-        knowlegdeVariable = 'knowRejuvPot',
+        knowlegdeVariable='knowRejuvPot',
         description="Useful for soothing what ailes you."
     ),
     Recipe.EXP_PREG: RecipeStatsItem(
@@ -2101,7 +2101,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=25,
         level=AlchemyLevel.SIMPLE,
         creates=Item.EXP_PREG,
-        knowlegdeVariable = 'knowExpPreg',
+        knowlegdeVariable='knowExpPreg',
         description="Helps quicken the gestation period."
     ),
     Recipe.BALL_SWELL: RecipeStatsItem(
@@ -2110,7 +2110,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=20,
         level=AlchemyLevel.SIMPLE,
         creates=Item.BALL_SWELLER,
-        knowlegdeVariable = 'knowBallSwell',
+        knowlegdeVariable='knowBallSwell',
         description="Gives your nuts a jump in their production."
     ),
     Recipe.S_LUST_DRAFT: RecipeStatsItem(
@@ -2119,7 +2119,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_LUST_DRAFT,
-        knowlegdeVariable = 'knowSLustDraft',
+        knowlegdeVariable='knowSLustDraft',
         description="For when you've got a long night ahead with your spouse."
     ),
     Recipe.S_REJUV_POT: RecipeStatsItem(
@@ -2128,7 +2128,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=40,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_REJUV_POT,
-        knowlegdeVariable = 'knowSRejuvPot',
+        knowlegdeVariable='knowSRejuvPot',
         description="Greatly soothes your ailments."
     ),
     Recipe.S_EXP_PREG: RecipeStatsItem(
@@ -2137,7 +2137,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_EXP_PREG,
-        knowlegdeVariable = 'knowSExpPreg',
+        knowlegdeVariable='knowSExpPreg',
         description="Because that baby just needs to get out."
     ),
     Recipe.S_BALL_SWELL: RecipeStatsItem(
@@ -2146,7 +2146,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=30,
         level=AlchemyLevel.COMPLEX,
         creates=Item.S_BALL_SWELLER,
-        knowlegdeVariable = 'knowSBallSwell',
+        knowlegdeVariable='knowSBallSwell',
         description="If you like that swollen, achy, full of seed feeling, this is what you want."
     ),
     Recipe.GEN_SWAP: RecipeStatsItem(
@@ -2155,7 +2155,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.GEN_SWAP,
-        knowlegdeVariable = 'knowGenSwap',
+        knowlegdeVariable='knowGenSwap',
         description="Don't like your current path in life? This will help start you off from a new perspective."
     ),
     Recipe.MASO_POT: RecipeStatsItem(
@@ -2164,7 +2164,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.MASO_POT,
-        knowlegdeVariable = 'knowMasoPot',
+        knowlegdeVariable='knowMasoPot',
         description="Makes some the pain feel pleasurable instead."
     ),
     Recipe.BABY_FREE: RecipeStatsItem(
@@ -2173,7 +2173,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=40,
         level=AlchemyLevel.COMPLEX,
         creates=Item.BABY_FREE,
-        knowlegdeVariable = 'knowBabyFree',
+        knowlegdeVariable='knowBabyFree',
         description="A good contraceptive."
     ),
     Recipe.POT_POT: RecipeStatsItem(
@@ -2182,7 +2182,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=45,
         level=AlchemyLevel.COMPLEX,
         creates=Item.POT_POT,
-        knowlegdeVariable = 'knowPotPot',
+        knowlegdeVariable='knowPotPot',
         description="Makes your testicles more efficient in their duties."
     ),
     Recipe.S_GEN_SWAP: RecipeStatsItem(
@@ -2191,7 +2191,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=60,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_GEN_SWAP,
-        knowlegdeVariable = 'knowSGenSwap',
+        knowlegdeVariable='knowSGenSwap',
         description="For when you're bored and wanna try out something new."
     ),
     Recipe.S_MASO_POT: RecipeStatsItem(
@@ -2200,7 +2200,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=70,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_MASO_POT,
-        knowlegdeVariable = 'knowSMasoPot',
+        knowlegdeVariable='knowSMasoPot',
         description="Really helps take on the big fellas; all that soreness will be delightful instead."
     ),
     Recipe.S_BABY_FREE: RecipeStatsItem(
@@ -2209,7 +2209,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=55,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_BABY_FREE,
-        knowlegdeVariable = 'knowSBabyFree',
+        knowlegdeVariable='knowSBabyFree',
         description="Necessary in Siz'Calit."
     ),
     Recipe.S_POT_POT: RecipeStatsItem(
@@ -2218,7 +2218,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=65,
         level=AlchemyLevel.ADVANCED,
         creates=Item.S_POT_POT,
-        knowlegdeVariable = 'knowSPotPot',
+        knowlegdeVariable='knowSPotPot',
         description="Helps make sure you absolutely fertilize all those eggs with a good coating."
     ),
     Recipe.MILK_SUPPRESS: RecipeStatsItem(
@@ -2227,7 +2227,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         value=35,
         level=AlchemyLevel.COMPLEX,
         creates=Item.MILK_SUPPRESS,
-        knowlegdeVariable = 'knowMilkSuppress',
+        knowlegdeVariable='knowMilkSuppress',
         description="Sometimes all that leaking can be a bit of a nuisance... So, they came up with this!"
     ),
     Recipe.BLONDIE: RecipeStatsItem(
@@ -2241,7 +2241,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         longName="Recipe: Pussy Juice",
         level=AlchemyLevel.ADVANCED,
         creates=Item.PUSS_JUICE,
-        knowlegdeVariable = 'knowPussJuice'
+        knowlegdeVariable='knowPussJuice'
     ),
     Recipe.BLACK_DYE: RecipeStatsItem(
         name='R: BlackDye',
@@ -2260,7 +2260,7 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         longName="Recipe: Pheromone",
         level=AlchemyLevel.ADVANCED,
         creates=Item.PHEROMONE,
-        knowlegdeVariable = 'knowPheromone'
+        knowlegdeVariable='knowPheromone'
     ),
     Recipe.REDUC_REDUC: RecipeStatsItem(
         name='R: ReducReduc',
@@ -2273,14 +2273,14 @@ RECIPE_STATS = GameStatsContainer('RECIPE', {
         longName="Recipe: Male Enhancement Drug",
         level=AlchemyLevel.SIMPLE,
         creates=Item.MALE_ENHANCE,
-        knowlegdeVariable = 'knowMaleEnhance'
+        knowlegdeVariable='knowMaleEnhance'
     ),
     Recipe.BAZOOMBA: RecipeStatsItem(
         name='R: Bazoomba',
         longName="Recipe: Bazoomba!",
         level=AlchemyLevel.ADVANCED,
         creates=Item.BAZOOMBA,
-        knowlegdeVariable = 'knowBazoomba'
+        knowlegdeVariable='knowBazoomba'
     )
 })
 
@@ -22045,11 +22045,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                                 for item in each(self.pregArray):
                                                     if (not item.hasPregnancy):
                                                         item.hasPregnancy = True
-                                                        item.type = EXP_MILKING_MACHINE_OVERFILLED_DOMINANT
+                                                        item.type = PregnancyType.EXP_MILKING_MACHINE_OVERFILLED_DOMINANT
                                                         item.totalTime = 230
                                                         item.timeElapsed = 220
                                                         break
-                                            # TODO: Refactor these if/else statements
                                             else:
                                                 if (self.vagTotal > 1):
                                                     self.doMainText(" Then, once it has given your pussy a nice load, it pulls back out, making you shudder. It swerves from side to side, scanning for any more. Of course, you have more than one, so it doesn't take long before it finds another hole and plunges back in.")
