@@ -1832,39 +1832,55 @@ class ClothesStatsItem(GenericStatsItem):
     def isBottomOpen(self) -> bool:
         return self.get('isBottomOpen', False)
 
+    @property
+    def pullUDTop(self) -> str:
+        return self.get('pullUDTop')
+
+    @property
+    def pullUDBottom(self) -> str:
+        return self.get('pullUDBottom')
+
 
 CLOTHES_STATS = GameStatsContainer('CLOTHES', {
     Clothes.TATTERED_SHREDS: ClothesStatsItem(
         name="Tattered Shreds",
         slot=ClothesSlot.EITHER,
-        isBottomOpen=True
+        isBottomOpen=True,
+        pullUDTop="open",
+        pullUDBottom="open"
     ),
     Clothes.INVISIBLE_UNDERWEAR: ClothesStatsItem(
         name="Invisible Underwear",
-        slot=ClothesSlot.EITHER
+        slot=ClothesSlot.EITHER,
+        pullUDTop="up",
+        pullUDBottom="down"
     ),
     Clothes.SHIRT: ClothesStatsItem(
         name="Shirt",
         value=5,
         slot=ClothesSlot.TOP,
+        pullUDTop="up",
         description="A generic shirt with no special attributes.\n\nTakes top clothes slot."
     ),
     Clothes.PANTS: ClothesStatsItem(
         name="Pants",
         value=5,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A generic pair of pants with no special attributes.\n\nTakes bottom clothes slot."
     ),
     Clothes.BIKINI_TOP: ClothesStatsItem(
         name="Bikini Top",
         value=25,
         slot=ClothesSlot.TOP,
+        pullUDTop="down",
         description="A rather revealing bikini top/s, covering all your breasts, looking good and hugging tightly to improve enticement and sensitivity, but reduces your mentality and milk production.\n\nTakes top clothes slot."
     ),
     Clothes.BIKINI_BOTTOM: ClothesStatsItem(
         name="Bikini Bottom",
         value=25,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A rather revealing bikini bottom, covering your groin, looking good and hugging tightly to improve enticement and sensitivity, but reduces your mentality and cum production.\n\nTakes bottom clothes slot."
     ),
     Clothes.ELEGANT_DRESS: ClothesStatsItem(
@@ -1872,12 +1888,16 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=45,
         slot=ClothesSlot.BOTH,
         isBottomOpen=True,
+        pullUDTop="down",
+        pullUDBottom="up",
         description="A courtly dress that's more about giving a good impression than a slutty one, improving mentality, but the caution to prevent ripping reduces strength. It also increases the speed of your pregnancies slightly, in the attempt to not look slutty, or something.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.LATEX_SUIT: ClothesStatsItem(
         name="Latex Suit",
         value=60,
         slot=ClothesSlot.BOTH,
+        pullUDTop="open",
+        pullUDBottom="open",
         description="A suit made of a thin, very tight material that covers most of your body and greatly improves enticement and sensitivity, but also reduces mentality, run chance, cum and milk production.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.SKIRT: ClothesStatsItem(
@@ -1885,30 +1905,35 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=25,
         slot=ClothesSlot.BOTTOM,
         isBottomOpen=True,
+        pullUDBottom="up",
         description="A modest skirt, very helpful in terms of function. Improves run chance, strength, and cum production, but reduces mentality and increases pregnancy chance with its 'ease of access'.\n\nTakes bottom clothes slot."
     ),
     Clothes.SHORTS: ClothesStatsItem(
         name="Shorts",
         value=25,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A pair of shorts, very helpful in terms of function. Improves run chance and strength, but reduces libido with its lackluster appearance.\n\nTakes bottom clothes slot."
     ),
     Clothes.BLOUSE: ClothesStatsItem(
         name="Blouse",
         value=25,
         slot=ClothesSlot.TOP,
+        pullUDTop="open",
         description="A buttoned shirt that allows your breasts to produce more milk while looking good to increase mentality, but reduces sensitivity and strength.\n\nTakes top clothes slot."
     ),
     Clothes.DIAPER: ClothesStatsItem(
         name="Diaper",
         value=30,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A diaper that helps soak up some of your moistness and makes your hips look bigger, but reduces mentality.\n\nWarning: Removing the diaper after wearing it could potentially make you even wetter than before you put it on, your body depending too much on it.\n\nTakes bottom clothes slot."
     ),
     Clothes.POOFY_DIAPER: ClothesStatsItem(
         name="Poofy Diaper",
         value=40,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A poofy diaper that helps soak up a lot of your moistness and makes both your hips and butt look bigger, but reduces mentality and libido.\n\nWarning: Removing the poofy diaper after wearing it could potentially make you even wetter than before you put it on, your body depending too much on it.\n\nTakes bottom clothes slot."
     ),
     Clothes.SUNDRESS: ClothesStatsItem(
@@ -1916,6 +1941,8 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=40,
         slot=ClothesSlot.BOTH,
         isBottomOpen=True,
+        pullUDTop="down",
+        pullUDBottom="up",
         description="A casual dress that gives your body a lot of exposure, improving sensitivity, cum production, and libido, but reduces run chance, strength, and increases pregnancy chance.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.SKIMPY_DRESS: ClothesStatsItem(
@@ -1923,6 +1950,8 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=50,
         slot=ClothesSlot.BOTH,
         isBottomOpen=True,
+        pullUDTop="down",
+        pullUDBottom="up",
         description="A skimpy dress that really hugs your curves, improving sensitivity, enticement, and libido, but reduces strength and mentality with its slutty appearance, and increases pregnancy chance with its ease of access.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.SHORT_SKIRT: ClothesStatsItem(
@@ -1930,12 +1959,14 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=35,
         slot=ClothesSlot.BOTTOM,
         isBottomOpen=True,
+        pullUDBottom="up",
         description="A short skirt that's more attractive than modest, improving cum production, sensitivity, and enticement, but reduces mentality and increases pregnancy chance with its ease of access.\n\nTakes bottom clothes slot."
     ),
     Clothes.SHORT_SHORTS: ClothesStatsItem(
         name="Short Shorts",
         value=35,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A pair of short shorts that are more skimpy than functional, hugging tightly to improve sensitivity, enticement, and run chance, but reduces cum production, mentality, and strength.\n\nTakes bottom clothes slot."
     ),
     Clothes.LOIN_CLOTH: ClothesStatsItem(
@@ -1943,54 +1974,65 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=40,
         slot=ClothesSlot.BOTTOM,
         isBottomOpen=True,
+        pullUDBottom="up",
         description="A loin cloth that is more suited for the simplicity of the wild, but also a bit uncivilized, improving cum production, run chance, strength, and sensitivity, but reduces mentality and increases pregnancy chance.\n\nTakes bottom clothes slot."
     ),
     Clothes.BATHING_SUIT: ClothesStatsItem(
         name="Bathing Suit",
         value=55,
         slot=ClothesSlot.BOTH,
+        pullUDTop="down",
+        pullUDBottom="aside",
         description="A one-piece bathing suit that covers both chest and groin and is great for swimming, it acts as a barrier to liquids. The suit prevents your sexual lubrication from drying away as easily, thus increasing your moistness, as well as increasing strength and sensitivity while reducing mentality and pregnancy chance.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.MUSCLE_SHIRT: ClothesStatsItem(
         name="Muscle Shirt",
         value=15,
         slot=ClothesSlot.TOP,
+        pullUDTop="up",
         description="A simple muscle shirt that is more functional than civilized. Increases strength but reduces mentality, and makes your chest look slightly bigger.\n\nTakes top clothes slot."
     ),
     Clothes.CORSET: ClothesStatsItem(
         name="Corset",
         value=50,
         slot=ClothesSlot.TOP,
+        pullUDTop="down",
         description="A corset that ties tightly around your waist, greatly magnifying your bust and hips, increasing your mentality and libido, but is also quite restrictive and hard to breath in, reducing strength and your maximum HP.\n\nTakes top clothes slot."
     ),
     Clothes.SILK_PANTIES: ClothesStatsItem(
         name="Silk Panties",
         value=35,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A pair of silken panties, this underwear looks and feels good, amplifying your vulva size, increasing your enticement, libido, and sensitivity, but also reduces mentality, cum production, and run chance as you're afraid of tearing them.\n\nTakes bottom clothes slot."
     ),
     Clothes.SLINGKINI: ClothesStatsItem(
         name="Slingkini",
         value=65,
         slot=ClothesSlot.BOTH,
+        pullUDTop="open",
+        pullUDBottom="aside",
         description="A very scant bathing suit that consists of thin fabric that barely covers your crotch and forks to sling around your body and just barely cover your nipples. Largely increases enticement, as well as increasing libido and sensitivity. However, it largely reduces your mentality, reduces your strength, keeps you constantly slightly aroused, and is rather difficult to run in as it easily rides up your rear.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.THONG: ClothesStatsItem(
         name="Thong",
         value=40,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A quite small piece of underwear that shows off much of your posterior, the thong is quite enticing and raises your libido, but reduces strength, mentality, and sensitivity, and is slightly difficult to run in as it rides up your rear.\n\nTakes bottom clothes slot."
     ),
     Clothes.BLOOMERS: ClothesStatsItem(
         name="Bloomers",
         value=30,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A pair of form-fitting athletic bloomers, they are very nice to run in and increases strength and libido, but also reduces mentality and is slightly difficult to rape others while wearing them.\n\nTakes bottom clothes slot."
     ),
     Clothes.TIGHTS: ClothesStatsItem(
         name="Tights",
         value=35,
         slot=ClothesSlot.BOTTOM,
+        pullUDBottom="down",
         description="A pair of form-fitting, stretchy, agile tights, they are easy to run in and increase your sensitivity, but their tightness reduces cum production and ability to get pregnant.\n\nTakes bottom clothes slot."
     ),
     Clothes.GOTHIC_DRESS: ClothesStatsItem(
@@ -1998,36 +2040,44 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         value=60,
         slot=ClothesSlot.BOTH,
         isBottomOpen=True,
+        pullUDTop="down",
+        pullUDBottom="up",
         description="A dark and decorated frilly dress of the gothic variety, it increases your mentality and the intimidation helps you rape others, but it also makes vaginal passages more stretchy for some strange reason.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.TUBE_TOP: ClothesStatsItem(
         name="Tube Top",
         value=20,
         slot=ClothesSlot.TOP,
+        pullUDTop="down",
         description="A single piece of stretchy fabric that wraps around the chest, the tube top is slightly enticing and slightly increases milk production. However, it tends to outline nipples so well that it seems to make them bigger and also lowers mentality.\n\nTakes top clothes slot."
     ),
     Clothes.NIPPLE_PASTIES: ClothesStatsItem(
         name="Nipple Pasties",
         value=45,
         slot=ClothesSlot.TOP,
+        pullUDTop="off",
         description="A simple bunch of adhesive stickers that paste to the nipples to cover them and only them. Extremely lewd, it lowers your mentality significantly, but also raises enticement, libido, and sensitivity, and increases the amount of milk your breasts can hold by literally capping your nipples.\n\nTakes top clothes slot."
     ),
     Clothes.CAMISOLE: ClothesStatsItem(
         name="Camisole",
         value=40,
         slot=ClothesSlot.TOP,
+        pullUDTop="up",
         description="A soft and loose piece of lingerie, this camisole is an attractive and smart way to cover your breasts, increasing enticement, mentality, and sensitivity. The soft fabric constantly teasing your nipples also reduces the rate at which your breasts dry up, should they be lactating.\n\nTakes top clothes slot."
     ),
     Clothes.TRAINING_SUIT: ClothesStatsItem(
         name="Training Suit",
         value=35,
         slot=ClothesSlot.BOTH,
+        pullUDTop="open",
+        pullUDBottom="open",
         description="A yellow tracksuit with black stripes up the sides, this training suit makes you feel much stronger and heartier while wearing it, perfect for fighting. However, it looks fairly silly, basically the opposite of attractive, and reduces your mentality, libido, and sensitivity.\n\nTakes both top and bottom clothes slots."
     ),
     Clothes.BOUNCY_BRA: ClothesStatsItem(
         name="Bouncy Bra",
         value=45,
         slot=ClothesSlot.TOP,
+        pullUDTop="down",
         description="A bra that allows for a little more bounce to your step by allowing you to withstand a bit more weight. And it's so wonderful that it helps you carry -any- extra weight, even beyond your breasts!\n\nTakes top clothes slot."
     )
 })
@@ -14835,27 +14885,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return f"{self.clothesTop()} and {self.clothesBottom()}"
         # return "CURRENT CLOTHES ERROR"
 
-    # TODO: Move this to CLOTHES_STATS
     def pullUD(self, source: int) -> str:
         if source == 1:
-            if self.attireTop in {Clothes.TATTERED_SHREDS, Clothes.LATEX_SUIT, Clothes.BLOUSE, Clothes.SLINGKINI, Clothes.TRAINING_SUIT}:
-                return "open"
-            if self.attireTop in {Clothes.INVISIBLE_UNDERWEAR, Clothes.SHIRT, Clothes.MUSCLE_SHIRT, Clothes.CAMISOLE}:
-                return "up"
-            if self.attireTop in {Clothes.BIKINI_TOP, Clothes.ELEGANT_DRESS, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.BATHING_SUIT, Clothes.CORSET, Clothes.GOTHIC_DRESS, Clothes.TUBE_TOP, Clothes.BOUNCY_BRA}:
-                return "down"
-            if self.attireTop == Clothes.NIPPLE_PASTIES:
-                return "off"
+            value = CLOTHES_STATS[self.attireTop].pullUDTop
+            if value is None:
+                return f"PULL UP/DOWN TOP ERROR {self.attireTop}"
+            return value
         elif source == 2:
-            if self.attireBot in {Clothes.TATTERED_SHREDS, Clothes.LATEX_SUIT, Clothes.TRAINING_SUIT}:
-                return "open"
-            if self.attireBot in {Clothes.INVISIBLE_UNDERWEAR, Clothes.PANTS, Clothes.BIKINI_BOTTOM, Clothes.SHORTS, Clothes.DIAPER, Clothes.POOFY_DIAPER, Clothes.SHORT_SHORTS, Clothes.SILK_PANTIES, Clothes.THONG, Clothes.BLOOMERS, Clothes.TIGHTS}:
-                return "down"
-            if self.attireBot in {Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH, Clothes.GOTHIC_DRESS}:
-                return "up"
-            if self.attireBot in {Clothes.BATHING_SUIT, Clothes.SLINGKINI}:
-                return "aside"
-        return f"PULL UP/DOWN ERROR {self.attireTop} {self.attireBot}"
+            value = CLOTHES_STATS[self.attireBot].pullUDBottom
+            if value is None:
+                return f"PULL UP/DOWN BOTTOM ERROR {self.attireBot}"
+            return value
+        return f"PULL UP/DOWN SOURCE ERROR {source}"
 
     # TODO: See if applyClothesStats and removeClothesStats can be split out of changeTop and changeBot in order to remove code duplication and special casing
     def changeTop(self, ID: int):
