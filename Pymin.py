@@ -443,11 +443,6 @@ class SpecialAbility:
     SKUNK_SPRAY = 1
 
 
-class PregnancyStatus:
-    # TODO: Add pregnancy status constants here
-    ...  # 0, 1, 2, or 3
-
-
 class PregnancyType:
     WOLF_PUP = 100  # Enemy.LONE_WOLF
     CALF = 101  # Experimental Milking Machine
@@ -16079,7 +16074,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if self.attireBot in {Clothes.LATEX_SUIT, Clothes.BATHING_SUIT} and self.lust > 80:
             self.rndArray.push(5)
         '''
-        if (not mainobject.useIsBottomOpen and self.attireBot in {Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH} or mainobject.useIsBottomOpen and self.isBottomOpen(self.attireBot)) and self.lust > 45:
+        if (not mainobject.useIsBottomOpen and self.attireBot in {Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH} or mainobject.useIsBottomOpen and self.isBottomOpen()) and self.lust > 45:
             self.rndArray.push(6)
         if self.attireBot in {Clothes.BIKINI_BOTTOM, Clothes.SHORT_SHORTS, Clothes.SILK_PANTIES}:
             self.rndArray.push(7)
@@ -26253,7 +26248,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 elif (self.vagTotal < 1 and self.cockTotal < 1):
                     self.doMainText(f"your empty groin. You can feel fluid seep from the cups and into your crotch, arousing you further. She twists with a focused expression, tugging again and again at your {self.skinDesc()}, trying to wrench herself free after the attack. By the time she manages to remove her tentacle with a pop, you spot several hickies from where she had her way with you.")
                     self.doLust(Math.floor(10 + Utils.percent() / 10), 1)
-            elif (attack > 80 and (mainobject.useIsBottomOpen and self.isBottomOpen(self.attireBot) or not mainobject.useIsBottomOpen and self.attireBot == Clothes.TATTERED_SHREDS)):
+            elif (attack > 80 and (mainobject.useIsBottomOpen and self.isBottomOpen() or not mainobject.useIsBottomOpen and self.attireBot == Clothes.TATTERED_SHREDS)):
                 self.doMainText("\n\nShe lunges forward at you with a naughty look in her large eyes. She comes intimately close to your face, a long tongue drawing from her mouth and licking you up your cheek. Caught off guard by the sudden sign of affection, you fail to notice her tentacles move in around you.")
                 if (self.vagTotal > 0):
                     self.doMainText(f" Some creep up your {self.legDesc(2)} and sneak beneath your {self.clothesBottom()}, sliding through your {self.vulvaDesc()} nether-lips. With a jump, you find your naughty hole{self.plural(2)} being penetrated. The slick tentacle{self.plural(2)} thrust{self.plural(4)} in and out slightly, as if gauging your size.")
@@ -26354,7 +26349,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     if (self.eggceleratorDose > 8 + Math.ceil(Utils.percent() / 20)):
                         self.doMainText(f"A little too fast...\n\nYour {self.bellyDesc()} belly lets out a groan as you feel the fresh egg already press against your lips, demanding its way out. In the midst of battle, you squat where you stand, already in the process of laying.")
                         # TODO: Fix original game bug, it uses -2 here but clothing item -2 does not exist
-                        if (mainobject.useIsBottomOpen and self.isBottomOpen(self.attireBot) or not mainobject.useIsBottomOpen and self.attireBot in {-2, Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH, Clothes.GOTHIC_DRESS}):
+                        if (mainobject.useIsBottomOpen and self.isBottomOpen() or not mainobject.useIsBottomOpen and self.attireBot in {-2, Clothes.ELEGANT_DRESS, Clothes.SKIRT, Clothes.SUNDRESS, Clothes.SKIMPY_DRESS, Clothes.SHORT_SKIRT, Clothes.LOIN_CLOTH, Clothes.GOTHIC_DRESS}):
                             self.doMainText(f" Without time to remove your clothes, you're thankful for your {self.clothesBottom}'s open crotch as the egg immediately slips through {self.oneYour(2)} {self.vulvaDesc()} opening{self.plural(2)} and falls to the ground where it shatters and spills its unfertilized contents. Your {self.legDesc(6)} quake to hold yourself up as another egg is already on its way, with another close behind, firing from your poor cunt in such rapid succession that when you open your mouth to scream in climax, nothing can come out.")
                         else:
                             self.doMainText(f" Without time to remove your clothes, the egg immediately slips through {self.oneYour(2)} {self.vulvaDesc()} opening{self.plural(2)} and pushes at your {self.clothesBottom()}. Just one stuck in the crotch of the fabric isn't too much of an issue, but you grip your quaking {self.legDesc(6)} as there are plenty more to come. Another egg pushes against the first, expanding your {self.clothesBottom()} further, their shells cracking slightly against each other, with a third forcing its way through you right behind. After four or five eggs filling your crotch, the cloth finally gives way and tears through, a mess of yolk and shell falling below you. Without any more blockage, the rest of the eggs are free to fly out of your poor cunt and shatter upon the ground, in such rapid succession that when you open your mouth to scream in climax, nothing can come out.")
@@ -29721,8 +29716,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def domName(self) -> str:
         return Grammar.raceName(self.dominant)
 
-    def isBottomOpen(self, ID: int) -> bool:
-        return CLOTHES_STATS[ID].isBottomOpen
+    def isBottomOpen(self) -> bool:
+        return CLOTHES_STATS[self.attireBot].isBottomOpen
 
     def genName(self) -> str:
         if self.gender == Gender.ANDRO:
