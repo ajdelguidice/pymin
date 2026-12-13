@@ -197,6 +197,7 @@ class ClothesSlot:
     TOP = 1
     BOTTOM = 2
     BOTH = 4
+    EITHER = 8
 
 
 class Clothes:
@@ -1835,12 +1836,12 @@ class ClothesStatsItem(GenericStatsItem):
 CLOTHES_STATS = GameStatsContainer('CLOTHES', {
     Clothes.TATTERED_SHREDS: ClothesStatsItem(
         name="Tattered Shreds",
-        slot=ClothesSlot.BOTH,
+        slot=ClothesSlot.EITHER,
         isBottomOpen=True
     ),
     Clothes.INVISIBLE_UNDERWEAR: ClothesStatsItem(
         name="Invisible Underwear",
-        slot=ClothesSlot.BOTH
+        slot=ClothesSlot.EITHER
     ),
     Clothes.SHIRT: ClothesStatsItem(
         name="Shirt",
@@ -14130,6 +14131,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doListen = doListen
 
     def refreshMoveItem(self):
+        # TODO: See if this can be combined with showMoveItem
         '''
         Function to refresh the item being moved
         '''
@@ -14712,7 +14714,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.doTailor()
                             self.doListen = doListen
                         else:
-                            self.clothesChange(self.buyID)
+                            slot = self.buyItem.slot
+                            if slot & ClothesSlot.BOTH:
+                                self.changeTop(self.buyID)
+                                self.changeBot(self.buyID)
+                            elif slot & ClothesSlot.TOP:
+                                self.changeTop(self.buyID)
+                            elif slot & ClothesSlot.BOTTOM:
+                                self.changeBot(self.buyID)
+
                             self.doCoin(-self.buyItem.value)
                             self.doTailor()
                     else:
@@ -14825,6 +14835,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return f"{self.clothesTop()} and {self.clothesBottom()}"
         # return "CURRENT CLOTHES ERROR"
 
+    # TODO: Move this to CLOTHES_STATS
     def pullUD(self, source: int) -> str:
         if source == 1:
             if self.attireTop in {Clothes.TATTERED_SHREDS, Clothes.LATEX_SUIT, Clothes.BLOUSE, Clothes.SLINGKINI, Clothes.TRAINING_SUIT}:
@@ -14846,16 +14857,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 return "aside"
         return f"PULL UP/DOWN ERROR {self.attireTop} {self.attireBot}"
 
-    def clothesChange(self, ID: int):
-        slot = CLOTHES_STATS[ID].slot
-        if slot & ClothesSlot.BOTH:
-            self.changeTop(ID)
-            self.changeBot(ID)
-        elif slot & ClothesSlot.TOP:
-            self.changeTop(ID)
-        elif slot & ClothesSlot.BOTTOM:
-            self.changeBot(ID)
-
+    # TODO: See if applyClothesStats and removeClothesStats can be split out of changeTop and changeBot in order to remove code duplication and special casing
     def changeTop(self, ID: int):
         if (ID != self.attireTop):
             if (self.attireTop == Clothes.TATTERED_SHREDS):
@@ -28510,6 +28512,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if (self.babyFree > 0):
             tempPregMod -= 50
         if (self.cockSnakePreg > 0):
+            # TODO: For this check to work, shouldn't the check be "snake" instead of "snakes"?
             self.doMainText(f"\n\nAs the cum fills your {self.bellyDesc()} belly, you feel it diminish from your passage as the cum-hungry snake inside squirms to drink it down. It then settles, happy with its meal and giving you some rest...", False, "snakes")
             self.cockSnakePreg += 25
             if (self.cockSnakePreg > 100):
