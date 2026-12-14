@@ -3704,41 +3704,6 @@ class SaveUtils:
         return SaveUtils.load_fixupData(SaveUtils.loadXML_Raw(filename))
 
 
-class Items:
-    def TeleportScrollAny_GetButtonOrder(currentZone) -> dict:
-        if currentZone == 1:
-            return {1: "Tieden", 5: "Siz'Calit", 7: "Firmshaft", 8: "Sanctuary", 10: "Oviasis"}
-        if currentZone == 2:
-            return {1: "Tieden", 3: "Softlik", 5: "Siz'Calit", 8: "Sanctuary", 10: "Oviasis"}
-        if currentZone == 3:
-            return {3: "Softlik", 5: "Siz'Calit", 7: "Firmshaft", 8: "Sanctuary", 10: "Oviasis"}
-        if currentZone == 4:
-            return {1: "Tieden", 3: "Softlik", 7: "Firmshaft", 8: "Sanctuary", 10: "Oviasis"}
-        if currentZone == 6:
-            return {1: "Tieden", 3: "Softlik", 5: "Siz'Calit", 7: "Firmshaft", 8: "Sanctuary"}
-        if currentZone == 12:
-            return {1: "Tieden", 3: "Softlik", 5: "Siz'Calit", 7: "Firmshaft", 10: "Oviasis"}
-
-        # Fallback
-        return {1: "Tieden", 3: "Softlik", 5: "Siz'Calit", 7: "Firmshaft", 8: "Sanctuary", 10: "Oviasis"}
-
-    def TeleportScrollAny_GetZoneForButton(buttonChoice) -> str:
-        if buttonChoice == 1:
-            return 'Tieden'
-        if buttonChoice == 3:
-            return 'Softlik'
-        if buttonChoice == 5:
-            return 'Siz\'Calit'
-        if buttonChoice == 7:
-            return 'Firmshaft'
-        if buttonChoice == 8:
-            return 'Sanctuary'
-        if buttonChoice == 10:
-            return 'Oviasis'
-
-        return f'TELEPORT SCROLL ANY ERROR BUTTON {buttonChoice}'
-
-
 class Shop:
     def ID(currentZone: int, goodsSlot: int) -> int:
         if currentZone == Zone.SOFTLIK:
@@ -7399,7 +7364,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.font = ("Times New Roman", 12)
 
         # Temp variables
-        self.buy = 0
+        self.buy = 0  # TODO: Remove because it isn't used anymore
         self.buyID = 0
         self.buyItem = None
 
@@ -11873,41 +11838,87 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doEnd()
         elif ID == Item.TS_ANY:
             if self.currentState != GameState.BATTLE:
+                # NOTE: This is a debug item so I don't have to check if the player has discovered these locations
                 self.outputMainText("Where would you like to go?", True)
                 self.showButtons(ButtonList(1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0))
-                self.doButtonChoices(Items.TeleportScrollAny_GetButtonOrder(self.currentZone))
+
+                if self.currentZone == Zone.TIEDEN:
+                    self.button1.enabled = False
+                else:
+                    self.button1.text = "Tieden"
+
+                if self.currentZone == Zone.SOFTLIK:
+                    self.button3.enabled = False
+                else:
+                    self.button3.text = "Softlik"
+
+                if self.currentZone == Zone.SIZ_CALIT:
+                    self.button5.enabled = False
+                else:
+                    self.button5.text = "Siz'Calit"
+
+                if self.currentZone == Zone.FIRMSHAFT:
+                    self.button7.enabled = False
+                else:
+                    self.button7.text = "Firmshaft"
+
+                if self.currentZone == Zone.SANCTUARY:
+                    self.button8.enabled = False
+                else:
+                    self.button8.text = "Sanctuary"
+
+                if self.currentZone == Zone.OVIASIS:
+                    self.button10.enabled = False
+                else:
+                    self.button10.text = "Oviasis"
 
                 def doListen():
-                    self.outputMainText(f"Are you sure that you want to travel to {Items.TeleportScrollAny_GetZoneForButton(self.buttonChoice)}?", True)
-                    tempNum = self.buttonChoice
+                    self.doMainText(f"Are you sure that you want to travel to ", True)
+                    if self.buttonChoice == 1:
+                        gotoZone = Zone.TIEDEN
+                    elif self.buttonChoice == 3:
+                        gotoZone = Zone.SOFTLIK
+                    elif self.buttonChoice == 5:
+                        gotoZone = Zone.SIZ_CALIT
+                    elif self.buttonChoice == 7:
+                        gotoZone = Zone.FIRMSHAFT
+                    elif self.buttonChoice == 8:
+                        gotoZone = Zone.SANCTUARY
+                    elif self.buttonChoice == 10:
+                        gotoZone = Zone.OVIASIS
+                    else:
+                        gotoZone = Zone.NONE
+                    self.doMainText(Grammar.zoneName(gotoZone))
+                    # NOTE: Using choiceListResult is incorrect but I don't want to make another temporary variable for this
+                    self.choiceListResult[0] = gotoZone
+                    self.outputMainText("?")
                     self.buttonConfirm()
 
                     def doListen():
                         if self.buttonChoice == 6:
+                            gotoZone = self.choiceListResult[0]
                             self.doMainText('You read the scroll and soft, sparkling lights between to shine and fly around you, faster and faster until you can\'t see beyond them.\n\n', True)
-                            if tempNum == 1:
+                            if gotoZone == Zone.TIEDEN:
                                 self.doMainText("With a howl, they quickly disappear and you find yourself back in the lupan city of Tieden!")
-                                regNum = Zone.TIEDEN
-                            elif tempNum == 3:
+                            elif gotoZone == Zone.SOFTLIK:
                                 self.doMainText("With a whoosh, they quickly disappear and you find yourself back in the human city of Softlik!")
-                                regNum = Zone.SOFTLIK
-                            elif tempNum == 5:
+                            elif gotoZone == Zone.SIZ_CALIT:
                                 self.doMainText("With a swish, they quickly disappear and you find yourself back in the felin city of Siz'Calit!")
-                                regNum = Zone.SIZ_CALIT
-                            elif tempNum == 7:
+                            elif gotoZone == Zone.FIRMSHAFT:
                                 self.doMainText("With a whistle, they quickly disappear and you find yourself back in the equan city of Firmshaft!")
-                                regNum = Zone.FIRMSHAFT
-                            elif tempNum == 8:
+                            elif gotoZone == Zone.SANCTUARY:
                                 self.doMainText("With a thump, they quickly disappear and you find yourself back in the city of Sanctuary!")
-                                regNum = Zone.SANCTUARY
-                            elif tempNum == 10:
+                            elif gotoZone == Zone.OVIASIS:
                                 self.doMainText("With a splash, they quickly disappear and you find yourself back in the lizan city of Oviasis!")
-                                regNum = Zone.OVIASIS
+                            else:
+                                # Fallback
+                                gotoZone = self.currentZone
+                                self.doMainText("TELEPORT SCROLL ANY REGION ERROR.")
                             self.displayMainText()
                             self.currentState = GameState.GENERAL
                             self.inBag = False
                             self.inDungeon = False
-                            self.regionChange(regNum)
+                            self.regionChange(gotoZone)
                             self.doEnd()
                         else:
                             self.doReturn()
