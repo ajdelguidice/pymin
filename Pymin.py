@@ -86,43 +86,6 @@ REVERSE_RANGE9_BUTTON_MAP = frozendict({
     11: 8
 })
 
-# Maps choicePage, buttonNum to a bag slot
-BAG_BUTTON_MAP = frozendict({
-    1: frozendict({
-        1: 0,
-        2: 1,
-        3: 2,
-        5: 3,
-        6: 4,
-        7: 5,
-        9: 6,
-        10: 7,
-        11: 8
-    }),
-    2: frozendict({
-        1: 9,
-        2: 10,
-        3: 11,
-        5: 12,
-        6: 13,
-        7: 14,
-        9: 15,
-        10: 16,
-        11: 17
-    }),
-    3: frozendict({
-        1: 18,
-        2: 19,
-        3: 20,
-        5: 21,
-        6: 22,
-        7: 23,
-        9: 24,
-        10: 25,
-        11: 26
-    })
-})
-
 
 # NOTE: These can not be enums because of the save system
 class GameState:
@@ -8435,7 +8398,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.button12.text = "Return"
 
         for buttonNum in RANGE9_BUTTON_MAP:
-            storageSlot = BAG_BUTTON_MAP[self.choicePage][buttonNum]
+            storageSlot = Utils.getChoiceListIndex(buttonNum, self.choicePage)
             if (storage.items[storageSlot] == 0):
                 text = ''
             else:
@@ -11854,7 +11817,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.refreshMoveItem()
 
     def moveItemToStorage_button(self, storage: PlayerItemContainer, buttonNum: int):
-        self.moveItemToStorage_slot(storage, BAG_BUTTON_MAP[self.choicePage][buttonNum])
+        self.moveItemToStorage_slot(storage, Utils.getChoiceListIndex(buttonNum, self.choicePage))
 
     def itemMove(self, slot: int):
         '''
