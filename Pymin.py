@@ -168,11 +168,10 @@ class Enemy:
     SUCCUBUS = 309
 
 
-class ClothesSlot:
+class ClothesSlot(Flag):
     TOP = 1
     BOTTOM = 2
     BOTH = 4
-    EITHER = 8
 
 
 class Clothes:
@@ -1811,18 +1810,17 @@ class ClothesStatsItem(GenericStatsItem):
         return self.get('pullUDBottom')
 
 
-# TODO: Use Flags for slot to remove ClothesSlot.Either
 CLOTHES_STATS = GameStatsContainer('CLOTHES', {
     Clothes.TATTERED_SHREDS: ClothesStatsItem(
         name="Tattered Shreds",
-        slot=ClothesSlot.EITHER,
+        slot=ClothesSlot.TOP | ClothesSlot.BOTTOM,
         isBottomOpen=True,
         pullUDTop="open",
         pullUDBottom="open"
     ),
     Clothes.INVISIBLE_UNDERWEAR: ClothesStatsItem(
         name="Invisible Underwear",
-        slot=ClothesSlot.EITHER,
+        slot=ClothesSlot.TOP | ClothesSlot.BOTTOM,
         pullUDTop="up",
         pullUDBottom="down"
     ),
