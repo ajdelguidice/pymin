@@ -8619,7 +8619,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.SexPMod = Math.round(self.SexPMod * 10) / 10
         self.pregRate = Math.round(self.pregRate * 100) / 100
 
-    def bc(self):
+    def bc(self):  # NOTE: This probably stands for "Button Clear"
         self.button1.text = ''
         self.button2.text = ''
         self.button3.text = ''
@@ -9559,6 +9559,79 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if plural == 4:
             return ""
 
+    def doBigSidePanelButtons(self, current: int):
+        self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
+        self.button12.text = "Return"
+
+        if current == 1:
+            self.button1.enabled = False
+        else:
+            self.button1.enabled = True
+            self.button1.text = "More Stats"
+
+        if current == 2:
+            self.button2.enabled = False
+        else:
+            self.button2.enabled = True
+            self.button2.text = "Titles"
+
+        if current == 3:
+            self.button3.enabled = False
+        else:
+            self.button3.enabled = True
+            self.button3.text = "Statuses"
+
+        if current == 5:
+            self.button5.enabled = False
+        else:
+            self.button5.enabled = True
+            self.button5.text = "Levels"
+
+        if current == 6:
+            self.button6.enabled = False
+        else:
+            self.button6.enabled = True
+            self.button6.text = "Gear"
+
+        if current == 7:
+            self.button7.enabled = False
+        else:
+            self.button7.enabled = True
+            self.button7.text = "Help"
+
+        if current == 9:
+            self.button9.enabled = False
+        else:
+            self.button9.enabled = True
+            self.button9.text = "Appearance"
+
+        if current == 11:
+            self.button11.enabled = False
+        else:
+            self.button11.enabled = True
+            self.button11.text = "Credits"
+
+        def doListen():
+            if self.buttonChoice == 1:
+                self.detailedStats()
+            elif self.buttonChoice == 2:
+                self.detailedTitles()
+            elif self.buttonChoice == 3:
+                self.detailedStatuses()
+            elif self.buttonChoice == 5:
+                self.detailedLevels()
+            elif self.buttonChoice == 6:
+                self.detailedGear()
+            elif self.buttonChoice == 7:
+                self.detailedHelp()
+            elif self.buttonChoice == 9:
+                self.appearanceGo()
+            elif self.buttonChoice == 11:
+                self.detailedCredits()
+            elif self.buttonChoice == 12:
+                self.doProcess()
+        self.doListen = doListen
+
     def appearanceGo(self):
         '''
         Function that generates player appearance text
@@ -9794,27 +9867,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 3: "Statuses", 5: "Levels", 6: "Gear", 7: "Help", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(9)
         tempStr.close()
 
     def detailedStats(self):
@@ -9860,27 +9913,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({2: "Titles", 3: "Statuses", 5: "Levels", 6: "Gear", 7: "Help", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(1)
         tempStr.close()
 
     def detailedTitles(self):
@@ -9994,27 +10027,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 3: "Statuses", 5: "Levels", 6: "Gear", 7: "Help", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(2)
         tempStr.close()
 
     def detailedStatuses(self):
@@ -10079,27 +10092,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 5: "Levels", 6: "Gear", 7: "Help", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(3)
         tempStr.close()
 
     def detailedLevels(self):
@@ -10125,27 +10118,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 3: "Statuses", 6: "Gear", 7: "Help", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(5)
         tempStr.close()
 
     def detailedGear(self):
@@ -10163,27 +10136,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 3: "Statuses", 5: "Levels", 7: "Help", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(6)
         tempStr.close()
 
     def detailedHelp(self):
@@ -10239,27 +10192,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 3: "Statuses", 5: "Levels", 6: "Gear", 9: "Appearance", 11: "Credits", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 11:
-                    self.detailedCredits()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(7)
         tempStr.close()
 
     def detailedCredits(self):
@@ -10276,27 +10209,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputSideText(tempStr.get(), True)
         else:
             self.outputMainText(tempStr.get(), True)
-            self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
-            self.doButtonChoices({1: "More Stats", 2: "Titles", 3: "Statuses", 5: "Levels", 6: "Gear", 7: "Help", 9: "Appearance", 12: "Return"})
-
-            def doListen():
-                if self.buttonChoice == 1:
-                    self.detailedStats()
-                elif self.buttonChoice == 2:
-                    self.detailedTitles()
-                elif self.buttonChoice == 3:
-                    self.detailedStatuses()
-                elif self.buttonChoice == 5:
-                    self.detailedLevels()
-                elif self.buttonChoice == 6:
-                    self.detailedGear()
-                elif self.buttonChoice == 7:
-                    self.detailedHelp()
-                elif self.buttonChoice == 9:
-                    self.appearanceGo()
-                elif self.buttonChoice == 12:
-                    self.doProcess()
-            self.doListen = doListen
+            self.doBigSidePanelButtons(11)
         tempStr.close()
 
     def saveGo(self, message: str = None):
@@ -25024,7 +24937,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if self.buttonChoice == 12:
                 self.showPage(False)
                 self.doReturn()
-            elif self.buttonChoice not in {4, 8}:
+            elif self.choiceListResult[1] != -1:
                 self.showPage(False)
                 self.specialAbilityUse(self.choiceListResult[0])
         self.doListen = doListen
@@ -25046,8 +24959,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doListen = doListen
 
     def specialAbilityUse(self, ID: int):
-        # Skunk Spray
         self.outputMainText("", True)
+
+        # Skunk Spray
         if ID == SpecialAbility.SKUNK_SPRAY:
             dmg = Math.floor(10 + Utils.percent() / 10)
             self.outputMainText(f"You turn around and aim your {self.buttDesc()} butt at the {self.enemy.name} and spray out a foul odor. The {self.enemy.name} snorts and shakes, taking {dmg} damage.")
@@ -29973,6 +29887,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.levelPaneCoinValue.visible = False
 
     def showButtons(self, buttons: ButtonList, hideDiscard: bool = True):
+        # TODO: Remove hideDiscard
         '''
         Replacement function for viewButtonOutline
         '''
