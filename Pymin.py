@@ -444,6 +444,14 @@ class DyeColor:
     WHITE = 9
 
 
+class ItemUseAction:
+    # TODO: Use this
+    NONE = 0
+    USE = 1  # Item has a doItemUse entry
+    CONSUME = 2
+    DYE = 4
+
+
 class IDErrorObject:
     def __init__(self, name, ID):
         self.name = name
@@ -506,11 +514,15 @@ class ItemStatsItem(GenericStatsItem):
 
     @property
     def isUsable(self):
-        return self.get('isUsable', False)
+        return bool(self.useAction & ItemUseAction.USE)
 
     @property
     def isConsumable(self):
-        return self.get('isConsumable', False)
+        return bool(self.useAction & ItemUseAction.CONSUME)
+
+    @property
+    def isDye(self):
+        return bool(self.useAction & ItemUseAction.DYE)
 
     @property
     def stackMax(self):
@@ -528,6 +540,10 @@ class ItemStatsItem(GenericStatsItem):
     def isMagicItem(self):
         return self.get('isMagicItem', False)
 
+    @property
+    def useAction(self):
+        return self.get('useAction', ItemUseAction.NONE)
+
 
 class DyeItemStatsItem(ItemStatsItem):
     @property
@@ -535,9 +551,9 @@ class DyeItemStatsItem(ItemStatsItem):
         return self.get('dyeColor', 'ITEM DYE COLOR ERROR')
 
 
-# TODO: isUsable and isConsumable are mutually exclusive. See if they can be combined into one property
 # NOTE: ITEM_STATS[0] is kept around for item moving functions (ex: itemMove)
 # TODO: Make item moving functions work without ITEM_STATS[0] so it can be removed
+# TODO: Use DyeColor enum for dyes
 ITEM_STATS = GameStatsContainer('ITEM', {
     0: ItemStatsItem(
         name=" "
@@ -553,14 +569,14 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         name="Debug Stick",
         longName="Debug Stick",
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="Debug Weapon. Kills any foe with ease to aid in debugging.\n\nBase damage: 999"
     ),
     Item.TS_ANY: ItemStatsItem(
         name="TS Any",
         longName="Teleport Scroll: Any",
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="Created for debug purposes.\n\nWorks like any other teleport scroll except it has a menu to choose where to go."
     ),
     Item.ANC_CLAWS: ItemStatsItem(
@@ -584,7 +600,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Magical Sands of the Dry Dunes",
         value=20,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Applying this special sand to your genitalia will permanently make it a bit less moist than usual. Often used by the women of Siz'Calit when their heat makes them a little too moist. Or when they're producing a bit too much milk (though that's rarely the case in Siz'Calit)."
     ),
     Item.MILKER: ItemStatsItem(
@@ -592,7 +608,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Milking Machine",
         value=100,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A compact device that produces enough suction to pump any breasts/udder you wish to collect the lactation of. Doing so will allow you to store the milk to be used or sold later, if you can produce enough. Comes with 2 hoses and multiple cups to work on almost any nipple/teat.\n\nWarning: Excessive use may result in permanent nipple/teat growth.\n\nCan only be used during Masturbation."
     ),
     Item.CATS_MEOW: ItemStatsItem(
@@ -600,7 +616,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="'Cat's Meow' Potion",
         value=30,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Favored by the Felins of Siz'Calit, this potion helps increase the production of breastmilk. Just try not to show off in Siz'Calit, or you may draw a crowd."
     ),
     Item.PENIS_PUMP: ItemStatsItem(
@@ -608,7 +624,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Penis Pump",
         value=75,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A simple device with an elastic cylinder that's intended to slip over a penis and pump it until it climaxes. Doing so will allow you to store the semen to be used or sold later, if you can produce enough.\n\nCan only be used during Masturbation."
     ),
     Item.BLOOD_GGE: ItemStatsItem(
@@ -616,7 +632,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Blood Gauge",
         value=50,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="Due to their propensity to be swayed by outside blood, humans developed this nifty little gadget. Pressing it against your pulse, the magic of the device can detect the levels of racial influence in your body."
     ),
     Item.EDU_EGG: ItemStatsItem(
@@ -624,7 +640,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Educated Eggdicator",
         value=125,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="With so many unfertilized eggs around the oasis, Lizan developed this to be able to tell a good egg from a bad egg. Even though an egg is just an egg beforehand, once put through this eggdicator its wave function collapses into a more determinable state.\n\nWarning: Using this item requires 1 Fresh Egg to operate."
     ),
     Item.REDUCTION: ItemStatsItem(
@@ -632,7 +648,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="A Reduction of Reducer Agents",
         value=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This is a powerful - yet often necessary in Nimin - elixer that, when rubbed on a part of your body, will permanently shrink that part to half its original size. Be careful!\n\nWarning: This item is not useful against your enemies."
     ),
     Item.SKIN_BALM: ItemStatsItem(
@@ -640,7 +656,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Skin Balm",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Used and created by the Humans of Softlik, this balm helps increase their skin's supplesness and other human attributes, as well as decrease those of other races."
     ),
     Item.BOL_JUICE: ItemStatsItem(
@@ -648,7 +664,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Bolstering Juice",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This white 'juice' is often used and created by the Equans of Firmshaft. It helps strengthen their equan attributes and  decrease those of other races."
     ),
     Item.TAINT_LEAF: ItemStatsItem(
@@ -656,7 +672,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Tainted Leaf",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This paw-shaped leaf is farmed and used by the Lupans of Tieden to fend off the attributes of other races, usually the more violent ones, and increase their lupan strengths."
     ),
     Item.SWEET_SAP: ItemStatsItem(
@@ -665,7 +681,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=15,
         foodValue=5,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Used and created by the Felins of Siz'Calit, this vial of clear liquid helps increase their felin sensitivities as well as ward off outside influences."
     ),
     Item.POULTICE: ItemStatsItem(
@@ -673,7 +689,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Poultice",
         value=5,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A generic swathe of cloth soaked in soothing balms, this poultice will heal 20 HP. It'll also make you a little aroused from rubbing it all over yourself..."
     ),
     Item.DAGGER: ItemStatsItem(
@@ -681,7 +697,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Dagger",
         value=20,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A relatively cheap weapon, the dagger is a nice way to defend oneself in Nimin.\n\nBase damage: 5-12"
     ),
     Item.HAMMER: ItemStatsItem(
@@ -689,7 +705,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Warhammer",
         value=30,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A rather blunt weapon, it's a bit unwieldy but gets the job done.\n\nBase damage: 2-20"
     ),
     Item.SABER: ItemStatsItem(
@@ -697,7 +713,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Saber",
         value=55,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A well-designed blade, the saber can deal significant damage to foes.\n\nBase damage: 10-25"
     ),
     Item.WHIP: ItemStatsItem(
@@ -705,7 +721,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Whip",
         value=40,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="A somewhat kinky weapon, the whip can leave some rather nasty welts.\n\nBase damage: 12-18"
     ),
     Item.NEUTER: ItemStatsItem(
@@ -713,7 +729,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Neuterizer",
         value=30,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Developed by the Lupans of Tieden, this isn't actually intended to be used on most of their inhabitants. Instead, it was created as a post-defensive measure against the... oddities of Nimin."
     ),
     Item.TS_SOFT: ItemStatsItem(
@@ -721,7 +737,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Softlik",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created to make sure explorers can find their way back home, this scroll of teleportation will instantly return the user to the city of Softlik.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.TS_FIRM: ItemStatsItem(
@@ -729,7 +745,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Firmshaft",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created to make sure explorers can find their way back home, this scroll of teleportation will instantly return the user to the city of Firmshaft.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.TS_TIED: ItemStatsItem(
@@ -737,7 +753,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Tieden",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created to make sure explorers can find their way back home, this scroll of teleportation will instantly return the user to the city of Tieden.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.TS_SIZ: ItemStatsItem(
@@ -745,7 +761,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Siz'Calit",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created to make sure explorers can find their way back home, this scroll of teleportation will instantly return the user to the city of Siz'Calit.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.TS_OVI: ItemStatsItem(
@@ -753,7 +769,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Oviasis",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created to make sure explorers can find their way back home, this scroll of teleportation will instantly return the user to the city of Oviasis.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.OAS_WATER: ItemStatsItem(
@@ -761,7 +777,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Oasis Water",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A vial of the fresh water from the oasis in the lizan city of Oviasis, it helps the residents cool off and moisten their scales so they can hunt and sunbathe more, as well as ward off the influences of other races."
     ),
     Item.TAIL_SPIKE: ItemStatsItem(
@@ -769,7 +785,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Tail Spike",
         value=35,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description="This large spike is held firm upon leather straps. When attached to a tail, it can be used as a rather effective weapon.\n\nBase damage: 10-20\n\nRequirement: Must have a muscular/skeletal tail to equip (tails of hair or excessively fluffy tails will not work)."
     ),
     Item.TS_SANC: ItemStatsItem(
@@ -777,7 +793,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Teleport Scroll: Sanctuary",
         value=25,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created for an easy return, this scroll of teleportation will instantly return the user to the city of Sanctuary.\n\nCan be used at any time, even in the midst of battle."
     ),
     Item.LILAS_GIFT: ItemStatsItem(
@@ -792,7 +808,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Milk Creeper Poison",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Obtained from a passed out Milk Creeper, this poison is a bit diluted from her ingestion from so much of your milk. It is unlikely that it will affect your lactation rate directly like the pure poison does, but rubbing it into your mammary glands will cause them to swell slightly larger."
     ),
     Item.CO_SNAK_VEN: ItemStatsItem(
@@ -800,7 +816,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Cock-Snake Venom",
         value=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Obtained from the fangs of a passed out cock-snake, this venom is a potent male enhancement. And if you aren't male when you use it, you will be, if at least partially..."
     ),
     Item.WOLF_FUR: ItemStatsItem(
@@ -808,7 +824,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Tuft of Wolf Fur",
         value=5,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description=lambda player: f"Obtained from an encounter with a feral wolf, a tuft of their fur has been known to decrease sensitivity, and thus increase your toughness against attacks, when rubbed onto your {player.skinDesc()}."
     ),
     Item.SM_POUCH1: ItemStatsItem(
@@ -816,7 +832,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Small Pouch",
         value=1,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This is a small pouch you have obtained somewhere. Use it to see what it contains!"
     ),
     Item.SM_POUCH2: ItemStatsItem(
@@ -824,7 +840,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Small Pouch",
         value=1,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This is a small pouch you have obtained somewhere. Use it to see what it contains!"
     ),
     Item.TRINKET: ItemStatsItem(
@@ -839,7 +855,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Wooden Cock Carving",
         value=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This thing looks like a dildo made of wood, with decorated carvings all around. It sounds hollow, so maybe you could break it open and see if anything is inside?"
     ),
     Item.BLO_BERRY: ItemStatsItem(
@@ -848,7 +864,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=15,
         foodValue=8,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A berry from across the ocean, it looks oddly bloated, nearly two berries in one. It seems edible though."
     ),
     Item.GRAIN: ItemStatsItem(
@@ -857,7 +873,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=3,
         foodValue=10,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A handful of fresh grain, it smells slightly sweet in your hands. Eating it will provide you some energy from the carbs!"
     ),
     Item.PUSS_FRUIT: ItemStatsItem(
@@ -866,7 +882,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=17,
         foodValue=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="It is unknown whether the name derives from the cat-like felin people that enjoy this fruit or from the fruit's rather... lewd shape. Either way, it is a very sweet and juicy fruit that felin females love."
     ),
     Item.DAIRE_PILL: ItemStatsItem(
@@ -875,7 +891,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=5,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Produced by the farmers of the Dairy Farm outside of Softlik, this pill supposedly helps increase the lactation rate of dairy cows. It is not suggested to be ingested by anything other than cows, though that's just a suggestion."
     ),
     Item.RED_MUSH: ItemStatsItem(
@@ -884,7 +900,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=14,
         foodValue=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An odd looking mushroom with a red cap with a few white dots found on the walls of the Old Cave. You're not really sure what it does, but you think you'll get bigger so you can smash some blocks... or something."
     ),
     Item.WET_CLOTH: ItemStatsItem(
@@ -892,7 +908,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Wet, Slimy Cloth",
         value=5,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This piece of white cloth seems to be perpetually wet and slimy, no matter how long you keep it in your bag. You have no idea what it can do, however."
     ),
     Item.LON_MILK: ItemStatsItem(
@@ -901,7 +917,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=5,
         foodValue=30,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Unlike the other bottles of milk that come from the Dairy Farm, this wasn't from a cow. From Malon's own supply, you're unsure exactly how it's different from the rest, though it does taste better."
     ),
     Item.LON_PENDANT: ItemStatsItem(
@@ -916,7 +932,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Pink Ink",
         value=150,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=5,
         description="Octopus ink gained from a rather pink octopus girl, this ink serves as a very rare and valuable hair dye. Should you use it, your hair will turn a coral pink color, if you have hair."
     ),
@@ -925,7 +941,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Octopus Egg Jelly",
         value=40,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="The jelly from the eggs of the octopus girls you gave birth to, it seems like it'd make you very aroused if you rubbed it on your genitals. Although, you're not quite sure what it would do beyond that..."
     ),
     Item.BUL_BERRY: ItemStatsItem(
@@ -934,7 +950,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A cousin of the bloated berry, this fruit splits into multiple spheres from the same stem, somewhat like cherries but can often have three or four from the same stem. It is quite edible, though it is highly suggested to not eat many."
     ),
     Item.FRESH_EGG: ItemStatsItem(
@@ -943,7 +959,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=5,
         foodValue=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An unfertilized egg from a lizan female (or herm), eggs like this are common in the lizan diet. High in protein, they're good for your health."
     ),
     Item.BLONDE_DYE: DyeItemStatsItem(
@@ -951,7 +967,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Blonde Dye",
         value=50,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=2,
         description="A dye made from mashed grain, this will turn your hair blonde in color when used, if you have hair, or it can be sold for a decent sum."
     ),
@@ -961,7 +977,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=30,
         foodValue=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Created by a notable mistress in Siz'calit, this vial contains some rather concentrated juice from the Pussy Fruit. It is likely to have a notable effect on a woman's loins, more potent than its source."
     ),
     Item.KINKY_CARR: ItemStatsItem(
@@ -970,7 +986,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=15,
         foodValue=10,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Used in lewd fashions by a small rabbit-like people, you're sure to clean this off as soon as you got it. Although you're not entirely certain what would happen if you ate it, besides being in better health for keeping veggies in your diet."
     ),
     Item.EQ_SNACK: ItemStatsItem(
@@ -979,7 +995,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=15,
         foodValue=25,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A common snack amongst the equan people, this sweet little thing has the kind of carbs that will help you get through the day, no matter what life may put on your shoulders. And it seems to be the cause of some bellies of some equan women..."
     ),
     Item.LILAS_MILK: ItemStatsItem(
@@ -988,7 +1004,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=20,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="From the ample supply of a certain little felin girl, this milk seems to be a tad sweeter than normal milk and also slightly tainted by the poor girl's constant heat."
     ),
     Item.BODY_WASH: ItemStatsItem(
@@ -996,7 +1012,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Body Wash",
         value=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This nice body wash is scented like a meadow of flowers. It can help clean up some dirty thoughts and make your body feel much fresher."
     ),
     Item.FELIN_TEA: ItemStatsItem(
@@ -1005,7 +1021,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=5,
         foodValue=10,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A common brew amongst felins, this tea helps calm the body and mind. Especially the body, which is often necessary for Felins..."
     ),
     Item.ORAL_WASH: ItemStatsItem(
@@ -1013,7 +1029,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Felin Oral Wash",
         value=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="With bath by licking being commonplace amongst felins, this wash is to aid in such endeavors. Delightfully tingly, this stuff will leave both your breath and your fur feeling fresh."
     ),
     Item.BODY_OIL: ItemStatsItem(
@@ -1021,7 +1037,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Body Oil",
         value=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Nice and slick, this stuff is great for your skin or scales and makes you look quite shiny and alluring for the next 5 hours."
     ),
     Item.LEATHER_STRAP: ItemStatsItem(
@@ -1035,7 +1051,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Eggcelerator",
         value=25,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Meant to temporarily increase the rate of egg production in Lizan females, this pill looks to be a little egg-shaped itself, with more of a torpedo-like tip. This pill also seems to be too large to be ingested orally by the average person, which you deduct means it's meant as a suppository... Though, considering its nature, it's safe to say it's not meant to be administered anally, at least.\n\nIts effect stacks."
     ),
     Item.DESI_SAND: ItemStatsItem(
@@ -1043,14 +1059,14 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Desiccating Sand",
         value=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Obtained from a sentient dust devil, this sand is specially imbued with the ability to suck moisture from a body. Though the Dust Devil only uses it to feed, in this quantity it can be rather damaging if thrown at an enemy all at once. Be wary of blow-back, though.\n\nThis item can only be used during battle."
     ),
     Item.FLYING_CARP: ItemStatsItem(
         name="Flying Carp",
         longName="Flying Carpet",
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         isMagicItem=True,
         description="Borrowed from Silandrias, this flying carpet can take you on a magical ride to see a whole new world. However, it can only take you to towns you have already found, since you wouldn't know how to guide it someplace you haven't been, so the whole 'new' aspect is rather moot. But it is still quite convenient!\n\nYou cannot activate the flying carpet in amidst the heat of battle or amidst the heat of masturbation."
     ),
@@ -1072,7 +1088,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         name="Fell Rod",
         longName="Fellatio Rod",
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         isMagicItem=True,
         description="Borrowed from Silandrias, this rather phallic rod is actually a weapon. When the base is pointed at the target, you can siphon out some of their life force by placing your lips around the bulbous end of the rod and gently sucking. If you're very skilled, you can make the weapon perform even stronger. It even ignores their natural resistance to physical attacks."
     ),
@@ -1096,7 +1112,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=20,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Some cheese found in an alley that kinda squeaks when you rub it, it smells quite delicious and would help restore your energy if you're hurt. Other than that, though, well... you did find it in an alley, after all."
     ),
     Item.SHINY_ROCK: ItemStatsItem(
@@ -1104,7 +1120,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Shiny Rock",
         value=3,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A rather shiny rock you found, you're almost intent at staring at it. If anything, it at least improves your focus."
     ),
     Item.AUBURN_DYE: DyeItemStatsItem(
@@ -1112,7 +1128,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Auburn Dye",
         value=75,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=6,
         description="A dark reddish color, this dye will turn your hair auburn when used, if you have hair"
     ),
@@ -1121,7 +1137,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Brown Dye",
         value=30,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=7,
         description="A simple brownish, this dye will turn your hair brown when used, if you have hair"
     ),
@@ -1130,7 +1146,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Grey Dye",
         value=45,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=8,
         description="A shade, this dye will turn your hair grey when used, if you have hair"
     ),
@@ -1139,7 +1155,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="White Dye",
         value=100,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=9,
         description="Lacking any color, this dye will turn your hair pure white when used, if you have hair"
     ),
@@ -1148,7 +1164,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Snuggle Ball",
         value=35,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description=lambda player: "Not really a 'ball' at the moment, this squishy thing is currently coating your body with a thick plush layer of shiny snuggliness. You can attempt to take it off, though it does make you look kinda cute, like a cuddly toy." if (player.snuggleBall) else "Squishy and plush, this odd ball is made out of seemingly unnatural materials. Almost like a living liquid, it wobbles around in your hand and is slightly pliable. It feels so pleasant, you kinda want to snuggle with it."
     ),
     Item.FACIAL_MUD: ItemStatsItem(
@@ -1156,7 +1172,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Facial Mud",
         value=15,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Some mud you found at a secluded mudhole in the savanna, this particular mud is quite clean and rich in minerals and would really help your complexion."
     ),
     Item.FERTILE_GEL: ItemStatsItem(
@@ -1164,7 +1180,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Fertile Gel",
         value=20,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A soft gel that gives off a pleasant warmth, it helps increase the fertility of women who want to be mothers or want a nice big swollen belly.\n\nExtra doses extend the duration of the gel."
     ),
     Item.SUPP_HARNESS: ItemStatsItem(
@@ -1172,7 +1188,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Support Harness",
         value=80,
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description=lambda player: "This contraption of straps and slings can be equipped to help support all those sizable appendages. Like a bra, except for the whole body!" + ("\n\nYou currently have a harness equipped. Using it will unequip the harness." if (player.suppHarness) else "")
     ),
     Item.BREEDER_POT: ItemStatsItem(
@@ -1180,7 +1196,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Breeder Potion",
         value=25,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This potion is normally used by animal breeders to increase the litter sizes of their animals and make their animals more frequently fertily receptive."
     ),
     Item.TREANTS_TEAR: ItemStatsItem(
@@ -1188,7 +1204,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Treant's Tear",
         value=45,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This small tear-shaped piece of wood looks almost like a seed. However, across its surface are etched images of tree-like beings losing their limbs as they dance around the tear, progressively larger and larger with the more limbs they have lost. It's like some sort of ancient ritual, one you have never heard of..."
     ),
     Item.FOOMP_BOMB: ItemStatsItem(
@@ -1196,7 +1212,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Foomp Bomb",
         value=45,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Much like a smoke bomb, this small ball can be tossed at an enemy to provide you an immediate escape from battle.\n\nThis item can only be used during battle. This item will automatically successfully run from battle."
     ),
     Item.PLUMP_QUAT: ItemStatsItem(
@@ -1205,7 +1221,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=40,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="The quats is a very delicious fruit, so plump and ripe and full of mmm-mmm-goodness."
     ),
     Item.MILKY_PEND: ItemStatsItem(
@@ -1221,7 +1237,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=3,
         foodValue=4,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description=lambda player: "Relatively small, this squishy unfertilized egg seems rather gooey. You could eat it, but the thought of doing so is somewhat nasty." + ("\n\nHowever, you do notice that the egg is just about the right size for the ovipositor hanging off your backside." if (player.tail == 12) else "")
     ),
     Item.LANTERN: ItemStatsItem(
@@ -1235,7 +1251,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Fragrant Flower",
         value=15,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A very pleasant smelling flower whose petals are black with white stripes. If you took a good whiff, it would likely help hone your senses a bit."
     ),
     Item.NECTAR_CANDY: ItemStatsItem(
@@ -1244,7 +1260,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=15,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A sweet treat that bugs seem to swarm if not stored properly. It bolsters your muscles and helps egg laying."
     ),
     Item.TOO_HUMAN: ItemStatsItem(
@@ -1252,7 +1268,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Too Human Potion",
         value=30,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This potion was made to help the humans of Softlik regain some of their human attributes. However, this batch was apparently a failure for being too effective, somehow?"
     ),
     Item.TAINTED_POT: ItemStatsItem(
@@ -1260,7 +1276,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Tainted Potion",
         value=30,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This potion was tainted by your DairE Pill, so you don't really know what it will do until you ingest it."
     ),
     Item.SWEET_AND_SOUR: ItemStatsItem(
@@ -1269,7 +1285,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         foodValue=25,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This rare little treat is a favorite among many, if you can find it. It's that the sweetness is so sweet that you'll drop from the bliss and that the sourness is so sour that you'll suck yourself in."
     ),
     Item.SUCC_DRAFT: ItemStatsItem(
@@ -1277,7 +1293,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Succubus Draft",
         value=45,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="One of the glowing vials from the succubus, this is some concentrated masculinity that has been drained from various people, quite possibly even yourself. For her, it's a source of food and power, for you... the effects are probably different."
     ),
     Item.ITEM_NOT_FOUND: ItemStatsItem(
@@ -1290,7 +1306,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         name="Teapot",
         longName="Strange Teapot",
         stackMax=1,
-        isUsable=True,
+        useAction=ItemUseAction.USE,
         description=lambda player: "Inscribed on the side are the words \"I'm a teapot\"." + (" (This is a joke item referencing status code 418)" if (mainobject.isDebugger) else "")
     ),
     Item.MILK_BOTTLE: ItemStatsItem(
@@ -1299,7 +1315,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=5,
         foodValue=30,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A bottle of delicious milk that, when drunk, will heal 10 HP and help you stay awake a little longer."
     ),
     Item.MILK_JUG: ItemStatsItem(
@@ -1308,7 +1324,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=15,
         foodValue=70,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A large jug of delicious milk that, when drunk, will heal 40 HP and help you stay awake a while longer. When you're done peeing, of course."
     ),
     Item.MILK_BARREL: ItemStatsItem(
@@ -1316,7 +1332,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Barrel of Milk",
         value=70,
         stackMax=1,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A barrel full of delicious milk, this is mostly meant to be used for easy handling by merchants. However, if you use it, you will gain 4 Jugs of Milk instantly."
     ),
     Item.LUST_DRAFT: ItemStatsItem(
@@ -1325,7 +1341,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=3,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A potion that will increase your lust by 20 instantly when used."
     ),
     Item.REJUV_POT: ItemStatsItem(
@@ -1334,7 +1350,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=5,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A potion that will heal 30 HP and reduce your lust by 15 instantly when used."
     ),
     Item.BAD_EXPER: ItemStatsItem(
@@ -1342,7 +1358,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Bad Experiment",
         value=10,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This combustable concoction will deal 10-20 damage to your enemy before they can react!\n\nThis item can only be used during battle."
     ),
     Item.EXP_PREG: ItemStatsItem(
@@ -1351,7 +1367,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=5,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="When that baby is taking a while to gestate, this potion up the pregnancy as though 50 hours had passed."
     ),
     Item.BALL_SWELLER: ItemStatsItem(
@@ -1360,7 +1376,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=7,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Imbibing this will make your balls feel as though you hadn't ejaculated in 30 hours."
     ),
     Item.S_LUST_DRAFT: ItemStatsItem(
@@ -1369,7 +1385,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=25,
         foodValue=7,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A potion that will increase your lust by 50 instantly when used."
     ),
     Item.S_REJUV_POT: ItemStatsItem(
@@ -1378,7 +1394,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=25,
         foodValue=8,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A potion that will heal 70 HP and reduce your lust by 40 instantly when used."
     ),
     Item.S_BAD_EXPER: ItemStatsItem(
@@ -1386,7 +1402,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Super Bad Experiment",
         value=25,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This extremely combustable concoction will deal 20-40 damage to your enemy before they can react!\n\nThis item can only be used during battle."
     ),
     Item.S_EXP_PREG: ItemStatsItem(
@@ -1395,7 +1411,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=25,
         foodValue=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="When that baby is taking a while to gestate, this potion up the pregnancy as though 120 hours had passed."
     ),
     Item.S_BALL_SWELLER: ItemStatsItem(
@@ -1404,7 +1420,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=25,
         foodValue=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Imbibing this will make your balls feel as though you hadn't ejaculated in 70 hours."
     ),
     Item.GEN_SWAP: ItemStatsItem(
@@ -1413,7 +1429,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=4,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="If you want to try out the opposite sex, this potion will revert your genitals back to infancy, allowing them to reform as their opposite counterparts. If a hermaphrodite takes this, it reverts all genitals to their smallest value. If a genderless person takes this, the resulting gender is random."
     ),
     Item.MASO_POT: ItemStatsItem(
@@ -1422,7 +1438,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=4,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="After this potion is imbibed, your nervous system confuses half of all damage as pleasure for a whole day."
     ),
     Item.BLACK_DYE: DyeItemStatsItem(
@@ -1430,7 +1446,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Black Dye",
         value=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=1,
         description="This will turn your hair black in color when used, if you have hair."
     ),
@@ -1440,7 +1456,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Sipping this potion will reduce your chance of becoming pregnancy by 50% for the next 3 days. This contraceptive is not gauranteed to prevent pregnancy, especially if you're especially fertile. It will work whether you have the appropriate plumbing or not. Multiple instances of Baby Free Potion will only extend the time of its duration, not increase the reduction in chance."
     ),
     Item.POT_POT: ItemStatsItem(
@@ -1449,7 +1465,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Kicking your balls into gear, they will permanently produce 20% more cum, despite their size."
     ),
     Item.S_GEN_SWAP: ItemStatsItem(
@@ -1458,7 +1474,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         foodValue=8,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="If you want to try out the opposite sex, this potion will transform your genitals into their opposite counterparts, retaining the relative size. If a hermaphrodite takes this, the genitals swap sizes. If a genderless person takes this, the resulting gender is random, along with the sizes of their genitals (up to a certain amount)."
     ),
     Item.S_MASO_POT: ItemStatsItem(
@@ -1467,7 +1483,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         foodValue=8,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="After this potion is imbibed, your nervous system confuses all damage as pleasure for a whole day."
     ),
     Item.RED_DYE: DyeItemStatsItem(
@@ -1475,7 +1491,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Red Dye",
         value=150,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
         dyeColor=3,
         description="This will turn your hair red in color when used, if you have hair."
     ),
@@ -1485,7 +1501,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         foodValue=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Sipping this potion will reduce your chance of becoming pregnancy by 50% for the next 9 days. This contraceptive is not gauranteed to prevent pregnancy, especially if you're especially fertile. It will work whether you have the appropriate plumbing or not. Multiple instances of Superior Baby Free Potion will only extend the time of its duration, not increase the reduction in chance."
     ),
     Item.S_POT_POT: ItemStatsItem(
@@ -1494,7 +1510,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         foodValue=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Drop-kicking your balls into gear, they will permanently produce 50% more cum, despite their size."
     ),
     Item.CUM_VIAL: ItemStatsItem(
@@ -1503,7 +1519,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=2,
         foodValue=10,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Still kinda warm, this vial of goop will arouse you slightly when imbibed, plus heal a bit."
     ),
     Item.CUM_BOTTLE: ItemStatsItem(
@@ -1512,7 +1528,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=7,
         foodValue=30,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A bottle of warm cum that will arouse you and heal you slightly when imbibed. If you can get it all down."
     ),
     Item.CUM_JUG: ItemStatsItem(
@@ -1520,7 +1536,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Jug of Cum",
         value=25,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A jug full of hot cum, this is mostly meant to be used for easy handling by the merchants that might be able to find a use for it. However, if you use it, you will gain 3 Bottles of Cum instantly."
     ),
     Item.CUM_BARREL: ItemStatsItem(
@@ -1528,7 +1544,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Barrel of Cum",
         value=5,
         stackMax=1,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="There's... not really much you can do with a barrel full of hot cum. The merchants will still buy it, but at a very low price, since there's not much they can do with it either..."
     ),
     Item.GOOD_EGG: ItemStatsItem(
@@ -1537,7 +1553,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An unfertilized fresh egg that is especially good for your health and body."
     ),
     Item.BAD_EGG: ItemStatsItem(
@@ -1545,7 +1561,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Bad Egg",
         value=2,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An unfertilized fresh egg that should never be eaten... Instead it can be thrown at your enemy for a quick 10-20 damage.\n\nThis item can only be used during battle."
     ),
     Item.STRANGE_EGG: ItemStatsItem(
@@ -1554,7 +1570,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=30,
         foodValue=1,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An unfertilized fresh egg that can do... odd things to your body."
     ),
     Item.CHARMED_EGG: ItemStatsItem(
@@ -1563,7 +1579,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=40,
         foodValue=20,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="An unfertilized fresh egg that will make you quite alluring for 20 hours."
     ),
     Item.DIVINE_EGG: ItemStatsItem(
@@ -1572,7 +1588,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=69,
         foodValue=50,
         stackMax=1,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A very rare unfertilized fresh egg, eating it will make you closer to a diety of fertility."
     ),
     Item.PHEROMONE: ItemStatsItem(
@@ -1580,7 +1596,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Strong Pheromone",
         value=75,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Originally meant to be fishing bait, this concoction is much more potent than originally intended and attracts far more than fish for 30 hours..."
     ),
     Item.REDUC_REDUC: ItemStatsItem(
@@ -1588,7 +1604,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Reduced Reduction",
         value=5,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A weaker form of a Reduction, this will shrink the desired body part by a regular amount instead of halving its size."
     ),
     Item.MALE_ENHANCE: ItemStatsItem(
@@ -1597,7 +1613,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=5,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="A simple pill that, when ingested, will increase the size of you male genitals.\n\nCaution: females taking this pill may have similar side-effects."
     ),
     Item.MILK_SUPPRESS: ItemStatsItem(
@@ -1606,7 +1622,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=10,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This drug will prevent any milk from leaking from your body. It does not prevent your mammary glands from producing milk, but it does prevent the milk from escaping for its duration, avoiding most unsightly leaks."
     ),
     Item.BAZOOMBA: ItemStatsItem(
@@ -1615,7 +1631,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=15,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="This glowing squishy orb is a secret recipe that creates more of one of the best things in life when ingested...!\n\nWarning - Be wary of overload."
     ),
     Item.QUEEN_EGG: ItemStatsItem(
@@ -1624,7 +1640,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=30,
         foodValue=25,
         stackMax=5,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Not the egg of a queen, but rather an unfertilized egg fit for a queen! This wonderful egg would make any queen's abdomen larger and sexier. Though, if you're not an insect, this mostly translates to things below the waist. It will also help shorten the gestation period for quicker offspring and help your breasts hold more milk for all those births."
     ),
     Item.SOLDIER_EGG: ItemStatsItem(
@@ -1633,7 +1649,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         foodValue=20,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Not the egg of a soldier, but rather an unfertilized egg suitable for a soldier. This powerful egg will make you taller, stronger, and more physically fit just by eating it!"
     ),
     Item.DRONE_EGG: ItemStatsItem(
@@ -1642,7 +1658,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=10,
         foodValue=15,
         stackMax=10,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Not the egg of a drone, but rather an unfertilized egg better fed to the sex-craving drones, those mindless males that are only useful for impregnating a queen. This will make them even better at that singular duty."
     ),
     Item.WORKER_EGG: ItemStatsItem(
@@ -1651,7 +1667,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=5,
         foodValue=10,
         stackMax=15,
-        isConsumable=True,
+        useAction=ItemUseAction.USE | ItemUseAction.CONSUME,
         description="Not the egg of a worker, but rather an unfertilized egg that would help any worker. Munching down this little thing will help anybody feel less exhausted and thus allow them to work even more!"
     )
 })
@@ -11561,14 +11577,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             return
 
         ItemItem = ITEM_STATS[ID]
-        if ItemItem.useHidesPage:
-            self.showPage(False)
         self.choicePage = 1
         self.doMainText(ItemItem.longDescription, True)
-        if (ItemItem.isUsable or ItemItem.isConsumable):
+        if (ItemItem.useAction != ItemUseAction.NONE):
+            if (ItemItem.useAction & (ItemUseAction.USE | ItemUseAction.DYE)):
+                self.showPage(False)
             self.hideAmountAll()
             self.doMainText("\n\nAre you sure you want to use this item?")
-            if (ItemItem.isConsumable):
+            if (ItemItem.useAction & ItemUseAction.CONSUME):
                 self.doMainText("\n\nWarning: Using this item will consume it.")
             self.displayMainText()
             self.buttonConfirm()
@@ -11577,15 +11593,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             def doListen():
                 KeyState.overrideShift = False
                 if (self.buttonChoice == 6):
-                    if (ItemItem.isConsumable):
+                    if (ItemItem.useAction & ItemUseAction.CONSUME):
                         if (self.bag.stack[self.choiceListResult[1]] <= 1):
                             self.bagSlotClear(self.choiceListResult[1])
                         else:
                             self.bag.stack[self.choiceListResult[1]] = self.bag.stack[self.choiceListResult[1]] - 1
+                    if (ItemItem.useAction & ItemUseAction.DYE):
+                        self.dyeThing(ID)
                     self.hunger += ItemItem.foodValue
-                    KeyState.overrideShift = True
-                    self.doItemUse(ID)
-                    KeyState.overrideShift = False
+                    if (ItemItem.useAction & ItemUseAction.USE):
+                        KeyState.overrideShift = True
+                        self.doItemUse(ID)
+                        KeyState.overrideShift = False
                     self.statDisplay()
                 else:
                     self.doBag()
@@ -12716,8 +12735,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.aff(Race.COW, Math.floor(Utils.percent() / 10), 0)
             self.exhaustion -= 3
             self.doEnd()
-        elif ID == Item.PINK_INK:
-            self.dyeThing(ID)
         elif ID == Item.EGG_JELLY:
             self.doMainText("You smear the jelly around your genitals. It's so slick and hot, you can't help but feel immensely aroused.", True)
             if (self.vagTotal > 0):
@@ -12749,8 +12766,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.hunger -= 25
             self.displayMainText()
             self.doEnd()
-        elif ID == Item.BLONDE_DYE:
-            self.dyeThing(ID)
         elif ID == Item.PUSS_JUICE:
             self.doMainText("You down the vial. It's so sweet that your face puckers a bit, the concentrated syrup slowly dripping down your throat.", True)
             if (self.vagTotal > 0):
@@ -13024,14 +13039,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.stats(0, 1, 0, 0)
             self.aff(Race.BIRD, Math.floor(Utils.percent() / 15 + 2), -2)
             self.doEnd()
-        elif ID == Item.AUBURN_DYE:
-            self.dyeThing(ID)
-        elif ID == Item.BROWN_DYE:
-            self.dyeThing(ID)
-        elif ID == Item.GREY_DYE:
-            self.dyeThing(ID)
-        elif ID == Item.WHITE_DYE:
-            self.dyeThing(ID)
         elif ID == Item.SNUGGLE_BALL:
             if (self.snuggleBall):
                 self.outputMainText(f"Would you like to try and remove the plush shiny layer of cuddliness that covers your {self.skinDesc()}?", True)
@@ -13415,8 +13422,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputMainText("After drinking the potion, your body feels tingly all over. You have the odd feeling like it would be fun to be whipped right about now...", True)
             self.masoPot += 24
             self.doEnd()
-        elif ID == Item.BLACK_DYE:
-            self.dyeThing(ID)
         elif ID == Item.BABY_FREE:
             self.outputMainText("Taking the potion, you sudden feel less... fertile than before. You might still be a little fertile, but you suspect you can go out 'clubbing' for the next few days and not have to worry so much about a little extra weight in a few more. If you knew what any of that even meant.", True)
             self.babyFree += 72
@@ -13516,8 +13521,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.outputMainText("After drinking the potion, your body feels like electricity is sparking all over. You have the odd feeling like it would be fun to be beaten to a pulp right about now...", True)
             self.sMasoPot += 24
             self.doEnd()
-        elif ID == Item.RED_DYE:
-            self.dyeThing(ID)
         elif ID == Item.S_BABY_FREE:
             self.outputMainText("Taking the potion, you sudden feel less... fertile than before. You might still be a little fertile, but you suspect you can go out 'clubbing' for the next several days and not have to worry so much about a little extra weight afterwards. If you knew what any of that even meant.", True)
             self.babyFree += 216
@@ -14411,9 +14414,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def dyeThing(self, ID: int):
         item = ITEM_STATS[ID]
-        if not isinstance(item, DyeItemStatsItem):
-            self.itemAdd(ID)
-            return  # TODO: Do something more here
 
         self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0))
         self.outputMainText(f"What would you like to apply the {item.name} to?", True)
