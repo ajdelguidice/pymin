@@ -10,6 +10,7 @@ from as3lib.flash.ui import Keyboard
 import as3lib.interface_tk as itk
 from copy import deepcopy
 from dataclasses import dataclass
+from enum import Flag
 from functools import partial
 from miniamf import sol
 from miniamf.amf3 import ByteArray
@@ -444,12 +445,11 @@ class DyeColor:
     WHITE = 9
 
 
-class ItemUseAction:
-    # TODO: Use this
+class ItemUseAction(Flag):
     NONE = 0
     USE = 1  # Item has a doItemUse entry
-    CONSUME = 2
-    DYE = 4
+    CONSUME = 2  # Item is consumed when used
+    DYE = 4  # Item activates dyeThing
 
 
 class IDErrorObject:
@@ -513,28 +513,12 @@ class ItemStatsItem(GenericStatsItem):
         return self.longName + '\n\n' + self.description(mainobject.game)
 
     @property
-    def isUsable(self):
-        return bool(self.useAction & ItemUseAction.USE)
-
-    @property
-    def isConsumable(self):
-        return bool(self.useAction & ItemUseAction.CONSUME)
-
-    @property
-    def isDye(self):
-        return bool(self.useAction & ItemUseAction.DYE)
-
-    @property
     def stackMax(self):
         return self.get('stackMax', 0)
 
     @property
     def foodValue(self):
         return self.get('foodValue', 0) * 2
-
-    @property
-    def useHidesPage(self):
-        return self.isUsable or self.isConsumable
 
     @property
     def isMagicItem(self):
@@ -553,7 +537,6 @@ class DyeItemStatsItem(ItemStatsItem):
 
 # NOTE: ITEM_STATS[0] is kept around for item moving functions (ex: itemMove)
 # TODO: Make item moving functions work without ITEM_STATS[0] so it can be removed
-# TODO: Use DyeColor enum for dyes
 ITEM_STATS = GameStatsContainer('ITEM', {
     0: ItemStatsItem(
         name=" "
@@ -933,7 +916,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=150,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=5,
+        dyeColor=DyeColor.CORAL_PINK,
         description="Octopus ink gained from a rather pink octopus girl, this ink serves as a very rare and valuable hair dye. Should you use it, your hair will turn a coral pink color, if you have hair."
     ),
     Item.EGG_JELLY: ItemStatsItem(
@@ -968,7 +951,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=2,
+        dyeColor=DyeColor.BLONDE,
         description="A dye made from mashed grain, this will turn your hair blonde in color when used, if you have hair, or it can be sold for a decent sum."
     ),
     Item.PUSS_JUICE: ItemStatsItem(
@@ -1129,7 +1112,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=75,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=6,
+        dyeColor=DyeColor.AUBURN,
         description="A dark reddish color, this dye will turn your hair auburn when used, if you have hair"
     ),
     Item.BROWN_DYE: DyeItemStatsItem(
@@ -1138,7 +1121,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=30,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=7,
+        dyeColor=DyeColor.BROWN,
         description="A simple brownish, this dye will turn your hair brown when used, if you have hair"
     ),
     Item.GREY_DYE: DyeItemStatsItem(
@@ -1147,7 +1130,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=45,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=8,
+        dyeColor=DyeColor.GREY,
         description="A shade, this dye will turn your hair grey when used, if you have hair"
     ),
     Item.WHITE_DYE: DyeItemStatsItem(
@@ -1156,7 +1139,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=100,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=9,
+        dyeColor=DyeColor.WHITE,
         description="Lacking any color, this dye will turn your hair pure white when used, if you have hair"
     ),
     Item.SNUGGLE_BALL: ItemStatsItem(
@@ -1447,7 +1430,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=20,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=1,
+        dyeColor=DyeColor.BLACK,
         description="This will turn your hair black in color when used, if you have hair."
     ),
     Item.BABY_FREE: ItemStatsItem(
@@ -1492,7 +1475,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=150,
         stackMax=5,
         useAction=ItemUseAction.CONSUME | ItemUseAction.DYE,
-        dyeColor=3,
+        dyeColor=DyeColor.RED,
         description="This will turn your hair red in color when used, if you have hair."
     ),
     Item.S_BABY_FREE: ItemStatsItem(
@@ -1828,6 +1811,7 @@ class ClothesStatsItem(GenericStatsItem):
         return self.get('pullUDBottom')
 
 
+# TODO: Use Flags for slot to remove ClothesSlot.Either
 CLOTHES_STATS = GameStatsContainer('CLOTHES', {
     Clothes.TATTERED_SHREDS: ClothesStatsItem(
         name="Tattered Shreds",
@@ -4648,13 +4632,15 @@ class WikiPages:
             def legDesc(*args):
                 return "[Leg Description]"
 
-        stats = f"\n\n<u>Stats</u>\nValue: {ItemItem.value}\nstackMax: {ItemItem.stackMax}\nfoodValue: {ItemItem.foodValue}\nisUsable: {ItemItem.isUsable}\nisConsumable: {ItemItem.isConsumable}\nuseHidesPage: {ItemItem.useHidesPage}"
+        stats = f"\n\n<u>Stats</u>\nValue: {ItemItem.value}\nstackMax: {ItemItem.stackMax}\nfoodValue: {ItemItem.foodValue}"
         if isinstance(ItemItem, DyeItemStatsItem):
             stats += f'\ndyeColor: {DYE_COLOR_NAMES[ItemItem.dyeColor]}({ItemItem.dyeColor})'
 
         recipeID = WikiPages._ItemPage_GetRecipe(ID)
         if recipeID is not None:
             stats += f'\nRecipe: {WikiPages.getRecipeTag(recipeID)}'
+
+        stats += f'\n\n<u>Flags</u>\nUse: {bool(ItemItem.useAction & ItemUseAction.USE)}\nConsume: {bool(ItemItem.useAction & ItemUseAction.CONSUME)}\nDye: {bool(ItemItem.useAction & ItemUseAction.DYE)}'
 
         # Dynamic Descriptions
         if ID == Item.SNUGGLE_BALL:
@@ -14272,7 +14258,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             def doListen():
                                 self.doShop()
                             self.doListen = doListen
-                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.isConsumable):
+                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.useAction & ItemUseAction.CONSUME):
                             self.outputMainText(f"Sorry, but you cannot buy {self.buyItem.name} if you already have one. Please choose something else.", True)
                             self.doNext()
 
@@ -14510,7 +14496,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             def doListen():
                                 self.doApothecary()
                             self.doListen = doListen
-                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.isConsumable):
+                        elif (self.bag.hasItem(self.buyID) and not self.buyItem.useAction & ItemUseAction.CONSUME):
                             self.outputMainText(f"Sorry, but you cannot buy {self.buyItem.name} if you already have one. Please choose something else.", True)
                             self.doNext()
 
