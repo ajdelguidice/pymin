@@ -8503,9 +8503,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.button8.visible = False
 
         pageOffset = (self.choicePage * 9 - 9)
-        for i in range(9):
-            choiceListItem = tempArray[i + pageOffset]
-            buttonNumber = RANGE9_BUTTON_MAP[i]
+        for buttonNumber in RANGE9_BUTTON_MAP:
+            choiceListItem = tempArray[Utils.getChoiceListIndex(buttonNumber, self.choicePage)]
             button = getattr(self, f'button{buttonNumber}')
             if choiceListItem:
                 button.visible = True
@@ -8523,10 +8522,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choiceListResult[0] = ''
             self.choiceListResult[1] = -1
         else:
-            # TODO: Use REVERSE_RANGE9_BUTTON_MAP and Utils.getChoiceListIndex here
-            tempInt = self.buttonChoice - (1 + Math.floor(self.buttonChoice / 4))
-            self.choiceListResult[0] = choiceArray[tempInt + (self.choicePage * 9 - 9)]
-            self.choiceListResult[1] = tempInt + (self.choicePage * 9 - 9)
+            index = Utils.getChoiceListIndex(self.buttonChoice, self.choicePage)
+            self.choiceListResult[0] = choiceArray[index]
+            self.choiceListResult[1] = index
         if self.buttonChoice == 4:
             if (self.choicePage > 1):
                 self.choicePage -= 1
@@ -25046,9 +25044,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         else:
             self.button4.visible = False
             self.button8.visible = False
-        for index in range(9):
-            button = getattr(self, f'button{RANGE9_BUTTON_MAP[index]}')
-            ability = self.specialAbilityArray[index + (self.choicePage * 9 - 9)]
+        for buttonNum in RANGE9_BUTTON_MAP:
+            button = getattr(self, f'button{buttonNum}')
+            ability = self.specialAbilityArray[Utils.getChoiceListIndex(buttonNum, self.choicePage)]
             if (ability):
                 button.visible = True
                 button.enabled = True
@@ -25059,24 +25057,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.displayMainText()
 
         def doListen():
-            if self.buttonChoice == 4:
-                if (self.choicePage > 1):
-                    self.choicePage -= 1
-                else:
-                    self.choicePage = Math.ceil(self.specialAbilityArray.length / 9)
-                self.displaySpecialAbility()
-            elif self.buttonChoice == 8:
-                if (self.choicePage < Math.ceil(self.specialAbilityArray.length / 9)):
-                    self.choicePage += 1
-                else:
-                    self.choicePage = 1
-                self.displaySpecialAbility()
-            elif self.buttonChoice == 12:
+            self._choiceListSelect(self.specialAbilityArray)
+            if self.buttonChoice == 12:
                 self.showPage(False)
                 self.doReturn()
-            else:
+            elif self.buttonChoice not in {4, 8}:
                 self.showPage(False)
-                self.specialAbilityUse(self.specialAbilityArray[Utils.getChoiceListIndex(self.buttonChoice, self.choicePage)])
+                self.specialAbilityUse(self.choiceListResult[0])
         self.doListen = doListen
 
     def doSpecialAbility(self):
