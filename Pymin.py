@@ -524,6 +524,10 @@ class ItemStatsItem(GenericStatsItem):
     def useHidesPage(self):
         return self.get('useHidesPage', True)
 
+    @property
+    def isMagicItem(self):
+        return self.get('isMagicItem', False)
+
 
 class DyeItemStatsItem(ItemStatsItem):
     @property
@@ -534,6 +538,7 @@ class DyeItemStatsItem(ItemStatsItem):
 # TODO: isUsable and isConsumable are mutually exclusive. See if they can be combined into one property
 # NOTE: ITEM_STATS[0] is kept around for item moving functions (ex: itemMove)
 # TODO: Make item moving functions work without ITEM_STATS[0] so it can be removed
+# TODO: UseHidesPage only seems to apply to non-usable items. If that is the case, remove useHidesPage and just use isUsable or isConsumable instead
 ITEM_STATS = GameStatsContainer('ITEM', {
     0: ItemStatsItem(
         name=" "
@@ -565,6 +570,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Harkening back to supposed Lupan ancestry, as long as this item remains in your bag, your hands will change into clawed paws that will help hold down your foes, just like the wolves of the forest.\n\nAlthough, in your case, it just gives you a bonus to Rape attempts..."
     ),
     Item.IMB_SHOES: ItemStatsItem(
@@ -573,6 +579,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         value=50,
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Crafted by the Equans of Firmshaft, these horseshoes help improve your running capabilities as long as they're in your bag. And they'll turn your feet into hooves."
     ),
     Item.DRY_SAND: ItemStatsItem(
@@ -781,6 +788,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Lila's Gift",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="A small charm given to you by the young felin girl in Siz'Calit, it seems to be pretty decoration made from flowers and leaves and some other cute little things. However, as you hold it, you notice it makes you wetter down under... This might have been the reason the girl was so wet to begin with, or maybe her extreme wetness for such a young age rubbed off onto her charm? Either way, as long as you carry it, you'll be wetter than usual. And you seem much more sensitive than usual...\n\nWarning: You cannot regain this item should you lose it."
     ),
     Item.MILK_C_POIS: ItemStatsItem(
@@ -906,6 +914,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Malon's Pendant",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Given to you by Malon from the Dairy Farm, this gift of admiration seems to have been a keepsake of hers since she was a child and has imbued by her long-time love of animals and rather bovine qualities. As long as you hold onto it, everything is a bit more consensual towards being 'raped', be a bit more lenient to you running away, and all milk products heal you slightly more than usual.\n\nWarning: You cannot regain this item should you lose it."
     ),
     Item.PINK_INK: DyeItemStatsItem(
@@ -1049,6 +1058,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Flying Carpet",
         stackMax=1,
         isUsable=True,
+        isMagicItem=True,
         description="Borrowed from Silandrias, this flying carpet can take you on a magical ride to see a whole new world. However, it can only take you to towns you have already found, since you wouldn't know how to guide it someplace you haven't been, so the whole 'new' aspect is rather moot. But it is still quite convenient!\n\nYou cannot activate the flying carpet in amidst the heat of battle or amidst the heat of masturbation."
     ),
     Item.A_GRAV_ROCK: ItemStatsItem(
@@ -1056,6 +1066,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Anti-Gravity Rock",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description=lambda player: f"Borrowed from Silandrias, this small rock, more of a pebble really, just kind of floats there and defies gravity. Yet, as you carry it, even you seem to defy gravity to a degree. You feel much lighter on your {player.legDesc(10)} and your carry capacity increases by a whole 75! '75 what', you have no idea, but it's a big number so it's got to be good, right?"
     ),
     Item.REIN_CHARM: ItemStatsItem(
@@ -1063,6 +1074,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Reindeer Charm",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Borrowed from Silandrias, this sapphire charm is carved into the shape of a reindeer's head, with large antlers. Carrying it imbues you with the essence of a reindeer mother, providing you with a nice set of antlers and a matching deer-butt, as well as speeding up your pregnancies and increasing your minimum lust, urging you to give birth to plenty of children."
     ),
     Item.FELL_ROD: ItemStatsItem(
@@ -1070,6 +1082,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Fellatio Rod",
         stackMax=1,
         isUsable=True,
+        isMagicItem=True,
         description="Borrowed from Silandrias, this rather phallic rod is actually a weapon. When the base is pointed at the target, you can siphon out some of their life force by placing your lips around the bulbous end of the rod and gently sucking. If you're very skilled, you can make the weapon perform even stronger. It even ignores their natural resistance to physical attacks."
     ),
     Item.RECEPT_BELL: ItemStatsItem(
@@ -1077,6 +1090,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Reception Bell",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Borrowed from Silandrias, this small cowbell is worn around the neck and makes one more receptive to outside influences. In other words, the wearer gains 50% more SexP than usual *ding*. They also tend to be 30% more susceptible to blood-changes though... *dong*"
     ),
     Item.DEWY_GIFT: ItemStatsItem(
@@ -1084,6 +1098,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Lila's Dewy Gift",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="Originally given to you by Lila, dew drops have started forming on and falling from the leaves and flowers constantly, ever since it became more 'infused' with your relationship with Lila. As long as you hold it, you're sexual lubrication flows much more and makes you quite sensitive. It even feels warm to the touch, a warmth that sometimes may spread to you...\n\nWarning: You cannot regain this item should you lose it."
     ),
     Item.SQU_CHEESE: ItemStatsItem(
@@ -1209,6 +1224,7 @@ ITEM_STATS = GameStatsContainer('ITEM', {
         longName="Malon's Milky Pendant",
         stackMax=1,
         useHidesPage=False,
+        isMagicItem=True,
         description="This is the pendant Malon had given you, except now infused with a sort of milky complexion that ensures you'll always share her milky tendancies as long as you hold it, supporting your relationship as a couple of drippy cows~ It still seems to retain all the properties it had before as well."
     ),
     Item.BUG_EGG: ItemStatsItem(
@@ -4190,8 +4206,8 @@ class PlayerItemContainer:
         return ID in self.items
 
     def hasMagicItem(self) -> bool:  # checkMagicItem
-        for i in {Item.ANC_CLAWS, Item.IMB_SHOES, Item.LILAS_GIFT, Item.LON_PENDANT, Item.FLYING_CARP, Item.A_GRAV_ROCK, Item.REIN_CHARM, Item.FELL_ROD, Item.RECEPT_BELL, Item.DEWY_GIFT, Item.MILKY_PEND}:
-            if self.hasItem(i):
+        for i in each(self._items):
+            if ITEM_STATS[i].isMagicItem:
                 return True
         return False
 
