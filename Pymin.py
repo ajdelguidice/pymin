@@ -74,6 +74,17 @@ VALID_SAVE_FORMATS = ('.xml', '.toml', '.sol', '.nim')
 
 
 RANGE9_BUTTON_MAP = (1, 2, 3, 5, 6, 7, 9, 10, 11)
+REVERSE_RANGE9_BUTTON_MAP = frozendict({
+    1: 0,
+    2: 1,
+    3: 2,
+    5: 3,
+    6: 4,
+    7: 5,
+    9: 6,
+    10: 7,
+    11: 8
+})
 
 # Maps choicePage, buttonNum to a bag slot
 BAG_BUTTON_MAP = frozendict({
@@ -3135,6 +3146,9 @@ class Utils:
 
     def hexColorFromThemeNumber(theme) -> str:
         return ('#FFFFFF', '#000000', '#EF7DB6', '#29705C', '#4248A6', '#721717')[theme]
+
+    def getChoiceListIndex(buttonNum: int, page: int):
+        return REVERSE_RANGE9_BUTTON_MAP[buttonNum] + (page * 9 - 9)
 
 
 class Grammar:
@@ -8509,6 +8523,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choiceListResult[0] = ''
             self.choiceListResult[1] = -1
         else:
+            # TODO: Use REVERSE_RANGE9_BUTTON_MAP and Utils.getChoiceListIndex here
             tempInt = self.buttonChoice - (1 + Math.floor(self.buttonChoice / 4))
             self.choiceListResult[0] = choiceArray[tempInt + (self.choicePage * 9 - 9)]
             self.choiceListResult[1] = tempInt + (self.choicePage * 9 - 9)
@@ -24899,7 +24914,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
             # Use Special Ability
             elif self.buttonChoice == 7:
-                self.doSpecialAbility(1)
+                self.doSpecialAbility()
 
             # Rape
             elif self.buttonChoice == 9:
@@ -25015,101 +25030,77 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doeHP(-dmg)
             self.doHP(dmg)
 
-    def doSpecialAbility(self, more: int):
-        # TODO: See this can be simplified
-        buttonlist = ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
-        self.choicePage = more
+    def displaySpecialAbility(self):
+        self.doMainText("Which special ability would you like to use?", True)
         self.showPage(True, "Spc Abilities")
-        self.fp1 = more
-        tempDict = {12: "Return"}
-        self.specialAbilityArray.clear()
-        if (self.skunkAffinity >= 40):
-            self.specialAbilityArray.push(1)
-        if (self.specialAbilityArray.length):
-            self.doMainText("Which special ability would you like to use?", True)
-        else:
-            self.doMainText("Your do not currently have any special abilities that you can use.", True)
+        self.button12.visible = True
+        self.button12.enabled = True
+        self.button12.text = "Return"
         if (self.specialAbilityArray.length > 9):
-            tempDict.update({4: "<<", 8: ">>"})
-        if (self.specialAbilityArray[0 + (more * 9 - 9)]):
-            buttonlist[1] = 1
-            tempDict[1] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[0 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[0 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[1 + (more * 9 - 9)]):
-            buttonlist[2] = 1
-            tempDict[2] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[1 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[1 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[2 + (more * 9 - 9)]):
-            buttonlist[3] = 1
-            tempDict[3] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[2 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[2 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[3 + (more * 9 - 9)]):
-            buttonlist[5] = 1
-            tempDict[5] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[3 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[3 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[4 + (more * 9 - 9)]):
-            buttonlist[6] = 1
-            tempDict[6] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[4 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[4 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[5 + (more * 9 - 9)]):
-            buttonlist[7] = 1
-            tempDict[7] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[5 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[5 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[6 + (more * 9 - 9)]):
-            buttonlist[9] = 1
-            tempDict[9] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[6 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[6 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[7 + (more * 9 - 9)]):
-            buttonlist[10] = 1
-            tempDict[10] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[7 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[7 + (more * 9 - 9)]].description)
-        if (self.specialAbilityArray[8 + (more * 9 - 9)]):
-            buttonlist[11] = 1
-            tempDict[11] = SPECIAL_ABILITY_STATS[self.specialAbilityArray[8 + (more * 9 - 9)]].name
-            self.doMainText(SPECIAL_ABILITY_STATS[self.specialAbilityArray[8 + (more * 9 - 9)]].description)
+            self.button4.visible = True
+            self.button4.enabled = True
+            self.button4.text = "<<"
+            self.button8.visible = True
+            self.button8.enabled = True
+            self.button8.text = ">>"
+        else:
+            self.button4.visible = False
+            self.button8.visible = False
+        for index in range(9):
+            button = getattr(self, f'button{RANGE9_BUTTON_MAP[index]}')
+            ability = self.specialAbilityArray[index + (self.choicePage * 9 - 9)]
+            if (ability):
+                button.visible = True
+                button.enabled = True
+                button.text = SPECIAL_ABILITY_STATS[ability].name
+                self.doMainText(SPECIAL_ABILITY_STATS[ability].description)
+            else:
+                button.visible = False
         self.displayMainText()
-        self.showButtons(buttonlist)
-        self.doButtonChoices(tempDict)
 
         def doListen():
-            if self.buttonChoice == 1:
-                self.specialAbilityUse(self.specialAbilityArray[0 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 2:
-                self.specialAbilityUse(self.specialAbilityArray[1 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 3:
-                self.specialAbilityUse(self.specialAbilityArray[2 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 5:
-                self.specialAbilityUse(self.specialAbilityArray[3 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 6:
-                self.specialAbilityUse(self.specialAbilityArray[4 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 7:
-                self.specialAbilityUse(self.specialAbilityArray[5 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 9:
-                self.specialAbilityUse(self.specialAbilityArray[6 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 10:
-                self.specialAbilityUse(self.specialAbilityArray[7 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 11:
-                self.specialAbilityUse(self.specialAbilityArray[8 + (self.fp1 * 9 - 9)])
-            elif self.buttonChoice == 4:
-                if (self.specialAbilityArray.length / 9 < self.fp1):
-                    self.doSpecialAbility(1)
+            if self.buttonChoice == 4:
+                if (self.choicePage > 1):
+                    self.choicePage -= 1
                 else:
-                    self.doSpecialAbility(self.fp1 + 1)
+                    self.choicePage = Math.ceil(self.specialAbilityArray.length / 9)
+                self.displaySpecialAbility()
             elif self.buttonChoice == 8:
-                if (self.fp1 == 1):
-                    self.doSpecialAbility(Math.floor(self.specialAbilityArray.length / 9))
+                if (self.choicePage < Math.ceil(self.specialAbilityArray.length / 9)):
+                    self.choicePage += 1
                 else:
-                    self.doSpecialAbility(self.fp1 - 1)
+                    self.choicePage = 1
+                self.displaySpecialAbility()
             elif self.buttonChoice == 12:
                 self.showPage(False)
                 self.doReturn()
+            else:
+                self.showPage(False)
+                self.specialAbilityUse(self.specialAbilityArray[Utils.getChoiceListIndex(self.buttonChoice, self.choicePage)])
         self.doListen = doListen
+
+    def doSpecialAbility(self):
+        self.choicePage = 1
+        self.specialAbilityArray.clear()
+        if (self.skunkAffinity >= 40):
+            self.specialAbilityArray.push(SpecialAbility.SKUNK_SPRAY)
+        if (self.specialAbilityArray.length):
+            self.displaySpecialAbility()
+        else:
+            self.outputMainText("Your do not currently have any special abilities that you can use.", True)
+            self.showButtons(ButtonList(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))
+            self.button12.text = "Return"
+
+            def doListen():
+                self.doReturn()
+            self.doListen = doListen
 
     def specialAbilityUse(self, ID: int):
         # Skunk Spray
-        if ID == 1:
+        self.outputMainText("", True)
+        if ID == SpecialAbility.SKUNK_SPRAY:
             dmg = Math.floor(10 + Utils.percent() / 10)
-            self.outputMainText(f"\n\nYou turn around and aim your {self.buttDesc()} butt at the {self.enemy.name} and spray out a foul odor. The {self.enemy.name} snorts and shakes, taking {dmg} damage.")
+            self.outputMainText(f"You turn around and aim your {self.buttDesc()} butt at the {self.enemy.name} and spray out a foul odor. The {self.enemy.name} snorts and shakes, taking {dmg} damage.")
             self.doeHP(-dmg)
             if (self.currentState == GameState.BATTLE):
                 if (Utils.percent() < 35):
