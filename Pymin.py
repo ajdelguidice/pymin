@@ -10412,7 +10412,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         tempDict = {4: "Other File", 8: which}
         if self.currentState != GameState.GAME_UNLOADED:
             tempDict[12] = "Return"
-        self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1), False)
+        self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
         self.doButtonChoices(tempDict)
         self.discardButton.visible = True
         self.discardButton.text = "Sort"
@@ -29886,14 +29886,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.levelPaneCoinColon.visible = False
         self.levelPaneCoinValue.visible = False
 
-    def showButtons(self, buttons: ButtonList, hideDiscard: bool = True):
-        # TODO: Remove hideDiscard
+    def showButtons(self, buttons: ButtonList):
         '''
         Replacement function for viewButtonOutline
         '''
         self.bc()
-        if hideDiscard:
-            self.discardButton.visible = False
+        self.discardButton.visible = False
         for i in range(1, 13):
             button = getattr(self, f'button{i}')
             if buttons[i]:
