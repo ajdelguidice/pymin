@@ -28224,6 +28224,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def legChange(self, which: int):
         # TODO: Rearrange this to make more sense
+        if (self.legType == which):
+            # Nothing to do
+            return
+
         if (self.legType in TAUR_LEG_TYPES and which not in TAUR_LEG_TYPES):
             self.doMainText(f"\n\nA strange sensation envelopes your tauric half. Things pop and grow tight as the backside shrinks, your back legs dwindling down into your rear crotch while your secondary chest shrivels and your spine shortens up. The entirety of your tauric half shrinks back to your primary body, leaving you to fall back onto your {self.buttDesc()} ass while your crotch shifts forward to nestle between your front legs.")
             if (self.legType == LegType.COW_TAUR):
