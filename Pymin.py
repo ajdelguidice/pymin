@@ -451,6 +451,26 @@ class ItemUseAction(Flag):
     DYE = 4  # Item activates dyeThing
 
 
+class SkinType:
+    NONE = 0
+    SKIN = 1
+    FUR = 2
+    SCALES = 3
+    FEATHERS = 4
+    CHITIN = 5
+
+
+class LegType:
+    HUMAN_FEET = 0
+    DIGITGRADE_PAWS = 1
+    HOOVES = 2
+    COW_TAUR = 1001
+    HUMAN_TAUR = 1002
+
+
+TAUR_LEG_TYPES = {LegType.COW_TAUR, LegType.HUMAN_TAUR}
+
+
 class IDErrorObject:
     def __init__(self, name, ID):
         self.name = name
@@ -3203,15 +3223,15 @@ class Grammar:
         return f"RACE NAME ERROR {ID}"
 
     def racePrettyName(ID: int) -> str:
-        if ID == 1:
+        if ID == Race.HUMAN:
             return "Human"
-        if ID == 2:
+        if ID == Race.HORSE:
             return "Equan"
-        if ID == 3:
+        if ID == Race.WOLF:
             return "Lupan"
-        if ID == 4:
+        if ID == Race.CAT:
             return "Felin"
-        if ID == 6:
+        if ID == Race.LIZARD:
             return "Lizan"
         return f"RACE PRETTY NAME ERROR {ID}"
 
@@ -3247,6 +3267,9 @@ class Grammar:
             return 'Cave Descent'
 
         return None
+
+    def dyeColor(ID: DyeColor):
+        return DYE_COLOR_NAMES.get(ID, f"DYE COLOR ERROR {ID}")
 
 
 class DirUtils:
@@ -7498,16 +7521,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # self.hips = 0
         # self.butt = 0
         # self.tallness = 0
-        # self.skinType = 0
+        # self.skinType = SkinType.NONE
         # self.tail = 0
         # self.ears = 0
         # self.hair = Hairstyle.NONE
         # self.hairLength = 0
-        # self.hairColor = 0
-        # self.legType = 0
+        # self.hairColor = DyeColor.NONE
+        # self.legType = LegType.HUMAN_FEET
         # self.wings = 0
         # self.faceType = 0
-        # self.skinColor = 0
+        # self.skinColor = DyeColor.NONE
         # self.nipType = 0
 
         # Body modifiers
@@ -8432,7 +8455,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.button4.visible = False
             self.button8.visible = False
 
-        pageOffset = (self.choicePage * 9 - 9)
         for buttonNumber in RANGE9_BUTTON_MAP:
             choiceListItem = tempArray[Utils.getChoiceListIndex(buttonNumber, self.choicePage)]
             button = getattr(self, f'button{buttonNumber}')
@@ -9239,16 +9261,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.hips = 0
                 self.butt = 0
                 self.tallness = 0
-                self.skinType = 0
+                self.skinType = SkinType.NONE
                 self.tail = 0
                 self.ears = 0
                 self.hair = Hairstyle.NONE
                 self.hairLength = 0
-                self.hairColor = 0
-                self.legType = 0
+                self.hairColor = DyeColor.NONE
+                self.legType = LegType.HUMAN_FEET
                 self.wings = 0
                 self.faceType = 0
-                self.skinColor = 0
+                self.skinColor = DyeColor.NONE
                 self.cockTotal = 0
                 self.humanCocks = 0
                 self.horseCocks = 0
@@ -9618,7 +9640,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempStr += Utils.applyBackspace(f", and a {self.tailDesc(True)} tail swishing upon your backside")
         if (self.skunkAffinity >= 40):
             tempStr += ". A rather alluring scent constant lingers from your rump, sweet and pleasant, but with the potential for something far worse"
-            if (self.skinType == 2):
+            if (self.skinType == SkinType.FUR):
                 tempStr += ". Your fur also sports two stripes that connect at your brow and runs over your head down to the scented area"
                 if (self.tail == 11):
                     tempStr += " where they connect to the stripes on your tail"
@@ -9629,18 +9651,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempStr += " Soft padding protects the palms of your hands, making them look much like paws, your nails being sharp claws."
         elif (self.dominant == Race.BIRD):
             tempStr += " Pointy talons grow from the tips of your fingers, more menacing than normal nails but not useful enough to be a threat."
-        if (self.legType >= 1000):
+        if (self.legType in TAUR_LEG_TYPES):
             tempStr += f" From your waist down extends an almost second body, complete with a second belly and set of legs, standing on four {self.legDesc(10)}. 'Taur' tends to be the term for such a being, with your crotch and rump far back at the end of the continued body."
-            if self.legType == 1001:
+            if self.legType == LegType.COW_TAUR:
                 tempStr += " This second body is covered in white fur with large black patches, and your ass is squared off a bit from the bulky back hips."
-            elif self.legType == 1002:
+            elif self.legType == LegType.HUMAN_TAUR:
                 tempStr += f" This second body matches the {self.skinDesc()} of your upper half, with a thin and lithe torso, looking somewhat like a humans and not exactly made for riding but makes up for the frailness with plantigrade feet that easily support yourself, even though they aren't the speediest."
         # TODO: Add other foot types here
-        if (self.bag.hasItem(Item.IMB_SHOES) or self.legType in {2, 1001}):
+        if (self.bag.hasItem(Item.IMB_SHOES) or self.legType in {LegType.HOOVES, LegType.COW_TAUR}):
             tempStr += " Keratin extends from your combined toes like hooves, your ankle angled upward and high up like a second backwards knee, making you walk on the tips of your hooved toes with a clap against the ground every step."
-        elif (self.legType == 1):
+        elif (self.legType == LegType.DIGITGRADE_PAWS):
             tempStr += " Your ankles elongated and lithe, the front of your feet are large wide paws that help balance you as you walk digitigrade, your steps nothing but a soft and gentle patter against the ground."
-        elif (self.skinType == 5 and self.legDesc(10) == "feet"):
+        elif (self.skinType == SkinType.CHITIN and self.legDesc(10) == "feet"):
             tempStr += " Chitin extends further past your heels, making you stand higher and balancing more on your toes."
         if (self.bag.hasItem(Item.REIN_CHARM)):
             tempStr += f" Your {self.buttDesc()} butt also looks a bit tighter for its size with the {self.skinDesc()} around it a lighter color than the rest, acting like a bullseye to your nethers. Below, the bone structure of your {self.legDesc(2)} is also fairly lithe, causing you to step with a graceful swagger and wave your {self.hipDesc()} hips erotically with every footfall."
@@ -9658,7 +9680,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempStr += f"while you defend yourself with a {ITEM_STATS[self.weapon].name} as your weapon."
         if (self.lilaWetStatus > 0 and self.attireBot in {Clothes.DIAPER, Clothes.POOFY_DIAPER}):
             tempStr += f" Although, your {self.clothesBottom()} doesn't do much to stem your squishy flow of slick fluids, just like a certain little felin girl."
-        if (self.legType >= 1000):
+        if (self.legType in TAUR_LEG_TYPES):
             if False and mainobject.internalBallsEffectBelly and not self.showBalls:
                 tempBellySize = Utils.decGet(self.tallness * 0.75 + self.pregnancyTime / 10 + self.vagBellyMod / 8 + self.bellyMod / 10 + self.ballSize * 0.9 / 5, 1)
             else:
@@ -9715,7 +9737,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 elif self.milkEngorgementLevel == 3:
                     tempStr += " The mounds beneath your nipples stand more perk than ever, despite feeling so heavy; so stuffed with milk that they're fairly hard."
         if (self.udders):
-            if (self.legType == 1001):
+            if (self.legType == LegType.COW_TAUR):
                 tempStr += f"\n\nJust behind your tauric belly, squishing between your rear legs, hangs a {self.udderDesc()} udder "
             elif (self.cowAffinity >= 55):
                 tempStr += f"\n\nJust below your belly hangs a {self.udderDesc()} udder "
@@ -10952,7 +10974,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.dominant = Race.HORSE
                 self.tail = 2
                 self.ears = 2
-                self.skinType = 2
+                self.skinType = SkinType.FUR
                 self.faceType = 20
                 self.strength = 17
                 self.mentality = 15
@@ -10960,7 +10982,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.sensitivity = 15
                 self.tallness += 4
                 if mainobject.correctBeastRaceFeet:
-                    self.legType = 2
+                    self.legType = LegType.HOOVES
                     self.runMod += 10
                     self.carryMod -= 10
             elif self.buttonChoice == 3:
@@ -10973,7 +10995,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.dominant = Race.WOLF
                 self.tail = 3
                 self.ears = 3
-                self.skinType = 2
+                self.skinType = SkinType.FUR
                 self.faceType = 30
                 self.strength = 17
                 self.mentality = 17
@@ -10981,7 +11003,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.sensitivity = 15
                 self.tallness -= 2
                 if mainobject.correctBeastRaceFeet:
-                    self.legType = 1
+                    self.legType = LegType.DIGITGRADE_PAWS
                     self.runMod += 10
                     self.carryMod -= 10
             elif self.buttonChoice == 6:
@@ -10992,7 +11014,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.humanAffinity = 50
                 self.dominant = Race.HUMAN
                 self.ears = 1
-                self.skinType = 1
+                self.skinType = SkinType.SKIN
                 self.faceType = 10
                 self.strength = 15
                 self.mentality = 17
@@ -11010,7 +11032,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.boobTotal = 6
                 self.tail = 4
                 self.ears = 4
-                self.skinType = 2
+                self.skinType = SkinType.FUR
                 self.faceType = 40
                 self.strength = 15
                 self.mentality = 15
@@ -11018,7 +11040,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.sensitivity = 17
                 self.tallness -= 3
                 if mainobject.correctBeastRaceFeet:
-                    self.legType = 1
+                    self.legType = LegType.DIGITGRADE_PAWS
                     self.runMod += 10
                     self.carryMod -= 10
             elif self.buttonChoice == 11:
@@ -11032,7 +11054,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.eggMaxTime = 36
                 self.tail = 6
                 self.ears = 6
-                self.skinType = 3
+                self.skinType = SkinType.SCALES
                 self.faceType = 60
                 self.strength = 17
                 self.mentality = 16
@@ -11873,7 +11895,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.button10.text = "Oviasis"
 
                 def doListen():
-                    self.doMainText(f"Are you sure that you want to travel to ", True)
+                    self.doMainText("Are you sure that you want to travel to ", True)
                     if self.buttonChoice == 1:
                         gotoZone = Zone.TIEDEN
                     elif self.buttonChoice == 3:
@@ -12833,7 +12855,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doMainText("Taking a swig of the sweet-smelling stuff, you feel it tingle all the way down your throat and spread throughout your body from the inside.", True)
             self.doLust(10, 0)
             self.stats(0, 0, 1, 0)
-            if (self.skinType == 2):
+            if (self.skinType == SkinType.FUR):
                 self.doMainText(" You then proceed to lick as much of your fur as possible, making it look sleek and shiny")
                 self.stats(0, 0, 0, 1)
             self.displayMainText()
@@ -12843,7 +12865,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (self.bodyOil <= 0):
                 self.enticeMod += 5
             self.bodyOil = 5
-            if (self.skinType == 1 or self.skinType == 3):
+            if (self.skinType == SkinType.SKIN or self.skinType == SkinType.SCALES):
                 self.doMainText(f" It also makes your {self.skinDesc()} feel so good to the touch~")
                 self.stats(0, 0, 0, 1)
             self.displayMainText()
@@ -13194,9 +13216,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doEnd()
         elif ID == Item.TOO_HUMAN:
             self.doMainText("You drink down the potion. You immediately begin to feel very odd...", True)
-            if (self.legType != 1002):
+            if (self.legType != LegType.HUMAN_TAUR):
                 self.humanTaurAffinity = 100
-                self.legChange(1002)
+                self.legChange(LegType.HUMAN_TAUR)
                 self.doMainText("\n\nFor a normal human, having a second body would -technically- be more human than a human. Though you can see why it was a failure...")
             else:
                 self.doMainText("\n\nBut the feeling passes as nothing happens.")
@@ -13204,9 +13226,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doEnd()
         elif ID == Item.TAINTED_POT:
             self.doMainText("You drink down the potion. You immediately begin to feel very odd...", True)
-            if (self.legType != 1001):
+            if (self.legType != LegType.COW_TAUR):
                 self.cowTaurAffinity = 100
-                self.legChange(1001)
+                self.legChange(LegType.COW_TAUR)
                 self.doMainText("\n\nIt's probably best that alchemist didn't sell it to others...")
             else:
                 self.doMainText("\n\nBut the feeling passes as nothing happens.")
@@ -14595,7 +14617,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     # TODO: Move out of game class
     def hairC(self) -> str:
-        return DYE_COLOR_NAMES.get(self.hairColor, f"HAIR COLOR ERROR {self.hairColor}")
+        return Grammar.dyeColor(self.hairColor)
 
     # TODO: Move out of game class
     def hairL(self) -> str:
@@ -15712,7 +15734,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.doMainText("His balls under your chin feel like heaven as t")
                 self.doMainText("he Lizan taps his hips into your face over and over, the sensation of taking two cocks into your gaping mouth making you feel so debased and yet so powerful as you manipulate his arousal with a few flicks of your tongue. Your eyes look up and you watch your client’s face indulgently as he loses himself to his passions.\n\nBehind you the Lizan at your rump shoves himself into your ass with a single powerful stroke of his pelvis, the two cocks fighting against each other as they slither into your tight hole. He seems to shudder, as though this is his first time having someone from behind, but then he begins to hump you in earnest. With only a grunt for a warning, almost like a machine, he lets loose long pent up sexual frustration in quick, bursts. His cocks may be thin individually, but as both piston in and out at the same time the dual sensations are enough to reach up into the special place inside of you that makes your ")
-                if (self.skinType == 2):
+                if (self.skinType == SkinType.FUR):
                     self.doMainText("fur stand up as he fucks you with furious humps of his hips.")
                 else:
                     self.doMainText(f"{self.skinDesc()} tingle as he pounds into your anal vent with growing force.")
@@ -19616,7 +19638,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                                         def doListen():
                                             self.doMainText("You sit down on the plush carpet with Lila. Mommy takes another swig and instantly begins to assault you with her own tongue.", True)
-                                            if (self.skinType == 2):
+                                            if (self.skinType == SkinType.FUR):
                                                 self.doMainText(" The stuff feels nice on your fur, her rough tongue combing it in nicely. You can feel yourself glisten with a healthier coat, in a rather tingly and giddy kind of way.")
                                                 self.stats(0, 0, 1, 1)
                                             else:
@@ -21640,7 +21662,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif chance == 6:
             if (self.hour > 8 and self.hour <= 20):
                 self.doMainText("The hot sun beating down upon the arid sand is nearly stifling.", True)
-                if (self.skinType == 3):
+                if (self.skinType == SkinType.SCALES):
                     self.doMainText(" However, your scaley exterior was made to protect you from such circumstances, conserving your moisture and reflecting much of the rays to prevent you from getting too hot.")
                 elif (self.bodyOil > 0):
                     self.doMainText(" However, the oil that covers your body reflects most of the bad rays and helps retain some of your moisture, preventing you from becoming too hot.")
@@ -21659,7 +21681,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doHP(-Math.floor((30 + Math.floor(self.str / 2) + self.HPMod) / 6))
             else:
                 self.doMainText("The desert night with the dry air is bitterly cold.", True)
-                if (self.skinType == 2):
+                if (self.skinType == SkinType.FUR):
                     self.doMainText(" However, your coat of fur helps insulate you, keeping you plenty warm.")
                 elif (self.attireTop == Clothes.LATEX_SUIT):
                     self.doMainText(" However, the latex suit you wear helps insulate you, keeping you plenty warm.")
@@ -27242,7 +27264,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.bellyMod -= 20
         if (self.skunkAffinity + self.skunk >= 40 and self.skunkAffinity < 40):
             self.doMainText(f"\n\nYou feel your {self.buttDesc()} rump grow slightly larger. Then a strange scent fills your nose, casually rising from your backside. It... It doesn't stink at all like you would expect from the area, but rather smells quite pleasant. A nice, pleasing, and even somewhat alluring aroma.\n\nYou try to see if you can control this scent, pushing some glands inside you never noticed before. And sure enough, you manage to spray out a more concentrated mist. However, you immediately start gagging. It smells horrible... Not something you want to try normally, but rather reserve for more severe occassions.")
-            if (self.skinType == 2):
+            if (self.skinType == SkinType.FUR):
                 self.doMainText("\n\nAnd to accentuate the change further, two parallel stripes emerge in your fur, connecting together at your brow and rung over your head all the way down to your rump")
                 if (self.tail == 11):
                     self.doMainText(" where it connects to the stripes on your tail")
@@ -27251,7 +27273,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.butt += 2
         if (self.skunkAffinity + self.skunk < 40 and self.skunkAffinity >= 40):
             self.doMainText(f"\n\nYou feel your {self.buttDesc()} rump shrink slightly. The pleasant scent that exudes from it disappears, as well as the other scent you could produce.")
-            if (self.skinType == 2):
+            if (self.skinType == SkinType.FUR):
                 self.doMainText("\n\nThe twin stripes in your fur from your head to your rump also fade")
                 if (self.tail == 11):
                     self.doMainText(", though the ones on your tail remain")
@@ -27366,28 +27388,28 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             maxNonScale = Math.max(maxFur, maxSkin, maxFeather, maxChitin)
             maxNonFeather = Math.max(maxFur, maxScale, maxSkin, maxChitin)
             maxNonChitin = Math.max(maxFur, maxScale, maxSkin, maxFeather)
-            if (maxSkin > maxNonSkin + 35 and self.skinType != 1):
+            if (maxSkin > maxNonSkin + 35 and self.skinType != SkinType.SKIN):
                 self.doMainText(f"\n\nYour {self.skinDesc()} feels oddly cool. Looking at it, your {self.skinDesc()} shrinks into your skin, leaving you 'bald' all over. You feel a little naked as you get used to your bare skin.")
-                self.skinType = 1
-            if (maxFur > maxNonFur + 35 and self.skinType != 2):
+                self.skinType = SkinType.SKIN
+            if (maxFur > maxNonFur + 35 and self.skinType != SkinType.FUR):
                 self.doMainText(f"\n\nYour {self.skinDesc()} begins to itch all over as soft hairs begin to sprout in patches. Before you know it, your whole body is soon covered in a coat of fur.")
-                self.skinType = 2
+                self.skinType = SkinType.FUR
                 if (self.skunkAffinity >= 40):
                     self.doMainText(" The fur is mostly a single color, except for two parallel stripes that connect at your brow and run over your head and down your back to your rump")
                     if (self.tail == 11):
                         self.doMainText(" where it connects to the stripes on your tail")
                     self.doMainText(".")
-            if (maxScale > maxNonScale + 35 and self.skinType != 3):
+            if (maxScale > maxNonScale + 35 and self.skinType != SkinType.SCALES):
                 self.doMainText(f"\n\nYour {self.skinDesc()} begins to feel oddly dry, feeling somewhat flaky. Before you know it, your whole body feels soft and extremely smooth, covered in a thin layer of scales.")
-                self.skinType = 3
-            if (maxFeather > maxNonFeather + 35 and self.skinType != 4):
+                self.skinType = SkinType.SCALES
+            if (maxFeather > maxNonFeather + 35 and self.skinType != SkinType.FEATHERS):
                 self.doMainText(f"\n\nYour {self.skinDesc()} begins to tickle all over, tiny hair sprouting up all over and collecting into groups. Before you know it, you're rustling and fluffing up, sleeking back a layer of feathers.")
-                self.skinType = 4
-            if (maxChitin > maxNonChitin + 35 and self.skinType != 5):
+                self.skinType = SkinType.FEATHERS
+            if (maxChitin > maxNonChitin + 35 and self.skinType != SkinType.CHITIN):
                 self.doMainText(f"\n\nYour {self.skinDesc()} begins to feel stiff, as though it were getting harder. Before you know it, your whole body is covered with a layer of chitin, almost like full suit of segmented armor. However, unlike armor, this doesn't really afford you any protection, since you seem to have all the usual sensations through it like any other kind of skin.")
                 if (self.legDesc(10) == "feet"):
                     self.doMainText(" And more of the chitin extends from your heels, making you stand higher without actually being taller as you walk more on your toes.")
-                self.skinType = 5
+                self.skinType = SkinType.CHITIN
 
         # Face change
         self.hasMuzzle = False
@@ -27603,7 +27625,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (self.dominant == Race.SKUNK and self.skunkAffinity > secondTail + 10 and self.tail > 1 and self.tail != 11):
                 self.tail = 11
                 self.doMainText("\n\nYour tail begins to tingle. As you turn around, you watch as it poofs into a large, long, wide fluffy tail that curls up behind your back with the pointed tip gently sagging away from you. Two parrallel stripes run closely together from the tip of your tail, widening with the tail, and down to the base")
-                if (self.skinType == 2 and self.skunkAffinity >= 40):
+                if (self.skinType == SkinType.FUR and self.skunkAffinity >= 40):
                     self.doMainText(" where it meets up with the stripes of your fur")
                 self.doMainText(". Just like a skunk's.")
             if (self.dominant == Race.BUG and self.bugAffinity > secondTail + 10 and self.tail > 1 and self.tail != 12):
@@ -27796,16 +27818,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             legArray = legArray.concat(otherLegs)
             legArray.sort(16)
             secondLegs = legArray[-2]
-            if (bipedalHooves > secondLegs + 50 and self.legType != 2):
-                self.legChange(2)
-            if (bipedalDigiPaw > secondLegs + 50 and self.legType != 1):
-                self.legChange(1)
-            if (bipedal > secondLegs + 50 and self.legType != 0):
-                self.legChange(0)
-            if (self.cowTaurAffinity > secondLegs + 50 and self.legType != 1001):
-                self.legChange(1001)
-            if (self.humanTaurAffinity > secondLegs + 50 and self.legType != 1002):
-                self.legChange(1002)
+            if (bipedalHooves > secondLegs + 50 and self.legType != LegType.HOOVES):
+                self.legChange(LegType.HOOVES)
+            if (bipedalDigiPaw > secondLegs + 50 and self.legType != LegType.DIGITGRADE_PAWS):
+                self.legChange(LegType.DIGITGRADE_PAWS)
+            if (bipedal > secondLegs + 50 and self.legType != LegType.HUMAN_FEET):
+                self.legChange(LegType.HUMAN_FEET)
+            if (self.cowTaurAffinity > secondLegs + 50 and self.legType != LegType.COW_TAUR):
+                self.legChange(LegType.COW_TAUR)
+            if (self.humanTaurAffinity > secondLegs + 50 and self.legType != LegType.HUMAN_TAUR):
+                self.legChange(LegType.HUMAN_TAUR)
 
         # Nipples change
         if (not self.lockNipples):
@@ -28201,9 +28223,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.vagBellyMod = 0
 
     def legChange(self, which: int):
-        if (self.legType > 1000 and which < 1000):
+        # TODO: Rearrange this to make more sense
+        if (self.legType in TAUR_LEG_TYPES and which not in TAUR_LEG_TYPES):
             self.doMainText(f"\n\nA strange sensation envelopes your tauric half. Things pop and grow tight as the backside shrinks, your back legs dwindling down into your rear crotch while your secondary chest shrivels and your spine shortens up. The entirety of your tauric half shrinks back to your primary body, leaving you to fall back onto your {self.buttDesc()} ass while your crotch shifts forward to nestle between your front legs.")
-            if (self.legType == 1001):
+            if (self.legType == LegType.COW_TAUR):
                 self.doMainText(f" Your keratin hooves soften and elongate into bipedal feet, the black and white fur disappearing to match your {self.skinDesc()}.")
                 if (not self.udderCheck(2) and self.udders):
                     self.doMainText(" Your udder also shrinks away into nothing...")
@@ -28216,7 +28239,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.teatSize = 0
                 else:
                     self.doMainText(" Your udder is still there, though, hanging just below your belly, having slipped up through your legs just before your crotch came through.")
-            if (self.legType == 1002):
+            if (self.legType == LegType.HUMAN_TAUR):
                 if (self.tail == 1002):
                     self.doMainText(f" Your {self.tailDesc()} tail, also disappears with your extra half, no longer swishing above your backside.")
                     self.tail = 0
@@ -28224,22 +28247,22 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.carryMod -= 15
             self.doMainText("\n\nIt takes several minutes before you can manage to stand without the extra legs to square you off... It feels so strange, like a great weight has been lifted yet at the same time things feel heavier. It's going to take a bit of walking to get used to...")
             self.carryMod -= 100
-        if (self.legType != 0 and which == 0):
-            if (self.legType == 1):
+        if (self.legType != LegType.HUMAN_FEET and which == LegType.HUMAN_FEET):
+            if (self.legType == LegType.DIGITGRADE_PAWS):
                 self.doMainText("\n\nYour paws feel strange as they begin to narrow and shrink. You almost lose your balance and fall over, but your ankles touch against the floor, having grown away from your knees and forming heels. The space between your paws and ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
-            elif (self.legType == 2):
+            elif (self.legType == LegType.HOOVES):
                 self.doMainText("\n\nYour hooves feel strange as they begin to grow. You almost lose your balance and fall over, but your ankles touch against the floor, forming heels. The tip of your hooves start to break apart into toes. Your ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
-        if (self.legType != 1 and which == 1):
-            if (self.legType == 0):
+        if (self.legType != LegType.DIGITGRADE_PAWS and which == LegType.DIGITGRADE_PAWS):
+            if (self.legType == LegType.HUMAN_FEET):
                 self.doMainText("\n\nYour feet ache as your ankles lengthen and your lower-leg shortens. Your knees bend out to keep you balanced and you rise up onto your toes to stand digitigrade. Your toes also change to help, growing larger and rounder, with soft pads beneath, until the ends of your feet become a paws. ")
                 if mainobject.grammarFixes:
                     self.doMainText("Y")
                 else:
                     self.doMainText("Eventually, y")
                 self.doMainText("ou quickly learn to balance and walk with these paws on your digitigrade legs, feeling much lighter on your 'feet', though it's more difficult to carry as much weight on such agile things.")
-            if (self.legType == 2):
+            if (self.legType == LegType.HOOVES):
                 self.doMainText("\n\nYour hooves ache as your hooves start to separate into toes. As the toes grow larger, the bottoms of your hooves also change, growing soft pads. Your new paws are very soft and nice to walk on. Your capabilities don't seem to have been affected.")
-            if (self.legType >= 1000):
+            if (self.legType in TAUR_LEG_TYPES):
                 self.doMainText("\n\nBut then, your feet ache as your ankles lengthen and your lower-leg shortens. Your knees bend out to keep you balanced and you rise up onto your toes to stand digitigrade. Your toes also change to help, growing larger and rounder, with soft pads beneath, until the ends of your feet become a paws. ")
                 if mainobject.grammarFixes:
                     self.doMainText("Y")
@@ -28248,35 +28271,36 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doMainText("ou quickly learn to balance and walk with these paws on your digitigrade legs, feeling much lighter on your 'feet', though it's more difficult to carry as much weight on such agile things.")
             self.carryMod -= 10
             self.runMod += 10
-        if (self.legType == 1 and which != 1):
+        if (self.legType == LegType.DIGITGRADE_PAWS and which != LegType.DIGITGRADE_PAWS):
             self.carryMod += 10
             self.runMod -= 10
-        if (self.legType != 2 and which == 2):  # gain
+        if (self.legType != LegType.HOOVES and which == LegType.HOOVES):  # gain
             # TODO: These
-            if (self.legType == 0):
+            if (self.legType == LegType.HUMAN_FEET):
                 ...
-            if (self.legType == 1):
+            if (self.legType == LegType.DIGITGRADE_PAWS):
                 ...
-            if (self.legType == 1001):
+            if (self.legType == LegType.COW_TAUR):
                 ...
-            if (self.legType == 1002):
+            if (self.legType == LegType.HUMAN_TAUR):
                 ...
             self.carryMod -= 10
             self.runMod += 10
-        if (self.legType == 2 and which != 2):  # loose
+        if (self.legType == LegType.HOOVES and which != LegType.HOOVES):  # loose
             self.carryMod += 10
             self.runMod -= 10
-        if (self.legType < 1000 and which > 1000):
-            if (self.legType == 0 or self.legType == 1):
+        if (self.legType not in TAUR_LEG_TYPES and which in TAUR_LEG_TYPES):
+            if (self.legType == LegType.HUMAN_FEET or self.legType == LegType.DIGITGRADE_PAWS or self.legType == LegType.HOOVES):
                 self.doMainText(f"\n\nYour {self.hipDesc()} hips begin to ache as you feel something grow from them within your {self.clothesBottom()}. Not outward, however, but towards your backside. As your hands grasp them, you can feel your thickening pelvis split in two. Your {self.buttDesc()} rear moves away from your body as the second pelvis grows along your tailbone, your spine forming more vertebrae to extend further. You collapse to your knees while your ass tears through your {self.clothesBottom()}, taking your crotch away from your original legs with it. Bumps form from the new pelvis as two new limbs begin to grow from the sides of your crotch, a second set of legs that touch down upon the ground, making you stumble as they grow longer and turn your rump and crotch upwards to face straight out, as though you were bending over. Your insides feel even stranger as many of your internal organs shift around, doubling or expanding down in between your two sets of legs. More ribs sprout from the lengthening spine, forming a second chest cavity that guards the organs.\n\nIt takes a few minutes before your body finishes growing its second set of legs and nearly a complete second body. A tauric body. You falter a bit as you try to stand on all 4 of your legs, your arms helping pick you up from the ground but waving for balance as your original torso teeters on top. It's a very strange sensation as your mind adjusts to account for a second set of legs, working them in unison until you can walk while your second belly swings between them. Though you do feel like you can hold up much more with this strong, broader frame, so that's a plus. On the other hand, your ass and genital region are much further away now, while your original crotch feels more like a neck to the second body, so that's going to take some getting used to...")
-            if (self.legType == 1):
+            # TODO: I think this can be removed because it is checked for earlier
+            if (self.legType == LegType.DIGITGRADE_PAWS):
                 self.carryMod += 10
                 self.runMod -= 10
             self.changeBot(Clothes.TATTERED_SHREDS)
             self.carryMod += 100
-        if (self.legType != 1001 and which == 1001):
+        if (self.legType != LegType.COW_TAUR and which == LegType.COW_TAUR):
             self.doMainText("\n\nYour tauric half feels strange and tingly.")
-            if (self.skinType != 2):
+            if (self.skinType != SkinType.FUR):
                 self.doMainText(f" Short fur sprouts up from your {self.skinDesc()}, only on your tauric half, white in color with large black spots")
             else:
                 self.doMainText(" The fur on your tauric half turns white in color, with large black spots around it")
@@ -28288,7 +28312,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.udders = True
                 self.udderSize = 2 * self.breastSize
                 self.teatSize = 2 * self.nippleSize
-        if (self.legType == 1001 and which != 1001 and which > 1000):
+        if (self.legType == LegType.COW_TAUR and which != LegType.COW_TAUR and which in TAUR_LEG_TYPES):
             if (not self.udderCheck(2) and self.udders):
                 self.doMainText(f"\n\nYour udder shrinks into your {self.skinDesc()} and disappears...")
                 self.udders = False
@@ -28298,7 +28322,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.udderPlay = 0
                 self.udderSize = 0
                 self.teatSize = 0
-        if (self.legType != 1002 and which == 1002):
+        if (self.legType != LegType.HUMAN_TAUR and which == LegType.HUMAN_TAUR):
             self.doMainText("\n\nAll four feet relax themselves against the ground, level from toes to heels, standing plantigrade and sturdy. Not exactly fast and a bit awkward, but they can hold much more weight, especially considering your second half is as thin as the first and would have otherwise not been the best frame for carrying things across your extended back.")
             if (self.tail > 0 and self.tail != 1002 and self.hair != Hairstyle.NONE):
                 self.doMainText(f" And your {self.tailDesc()} shifts into hairs that matches the hair on your head.")
@@ -28309,7 +28333,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.tail = 1002
             self.runMod -= 10
             self.carryMod += 15
-        if (self.legType == 1002 and which != 1002 and which > 1000):
+        if (self.legType == LegType.HUMAN_TAUR and which != LegType.HUMAN_TAUR and which in TAUR_LEG_TYPES):
             self.runMod += 10
             self.carryMod -= 15
         self.legType = which
@@ -28323,7 +28347,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.teatSize += sizeChange
 
     def udderCheck(self, which: int) -> bool:
-        return (which == 1 and self.legType == 1001 or which == 2 and self.cowAffinity >= 55)
+        return (which == 1 and self.legType == LegType.COW_TAUR or which == 2 and self.cowAffinity >= 55)
 
     def lactChange(self, which: int, amount: int):
         if (which == 1 and self.lactation + amount >= 1 and self.lactation < 1):
@@ -28407,6 +28431,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             tempPregMod -= 100000
         trace(f"{chance} {self.pregChanceMod} {tempPregMod}")
         if (self.pregCheck(1) and chance + self.pregChanceMod + tempPregMod >= 90):
+            # TODO: Remove "i" here. Just use "extra" instead
             i = 0
             extra = 0
             while (Utils.percent() < self.extraPregChance + 10 - 4 * (i + 1) * i):
@@ -29305,6 +29330,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     tempStr = "ridiculous "
                 elif (self.nippleSize > 300):
                     tempStr = "obscene "
+        # TODO: I'm pretty sure these aren't supposed to have spaces in them
         if (self.nipType == 1):
             if (Utils.percent() <= 50):
                 return tempStr + " quad-"
@@ -29481,25 +29507,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def skinDesc(self, appearanceGo: bool = False) -> str:
         # TODO: See if the appearanceGo argument can be removed
-        tempStr = ""
-        if (self.skinColor > 0):
-            tempStr += self.skinC()
+        tempStr = self.skinC()
         if (self.snuggleBall and not appearanceGo and mainobject.snuggleBallTweak or self.snuggleBall and not mainobject.snuggleBallTweak):
             tempStr += "plush and snuggly "
-        if self.skinType == 1:
+        if self.skinType == SkinType.SKIN:
             return f"{tempStr}skin"
-        if self.skinType == 2:
+        if self.skinType == SkinType.FUR:
             return f"{tempStr}fur"
-        if self.skinType == 3:
+        if self.skinType == SkinType.SCALES:
             return f"{tempStr}scales"
-        if self.skinType == 4:
+        if self.skinType == SkinType.FEATHERS:
             return f"{tempStr}feathers"
-        if self.skinType == 5:
+        if self.skinType == SkinType.CHITIN:
             return f"{tempStr}chitin"
         return f"SKIN ERROR {self.skinType}"
 
     def skinC(self) -> str:
-        return DYE_COLOR_NAMES.get(self.skinColor, f"SKIN COLOR ERROR {self.skinColor}")
+        return Grammar.dyeColor(self.skinColor)
 
     def legDesc(self, part: int) -> str:
         if part == 1:
@@ -29519,15 +29543,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if part == 8:
             return "ankles"
         if part == 9:
-            if (self.legType == 1):
+            if (self.legType == LegType.DIGITGRADE_PAWS):
                 return "paw"
-            if (self.legType in {2, 1001} or self.bag.hasItem(Item.IMB_SHOES)):
+            if (self.legType in {LegType.HOOVES, LegType.COW_TAUR} or self.bag.hasItem(Item.IMB_SHOES)):
                 return "hoof"
             return "foot"
         if part == 10:
-            if (self.legType == 1):
+            if (self.legType == LegType.DIGITGRADE_PAWS):
                 return "paws"
-            if (self.legType in {2, 1001} or self.bag.hasItem(Item.IMB_SHOES)):
+            if (self.legType in {LegType.HOOVES, LegType.COW_TAUR} or self.bag.hasItem(Item.IMB_SHOES)):
                 return "hooves"
             return "feet"
         return f"LEG ERROR PART {part} TYPE {self.legType}"
@@ -29547,7 +29571,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def legWhere(self, part: int) -> str:
         if part == 1:
-            if (self.legType == 1001):
+            # TODO: Shouldn't this check be self.legType in TAUR_LEG_TYPES
+            if (self.legType == LegType.COW_TAUR):
                 return "behind"
             return "between"
         if part == 2:
