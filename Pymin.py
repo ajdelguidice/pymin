@@ -28223,14 +28223,27 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.vagBellyMod = 0
 
     def legChange(self, which: int):
-        # TODO: Rearrange this to make more sense
         if (self.legType == which):
             # Nothing to do
             return
 
+        # Loose
+        if (self.legType == LegType.HUMAN_FEET):
+            ...
+        if (self.legType == LegType.DIGITGRADE_PAWS):
+            self.carryMod += 10
+            self.runMod -= 10
+        if (self.legType == LegType.HOOVES):
+            self.carryMod += 10
+            self.runMod -= 10
+        if (self.legType == LegType.HUMAN_TAUR):
+            self.runMod += 10
+            self.carryMod -= 15
+        # Loose tauric half
         if (self.legType in TAUR_LEG_TYPES and which not in TAUR_LEG_TYPES):
             self.doMainText(f"\n\nA strange sensation envelopes your tauric half. Things pop and grow tight as the backside shrinks, your back legs dwindling down into your rear crotch while your secondary chest shrivels and your spine shortens up. The entirety of your tauric half shrinks back to your primary body, leaving you to fall back onto your {self.buttDesc()} ass while your crotch shifts forward to nestle between your front legs.")
             if (self.legType == LegType.COW_TAUR):
+                # TODO: Make this work better with LegType.HOOVES when that is implemented here
                 self.doMainText(f" Your keratin hooves soften and elongate into bipedal feet, the black and white fur disappearing to match your {self.skinDesc()}.")
                 if (not self.udderCheck(2) and self.udders):
                     self.doMainText(" Your udder also shrinks away into nothing...")
@@ -28247,16 +28260,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 if (self.tail == 1002):
                     self.doMainText(f" Your {self.tailDesc()} tail, also disappears with your extra half, no longer swishing above your backside.")
                     self.tail = 0
-                self.runMod += 10
-                self.carryMod -= 15
             self.doMainText("\n\nIt takes several minutes before you can manage to stand without the extra legs to square you off... It feels so strange, like a great weight has been lifted yet at the same time things feel heavier. It's going to take a bit of walking to get used to...")
             self.carryMod -= 100
-        if (self.legType != LegType.HUMAN_FEET and which == LegType.HUMAN_FEET):
+
+        # Gain
+        if (which == LegType.HUMAN_FEET):
             if (self.legType == LegType.DIGITGRADE_PAWS):
                 self.doMainText("\n\nYour paws feel strange as they begin to narrow and shrink. You almost lose your balance and fall over, but your ankles touch against the floor, having grown away from your knees and forming heels. The space between your paws and ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
             elif (self.legType == LegType.HOOVES):
                 self.doMainText("\n\nYour hooves feel strange as they begin to grow. You almost lose your balance and fall over, but your ankles touch against the floor, forming heels. The tip of your hooves start to break apart into toes. Your ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
-        if (self.legType != LegType.DIGITGRADE_PAWS and which == LegType.DIGITGRADE_PAWS):
+        if (which == LegType.DIGITGRADE_PAWS):
             if (self.legType == LegType.HUMAN_FEET):
                 self.doMainText("\n\nYour feet ache as your ankles lengthen and your lower-leg shortens. Your knees bend out to keep you balanced and you rise up onto your toes to stand digitigrade. Your toes also change to help, growing larger and rounder, with soft pads beneath, until the ends of your feet become a paws. ")
                 if mainobject.grammarFixes:
@@ -28275,10 +28288,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.doMainText("ou quickly learn to balance and walk with these paws on your digitigrade legs, feeling much lighter on your 'feet', though it's more difficult to carry as much weight on such agile things.")
             self.carryMod -= 10
             self.runMod += 10
-        if (self.legType == LegType.DIGITGRADE_PAWS and which != LegType.DIGITGRADE_PAWS):
-            self.carryMod += 10
-            self.runMod -= 10
-        if (self.legType != LegType.HOOVES and which == LegType.HOOVES):  # gain
+        if (which == LegType.HOOVES):
             # TODO: These
             if (self.legType == LegType.HUMAN_FEET):
                 ...
@@ -28290,56 +28300,47 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 ...
             self.carryMod -= 10
             self.runMod += 10
-        if (self.legType == LegType.HOOVES and which != LegType.HOOVES):  # loose
-            self.carryMod += 10
-            self.runMod -= 10
-        if (self.legType not in TAUR_LEG_TYPES and which in TAUR_LEG_TYPES):
-            if (self.legType == LegType.HUMAN_FEET or self.legType == LegType.DIGITGRADE_PAWS or self.legType == LegType.HOOVES):
+        if (which in TAUR_LEG_TYPES):
+            if (self.legType not in TAUR_LEG_TYPES):
                 self.doMainText(f"\n\nYour {self.hipDesc()} hips begin to ache as you feel something grow from them within your {self.clothesBottom()}. Not outward, however, but towards your backside. As your hands grasp them, you can feel your thickening pelvis split in two. Your {self.buttDesc()} rear moves away from your body as the second pelvis grows along your tailbone, your spine forming more vertebrae to extend further. You collapse to your knees while your ass tears through your {self.clothesBottom()}, taking your crotch away from your original legs with it. Bumps form from the new pelvis as two new limbs begin to grow from the sides of your crotch, a second set of legs that touch down upon the ground, making you stumble as they grow longer and turn your rump and crotch upwards to face straight out, as though you were bending over. Your insides feel even stranger as many of your internal organs shift around, doubling or expanding down in between your two sets of legs. More ribs sprout from the lengthening spine, forming a second chest cavity that guards the organs.\n\nIt takes a few minutes before your body finishes growing its second set of legs and nearly a complete second body. A tauric body. You falter a bit as you try to stand on all 4 of your legs, your arms helping pick you up from the ground but waving for balance as your original torso teeters on top. It's a very strange sensation as your mind adjusts to account for a second set of legs, working them in unison until you can walk while your second belly swings between them. Though you do feel like you can hold up much more with this strong, broader frame, so that's a plus. On the other hand, your ass and genital region are much further away now, while your original crotch feels more like a neck to the second body, so that's going to take some getting used to...")
-            # TODO: I think this can be removed because it is checked for earlier
-            if (self.legType == LegType.DIGITGRADE_PAWS):
-                self.carryMod += 10
+                self.changeBot(Clothes.TATTERED_SHREDS)
+                self.carryMod += 100
+            if (which == LegType.COW_TAUR):
+                self.doMainText("\n\nYour tauric half feels strange and tingly.")
+                if (self.skinType != SkinType.FUR):
+                    self.doMainText(f" Short fur sprouts up from your {self.skinDesc()}, only on your tauric half, white in color with large black spots")
+                else:
+                    self.doMainText(" The fur on your tauric half turns white in color, with large black spots around it")
+                self.doMainText(f", while your {self.buttDesc()} ass grows larger and more square from the second hips. The ends of your legs harden, your ankles rising as the balls of your feet terminate in keratin hooves.")
+                if (self.udders):
+                    self.doMainText(" Your udder also went along with the rest of your crotch, now hanging down from your tauric belly and threatening to drag across the ground if it gets too big, instead of sitting at your normal waist.")
+                else:
+                    self.doMainText(" And you feel a weight growing from your tauric belly. You look around yourself to see 4 long teats extend, an udder growing beneath you, making your lower half look much like a dairy cow...")
+                    self.udders = True
+                    self.udderSize = 2 * self.breastSize
+                    self.teatSize = 2 * self.nippleSize
+            else:
+                if (not self.udderCheck(2) and self.udders):
+                    self.doMainText(f"\n\nYour udder shrinks into your {self.skinDesc()} and disappears...")
+                    self.udders = False
+                    self.udderLactation = 0
+                    self.udderEngorgement = 0
+                    self.udderEngorgementLevel = 0
+                    self.udderPlay = 0
+                    self.udderSize = 0
+                    self.teatSize = 0
+            if (which == LegType.HUMAN_TAUR):
+                self.doMainText("\n\nAll four feet relax themselves against the ground, level from toes to heels, standing plantigrade and sturdy. Not exactly fast and a bit awkward, but they can hold much more weight, especially considering your second half is as thin as the first and would have otherwise not been the best frame for carrying things across your extended back.")
+                if (self.tail > 0 and self.tail != 1002 and self.hair != Hairstyle.NONE):
+                    self.doMainText(f" And your {self.tailDesc()} shifts into hairs that matches the hair on your head.")
+                elif (self.tail == 0 and self.hair != Hairstyle.NONE):
+                    self.doMainText(" And to finish off the transformation, just above your butt sprouts a tail of hairs from your tailbone that matches the hair on your head and swishes with your control.")
+                else:
+                    self.doMainText(" You also feel some extra muscle control above your butt, around your tailbone, where it feels like you've got a tail, but there's nothing there to speak of yet.")
+                self.tail = 1002
                 self.runMod -= 10
-            self.changeBot(Clothes.TATTERED_SHREDS)
-            self.carryMod += 100
-        if (self.legType != LegType.COW_TAUR and which == LegType.COW_TAUR):
-            self.doMainText("\n\nYour tauric half feels strange and tingly.")
-            if (self.skinType != SkinType.FUR):
-                self.doMainText(f" Short fur sprouts up from your {self.skinDesc()}, only on your tauric half, white in color with large black spots")
-            else:
-                self.doMainText(" The fur on your tauric half turns white in color, with large black spots around it")
-            self.doMainText(f", while your {self.buttDesc()} ass grows larger and more square from the second hips. The ends of your legs harden, your ankles rising as the balls of your feet terminate in keratin hooves.")
-            if (self.udders):
-                self.doMainText(" Your udder also went along with the rest of your crotch, now hanging down from your tauric belly and threatening to drag across the ground if it gets too big, instead of sitting at your normal waist.")
-            else:
-                self.doMainText(" And you feel a weight growing from your tauric belly. You look around yourself to see 4 long teats extend, an udder growing beneath you, making your lower half look much like a dairy cow...")
-                self.udders = True
-                self.udderSize = 2 * self.breastSize
-                self.teatSize = 2 * self.nippleSize
-        if (self.legType == LegType.COW_TAUR and which != LegType.COW_TAUR and which in TAUR_LEG_TYPES):
-            if (not self.udderCheck(2) and self.udders):
-                self.doMainText(f"\n\nYour udder shrinks into your {self.skinDesc()} and disappears...")
-                self.udders = False
-                self.udderLactation = 0
-                self.udderEngorgement = 0
-                self.udderEngorgementLevel = 0
-                self.udderPlay = 0
-                self.udderSize = 0
-                self.teatSize = 0
-        if (self.legType != LegType.HUMAN_TAUR and which == LegType.HUMAN_TAUR):
-            self.doMainText("\n\nAll four feet relax themselves against the ground, level from toes to heels, standing plantigrade and sturdy. Not exactly fast and a bit awkward, but they can hold much more weight, especially considering your second half is as thin as the first and would have otherwise not been the best frame for carrying things across your extended back.")
-            if (self.tail > 0 and self.tail != 1002 and self.hair != Hairstyle.NONE):
-                self.doMainText(f" And your {self.tailDesc()} shifts into hairs that matches the hair on your head.")
-            elif (self.tail == 0 and self.hair != Hairstyle.NONE):
-                self.doMainText(" And to finish off the transformation, just above your butt sprouts a tail of hairs from your tailbone that matches the hair on your head and swishes with your control.")
-            else:
-                self.doMainText(" You also feel some extra muscle control above your butt, around your tailbone, where it feels like you've got a tail, but there's nothing there to speak of yet.")
-            self.tail = 1002
-            self.runMod -= 10
-            self.carryMod += 15
-        if (self.legType == LegType.HUMAN_TAUR and which != LegType.HUMAN_TAUR and which in TAUR_LEG_TYPES):
-            self.runMod += 10
-            self.carryMod -= 15
+                self.carryMod += 15
+
         self.legType = which
 
     def boobChange(self, sizeChange: int):
