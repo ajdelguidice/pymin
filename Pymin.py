@@ -6653,7 +6653,8 @@ class OptionsWindow(PyminWindow):
         self.window.resizable = not value
 
     def _set_backgroundColor(self, value: str):
-        self.window.configureChildren(('display', 'options', 'SOLMode', 'FixedRes', 'Theme', 'FontColor', 'SaveLocation', 'if', 'ScrolledTextBorders', 'newgameoriginalsize', 'doLevelUPStaticButtons', 'NiminTheme', 'UseExpandedSaveDialog', 'UseNewStash', 'helpToWiki', 'doShopsReturn', 'gs', 'showBalls', 'femmeboytofemboy', 'shemaletofuta', 'ngrammar', 'replacefemmiemale', 'femboyishtogirly', 'snuggleball', 'grammarMisc', 'gt', 'StatusTweaks', 'SuccubusLeavesOne', 'UseIsBottomOpen', 'LizanDontShowBalls', 'HermGetsBoth', 'IntBallsEffectBelly', 'DirectPathToSanc', 'CorrectBeastRaceFeet', 'MiscChanges'), background=value)
+        self.window._children['display'].background = value
+        self.window.configureChildren(('options', 'SOLMode', 'FixedRes', 'Theme', 'FontColor', 'SaveLocation', 'if', 'ScrolledTextBorders', 'newgameoriginalsize', 'doLevelUPStaticButtons', 'NiminTheme', 'UseExpandedSaveDialog', 'UseNewStash', 'helpToWiki', 'doShopsReturn', 'gs', 'showBalls', 'femmeboytofemboy', 'shemaletofuta', 'ngrammar', 'replacefemmiemale', 'femboyishtogirly', 'snuggleball', 'grammarMisc', 'gt', 'StatusTweaks', 'SuccubusLeavesOne', 'UseIsBottomOpen', 'LizanDontShowBalls', 'HermGetsBoth', 'IntBallsEffectBelly', 'DirectPathToSanc', 'CorrectBeastRaceFeet', 'MiscChanges'), background=value)
         if mainobject.isDebugger:
             self.window.configureChildren(('dt', 'ChooseSenario', 'NoDamage'), background=value)
 
@@ -7177,7 +7178,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.updateText()
 
     def _set_backgroundColor(self, value: str):
-        items = ('display', 'textmain', 'label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel', 'label10', 'currentregionlabel', 'levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel', 'daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel', 'textside', 'savefilelabel')
+        self.window._children['display'].background = value
+        items = ('textmain', 'label1', 'strlabel', 'strcolonlabel', 'strvallabel', 'strimglabel', 'mentlabel', 'mentcolonlabel', 'mentvallabel', 'mentimglabel', 'liblabel', 'libcolonlabel', 'libvallabel', 'libimglabel', 'senlabel', 'sencolonlabel', 'senvallabel', 'senimglabel', 'label6', 'hplabel', 'hpcolonlabel', 'hpvallabel', 'hpimglabel', 'lustlabel', 'lustcolonlabel', 'lustvallabel', 'lustimglabel', 'hungerlabel', 'hungercolonlabel', 'hungervallabel', 'label10', 'currentregionlabel', 'levellabel', 'levelcolonlabel', 'levelvallabel', 'sexplabel', 'sexpcolonlabel', 'sexpvallabel', 'coinlabel', 'coincolonlabel', 'coinvallabel', 'daylabel', 'daycolonlabel', 'dayvallabel', 'hourlabel', 'hourcolonlabel', 'hourvallabel', 'textside', 'savefilelabel')
         self.window.configureChildren(items, background=value)
         mainobject.style.configure('TFrame', background=value)
         mainobject.style.configure('TNotebook', background=value)
@@ -11204,7 +11206,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         trace(self.tallness)
         self.showButtons(ButtonList(1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0))
         self.outputMainText("Choose which race you want to be:\n\nHuman - A race supposedly descendant of apes, their curious minds are more open to change and their skin is slightly more sensitive.\n\nEquan - A race supposedly descendant of horses, their large genitals make them slightly more sexual and their muscles are more powerful.\n\nLupan - A race supposedly descendant of wolves, their lean bodies are stronger and their minds more quick-witted.\n\nFelin - A race supposedly descendant of cats, their lust-driven society makes them a bit more sexual and sensitive.\n\nLizan - A race supposedly descendant of some kind of reptile, their desert-adapted bodies have made them stronger, but they're still careful as their scales make them somewhat sensitive.", True)
-        self.doButtonChoices({1: "Equan", 3: "Lupan", 6: "Human", 9: "Felin", 11: "Lizan"})
+        self.button1.text = "Equan"
+        self.button3.text = "Lupan"
+        self.button6.text = "Human"
+        self.button9.text = "Felin"
+        self.button11.text = "Lizan"
 
         def doListen():
             self.boobTotal = 2
@@ -11318,7 +11324,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.statDisplay(False)
         self.outputMainText("Choose which gender you want to be:\n\nMale - You has painus!\n\nFemale - You has vagoo!\n\nHerm - You has painus and vagoo!", True)
         self.showButtons(ButtonList(0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0))
-        self.doButtonChoices({5: "Male", 6: "Female", 7: "Herm"})
+        self.button5.text = "Male"
+        self.button6.text = "Female"
+        self.button7.text = "Herm"
 
         def doListen():
             if self.buttonChoice == 5:
@@ -11383,15 +11391,24 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.statDisplay(False)
         if self.gender == Gender.MALE:
             self.showButtons(ButtonList(1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0))
-            tempDict = {1: "Bodybuilder", 3: "Average", 5: "Cunt Boy", 7: Grammar.ptweaks(3, True), 10: "Childlike"}
+            self.button1.text = "Bodybuilder"
+            self.button3.text = "Average"
+            self.button5.text = "Cunt Boy"
+            self.button7.text = Grammar.ptweaks(3, True)
+            self.button10.text = "Childlike"
         elif self.gender == Gender.FEMALE:
             self.showButtons(ButtonList(0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0))
-            tempDict = {2: "Bodybuilder", 5: "Average", 3: "Voluptuous", 10: "Childlike"}
+            self.button2.text = "Bodybuilder"
+            self.button3.text = "Voluptuous"
+            self.button5.text = "Average"
+            self.button10.text = "Childlike"
         elif self.gender == Gender.HERM:
             self.showButtons(ButtonList(0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0))
-            tempDict = {2: "Bodybuilder", 5: "Masculine", 6: "Feminine", 10: "Childlike"}
+            self.button2.text = "Bodybuilder"
+            self.button5.text = "Masculine"
+            self.button6.text = "Feminine"
+            self.button10.text = "Childlike"
         self.outputMainText("Choose your body type. Types determine height and a few beginning characteristics. Their names describe what they look like and may potentially alter your true gender.", True)
-        self.doButtonChoices(tempDict)
 
         def doListen():
             if self.gender == Gender.MALE:
@@ -13408,7 +13425,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             if (self.tail == 12):
                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
                 self.outputMainText("Considering the egg is just about the right size for the hole in your large ovipositor tail, what would you like to do with it?", True)
-                self.doButtonChoices({5: "Eat", 7: "Ovipositor", 10: "Do Nothing"})
+                self.button5.text = "Eat"
+                self.button7.text = "Ovipositor"
+                self.button10.text = "Do Nothing"
 
                 def doListen():
                     if self.buttonChoice == 5:
@@ -14243,8 +14262,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.showPage(False)
             self.hideAmountAll()
             self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
+            self.button4.text = "Store"
+            self.button8.text = "Remove"
+            self.button12.text = "Return"
             self.outputMainText("Click 'Store' to store an item from your bag in the stash.\n\nClick 'Remove' to remove an item from your stash and put it into your bag.\n\nClick 'Return' to leave your stash.", True)
-            self.doButtonChoices({4: "Store", 8: "Remove", 12: "Return"})
 
             def doListen():
                 if self.buttonChoice == 4:
@@ -14444,8 +14465,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def doShops(self):
         self.showButtons(ButtonList(1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1))
+        self.button1.text = "General"
+        self.button2.text = "Dyes"
+        self.button3.text = "Apothecary"
+        self.button6.text = "Salon"
+        self.button7.text = "Tailor"
+        self.button12.text = "Return"
         self.outputMainText(f"General Store - Come here to see what kinds of goods {Grammar.zoneName(self.currentZone)} has for sale. You can also sell your own goods here as well.\n\nDye Shop - If you want to feel unique and look special, stop by for some new colors.\n\nApothecary - Need some ingredients for your alchemy brewing? Or maybe need to learn a new recipe or two? Come check out what's available in {Grammar.zoneName(self.currentZone)} to see what you might like.\n\nSalon - Want a different haircut? Stop by here to see what styles are popular in {Grammar.zoneName(self.currentZone)}.\n\nTailor - If you're looking to get a new outfit, the {Grammar.zoneName(self.currentZone)} tailor might be able to custom-fit something for you from their available designs.", True)
-        self.doButtonChoices({1: "General", 2: "Dyes", 3: "Apothecary", 6: "Salon", 7: "Tailor", 12: "Return"})
 
         def doListen():
             if self.buttonChoice == 1:
@@ -14831,8 +14857,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.doCoin(-self.buyItem.value)
                             if (self.buyItem.hasLengthOptions):
                                 self.showButtons(ButtonList(1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0))
+                                self.button1.text = "Short"
+                                self.button2.text = "Medium"
+                                self.button5.text = "Long"
+                                self.button6.text = "X-Long"
+                                self.button7.text = "XX-Long"
                                 self.outputMainText("What length would you like your hair to be? This does not affect its cost.\n\nShort - Doesn't hang past head.\n\nMedium - Reaches shoulders.\n\nLong - Reaches past shoulderblades.\n\nX-Long - Hangs past your butt.\n\nXX-Long - Reaches the ground.")
-                                self.doButtonChoices({1: "Short", 2: "Medium", 5: "Long", 6: "X-Long", 7: "XX-Long"})
 
                                 def doListen():
                                     if (self.buttonChoice == 1):
@@ -16769,8 +16799,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def doAlchemy(self):
         self.showButtons(ButtonList(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1))
+        self.button1.text = "Simple"
+        self.button6.text = "Complex"
+        self.button11.text = "Advanced"
+        self.button12.text = "Return"
         self.outputMainText("Choose which list of alchemy you would like to choose from.", True)
-        self.doButtonChoices({1: "Simple", 6: "Complex", 11: "Advanced", 12: "Return"})
 
         def doListen():
             if self.buttonChoice == 1:
@@ -17740,10 +17773,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif self.choiceListResult[0] == "Super Perk":
                 self.outputMainText("Super perks focuses the experience from 3 perks to apply a single major effect upon yourself. They can be taken as many times as you like, but cost 3 perks every time.\n\n\nPure Blood - Choose a currently major blood type active within your body (at least 50% maximum or your dominant type). That blood type will get a slight boost while all other blood types will be purged from your body.\n\nRegression - Your body regresses to a more childlike state.\n\nBalance - Your primary stats are added together and evenly distributed amongst them all.\n\nHP Boost - Your body becomes fortified, increasing your maximum HP by 15.\n\nSex Reset - Choose a gender. All genitals not related to the chosen gender will be purged. All extra genitals related to the chosen gender will be purged, leaving you with a single basic set.", True)
                 if (self.levelUP < 3):
-                    self.outputMainText("\n\nHowever, you do not have enough levels to achieve any of the perks.")
                     # TODO: See if an existing function can be used here instead
                     self.showButtons(ButtonList(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0))
-                    self.doButtonChoices({6: "Back"})
+                    self.button6.text = "Back"
+
+                    self.outputMainText("\n\nHowever, you do not have enough levels to achieve any of the perks.")
 
                     def doListen():
                         if (self.buttonChoice == 6):
@@ -17896,7 +17930,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             def doListen():
                                 if (self.buttonChoice == 6):
                                     self.showButtons(ButtonList(0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1))
-                                    self.doButtonChoices({5: "Male", 6: "Female", 7: "Herm", 12: "Cancel"})
+                                    self.button5.text = "Male"
+                                    self.button6.text = "Female"
+                                    self.button7.text = "Herm"
+                                    self.button12.text = "Cancel"
                                     self.outputMainText("Which gender would you like to reset to? (The one you select is the one you will remain as, if you have the appropriate genitals)", True)
 
                                     def doListen():
@@ -18554,9 +18591,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # Jamie Event
         if (chance == 1 and self.jamieRep >= 0 and self.jamieRep < 10):
             if (self.jamieRep == 0):
-                self.outputMainText("Passing by one of the many tents, you think you hear a grunt from behind a large outer fold of a canvas wall. Curiously, you move closer, peeking around to check the source. You can't help but giggle a little.\n\nA young equan lad lets out another grunt as he tries to adjust his rather feminine tube-top, his tail swishing up the backside of his skirt. A pair of tight panties hugs his bum, outlining the round forms of his cheeks. You also notice a pair of shorts around his ankles and a shirt tossed onto the ground beside him. And when he turns to face you, you both let out a gasp.\n\nHe blushes tremendously as he sees you looking at him. A large erection pushes out from his skirt, the long shaft nakedly stretching over his belly and disappearing into the tube top, where the thick bulge is easily outlined, especially where the flaring head threatens to pop over the upper edge. Two large testicles squirm in the air as the skirt rests upon them, splayed to either side by the crotch of his panties.\n\n\"Eh?! Th-This isn't what you think!!\" He blushes heavily and attempts to cover himself. \"I-I have trouble hiding my, umm...\" he glances down at his endowment, \"and I th-thought these clothes would help hide it better! P-Please don't tell anybody you caught me wearing girls' clothes!\"", True)
                 self.showButtons(ButtonList(1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0))
-                self.doButtonChoices({1: "Handjob", 3: "Blowjob", 9: "Leave"})
+                self.button1.text = "Handjob"
+                self.button3.text = "Blowjob"
+                self.button9.text = "Leave"
+                self.outputMainText("Passing by one of the many tents, you think you hear a grunt from behind a large outer fold of a canvas wall. Curiously, you move closer, peeking around to check the source. You can't help but giggle a little.\n\nA young equan lad lets out another grunt as he tries to adjust his rather feminine tube-top, his tail swishing up the backside of his skirt. A pair of tight panties hugs his bum, outlining the round forms of his cheeks. You also notice a pair of shorts around his ankles and a shirt tossed onto the ground beside him. And when he turns to face you, you both let out a gasp.\n\nHe blushes tremendously as he sees you looking at him. A large erection pushes out from his skirt, the long shaft nakedly stretching over his belly and disappearing into the tube top, where the thick bulge is easily outlined, especially where the flaring head threatens to pop over the upper edge. Two large testicles squirm in the air as the skirt rests upon them, splayed to either side by the crotch of his panties.\n\n\"Eh?! Th-This isn't what you think!!\" He blushes heavily and attempts to cover himself. \"I-I have trouble hiding my, umm...\" he glances down at his endowment, \"and I th-thought these clothes would help hide it better! P-Please don't tell anybody you caught me wearing girls' clothes!\"", True)
 
                 def doListen():
                     if (self.buttonChoice == 1):
@@ -18591,7 +18630,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
             elif (self.jamieRep == 1):
                 self.showButtons(ButtonList(0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0))
-                self.doButtonChoices({2: "Can I see it?", 5: "Ha-Ha!", 7: "Let's play", 10: "I can help"})
+                self.button2.text = "Can I see it?"
+                self.button5.text = "Ha-Ha!"
+                self.button7.text = "Let's play"
+                self.button10.text = "I can help"
                 self.outputMainText("\"U-Umm...\" A meek voice speaks up from behind you as you explore the city.\n\nYou turn around to spot a familiar equan lad, the one you had 'helped' before. This time, however, he doesn't seem to be wearing women's clothing under his t-shirt and shorts, nor is he futily attempting to hide a massive sausage in his shirt at the moment either. Though he does seem a bit awkward and embarassed about the large bulge of his package in his shorts compared to his small and skinny frame.\n\n\"Hi... I just wanted to say I'm sorry about last time and wanted to explain some things before you get the wrong idea... I'm... A bit big.\" He motions down to his bulge in a poorly cryptic fashion. \"I mean, there's other guys around here that are big, maybe even a bit bigger, but they're all tall and buff and stuff, so it doesn't look so... silly, like mine does. I don't even have an excuse, like being bitten by one of those snakes or whatever, I was just naturally this freaky. I kinda get teased about it and whenever I'm around a girl for long it can get out of control and scares her away. I'm afraid of using a reduction on it, it's kinda the only thing manly about me... I thought those clothes before might help hide it some, since girl's clothes tend to be a bit tighter and, umm,... sexier, but you kinda caught me and I don't want you to think I'm trying to be a girl or anything or, or...\" As his speech hastens, the words begin to degrade and he's just left stammering for a few moments until he comes to a full stop, takes a deep breath, and exhales, \"So yeah, I'm sorry you saw that and for running out on you. Please don't tell anybody what you saw, I get made fun of enough as it is.\"\n\nFinally finished with what he was aiming to say, he stands there with eyes darting about, waiting for some kind of reply.", True)
 
                 def doListen():
@@ -18735,8 +18777,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
             elif (self.jamieRep == 2):
                 self.showButtons(ButtonList(1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0))
+                self.button1.text = "Handjob"
+                self.button3.text = "Blowjob"
+                self.button10.text = "Leave"
                 self.outputMainText("\"H-Hey!\" The familiar meek voice of a certain equan lad speaks up from behind you as you explore the city.\n\nYou turn around to be greeted by a pulse of the thick monster that currently resides within the shirt, poorly hidden by the embarassed arms, while swollen testicles squirm up and down the thighs of his shorts. Jamie continues to speak with a deepening blush and growing erection, \"Umm... I'm glad to see you around again. As you can see... I could use a little 'help' again, if you were interested...\"", True)
-                self.doButtonChoices({1: "Handjob", 3: "Blowjob", 10: "Leave"})
 
                 def doListen():
                     if (self.buttonChoice == 1):
@@ -19141,9 +19185,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         chance = self.eventSelect("Tieden")
 
         if chance == 1:
-            self.outputMainText("Wandering through the Tieden night, you see only a few small buildings are lit with lanterns – some night-time taverns entertaining their patrons, while other buildings and shops unoccupied and darkened. Beyond the few nocturnal venues, you assume the residents are home sleeping or potentially outside the city’s walls.\n\nHowever, stepping into a rather active, lantern and torch speckled area; you do believe you've come across the staple of Tieden. What struck you as such is a rather large structure, easily three times as wide as those flanking it, four times as long, and two stories high. Above the entrance, a large sign is carved into the broad wall depicting a large tree trunk with a sizable knothole flanked by a pair of Lupans, one with a whip and the other bound with a collar. The sign bears the name “The Knothole” below the detailed motif.\n\nGreeting your ears from the grand building are the sounds of drums. The deep base echoing out of the building makes your muscles tense in anticipation. The closer you get, the more your nose picks up the scent of the gathered Lupans, both male and female. The beat thumping from within the Knothole starts to get your heart going faster.", True)
             self.showButtons(ButtonList(0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0))
-            self.doButtonChoices({6: "Enter", 10: "Leave"})
+            self.button6.text = "Enter"
+            self.button10.text = "Leave"
+            self.outputMainText("Wandering through the Tieden night, you see only a few small buildings are lit with lanterns – some night-time taverns entertaining their patrons, while other buildings and shops unoccupied and darkened. Beyond the few nocturnal venues, you assume the residents are home sleeping or potentially outside the city’s walls.\n\nHowever, stepping into a rather active, lantern and torch speckled area; you do believe you've come across the staple of Tieden. What struck you as such is a rather large structure, easily three times as wide as those flanking it, four times as long, and two stories high. Above the entrance, a large sign is carved into the broad wall depicting a large tree trunk with a sizable knothole flanked by a pair of Lupans, one with a whip and the other bound with a collar. The sign bears the name “The Knothole” below the detailed motif.\n\nGreeting your ears from the grand building are the sounds of drums. The deep base echoing out of the building makes your muscles tense in anticipation. The closer you get, the more your nose picks up the scent of the gathered Lupans, both male and female. The beat thumping from within the Knothole starts to get your heart going faster.", True)
 
             def doListen():
                 if (self.buttonChoice == 6):
@@ -19811,9 +19856,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             self.doNext()
 
                             def doListen():
-                                self.outputMainText("Back at Lila's home, her mother greets you all with a warm meal. \"Now, I know you girls want to have fun together, so after dinner I'll leave you in peace.\"\n\nYou and the girls echo thanks in return and the table is quickly cleared, leaving you all to head to Lila's room well-fed. Fluffy mats have already been laid out upon the floor, complete with spare blankets and pillows, all in preparation for the guests. It doesn't take long for Lila's friends to settle in, well accustomed to such sleepovers, and they turn their backs to each other for the few moments it takes to strip and hop into more comfortable sleepwear. Whether you attempt to intentionally or not, you do get quite a view of naked backsides from all the girls as you wait, since you were caught off guard with these plans and didn't bring your own sleepwear (if you even have any).\n\nLila dons an over-sized t-shirt that reaches down to her knees, not much different from her usual sundresses besides the length, especially not in the 'hiding her wetness' department.\n\nThe 'young' girl is the only one who puts on what could obviously be called 'pajamas', a thin silken soft pair of pants and shirt that forms to her lack of curves easily, with exaggeratedly cute designs of mice all around.\n\nThe 'tall' girl has a t-shirt as well, with a big puppy face being stretched across the blatent nipple peaks of her upper breasts, the fabric greatly outlining the ample jiggly shapes thanks to the lack of a bra. The nipples of her second pair also brush against the fabric underneath, the sides of the orbs occassionally bouncing into the cloth. Apparently bought before the growth spurt, the shirt often lifts past and exposes the third pair, much to her embarrassment, though there's not much she can do. It also doesn't cover her nethers, which she, in turn, compensated for with lacy and erotic pair of soft panties...\n\nThe 'pregnant' girl opts for a flowing sleeveless nightgown that hangs from her shoulders. Easily and comfortably draping over her belly, it ripples slightly with even the slightest breeze. It also happens to be semi-translucent, allowing you to see her nipples beneath if you catch it at the right angle, and you didn't see her put on any form of panties either.\n\n\nAll dressed up and ready for some fun, once more Lila takes the lead. \"What would you all wike to do?\"\n\nAfter some discussion, the actual decision comes down to you, as you're the newest member of the group.", True)
                                 self.showButtons(ButtonList(1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0))
-                                self.doButtonChoices({1: "Pillow Fight", 3: "House", 9: "Board Games", 11: "?"})
+                                self.button1.text = "Pillow Fight"
+                                self.button3.text = "House"
+                                self.button9.text = "Board Games"
+                                self.button11.text = "?"
+                                self.outputMainText("Back at Lila's home, her mother greets you all with a warm meal. \"Now, I know you girls want to have fun together, so after dinner I'll leave you in peace.\"\n\nYou and the girls echo thanks in return and the table is quickly cleared, leaving you all to head to Lila's room well-fed. Fluffy mats have already been laid out upon the floor, complete with spare blankets and pillows, all in preparation for the guests. It doesn't take long for Lila's friends to settle in, well accustomed to such sleepovers, and they turn their backs to each other for the few moments it takes to strip and hop into more comfortable sleepwear. Whether you attempt to intentionally or not, you do get quite a view of naked backsides from all the girls as you wait, since you were caught off guard with these plans and didn't bring your own sleepwear (if you even have any).\n\nLila dons an over-sized t-shirt that reaches down to her knees, not much different from her usual sundresses besides the length, especially not in the 'hiding her wetness' department.\n\nThe 'young' girl is the only one who puts on what could obviously be called 'pajamas', a thin silken soft pair of pants and shirt that forms to her lack of curves easily, with exaggeratedly cute designs of mice all around.\n\nThe 'tall' girl has a t-shirt as well, with a big puppy face being stretched across the blatent nipple peaks of her upper breasts, the fabric greatly outlining the ample jiggly shapes thanks to the lack of a bra. The nipples of her second pair also brush against the fabric underneath, the sides of the orbs occassionally bouncing into the cloth. Apparently bought before the growth spurt, the shirt often lifts past and exposes the third pair, much to her embarrassment, though there's not much she can do. It also doesn't cover her nethers, which she, in turn, compensated for with lacy and erotic pair of soft panties...\n\nThe 'pregnant' girl opts for a flowing sleeveless nightgown that hangs from her shoulders. Easily and comfortably draping over her belly, it ripples slightly with even the slightest breeze. It also happens to be semi-translucent, allowing you to see her nipples beneath if you catch it at the right angle, and you didn't see her put on any form of panties either.\n\n\nAll dressed up and ready for some fun, once more Lila takes the lead. \"What would you all wike to do?\"\n\nAfter some discussion, the actual decision comes down to you, as you're the newest member of the group.", True)
 
                                 def doListen():
                                     if (self.buttonChoice == 3):
@@ -19871,9 +19919,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.hrs = 2
                                 self.doEnd()
                             else:
-                                self.outputMainText("\"Is that so?\" She chuckles and shrugs. \"Alright, come on in and strip down.\"")
                                 self.showButtons(ButtonList(1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0))
-                                self.doButtonChoices({1: "Strip", 3: "Don't Strip", 6: "Leave"})
+                                self.button1.text = "Strip"
+                                self.button3.text = "Don't Strip"
+                                self.button6.text = "Leave"
+                                self.outputMainText("\"Is that so?\" She chuckles and shrugs. \"Alright, come on in and strip down.\"")
 
                                 def doListen():
                                     if (self.buttonChoice == 1):
@@ -20020,8 +20070,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
                         def doListen():
                             self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
+                            self.button5.text = "Drink it"
+                            self.button7.text = "No thanks"
                             self.outputMainText("\"Ohh, so that's what happened?\" Lila's mother blushes as you explain the situation to her. \"I guess she saw me down a Cat's Meow every now and then when she wanted some motherly milk and thought that it helped me be more of an adult, a parent... Well-\" She bends down to her daughter's height, rubbing the girl between the ears and trying to cheer her up. \"It's okay sweetie, as long as you didn't hurt yourself. Milk isn't bad for you, you know that. Though it might be a little...\" She giggles. \"silly for someone your age. Do you want to stop it, honey?\"\n\nLila looks around, trying to think of what to say. \"Ummm... What would I do with it?\"\n\nHer mother smirks again. \"Silly...\"\n\nShe takes her daughter's hand and leads her inside, motioning for you to wait a few minutes. You hear odd gasping and mewling coming from within, and not the pained or frightened kind either. It doesn't take long before they both come back, Lila rubbing her front with a blush on her face and her mother carrying a teacup in her hand.\n\nLila's mother offers you the teacup, wiping some white from her upper lip. \"Would you like some? It's fresh~\"\n\nLila looks up at you, curious as to what you will do.", True)
-                            self.doButtonChoices({5: "Drink it", 7: "No thanks"})
 
                             def doListen():
                                 if (self.buttonChoice == 5):
@@ -20366,9 +20417,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.doEnd()
                         self.doListen = doListen
                     elif (self.buttonChoice == 6):
-                        self.outputMainText("You offer to help lick the mess from her, if she's alright with going to the private hut where you're staying. As licking is quite common among Felin's, she nods her head in agreement and takes your hand in hers. The two of you head up to your hut in the trees.\n\nYou help her up onto the bed, her legs dangling off to the side. You kneel down before her, gently petting her knees as you wait for her to be comfortable enough. She closes her eyes and nods, pulling up her wet dress. Her cheeks flush with an instense blush as you inspect her tiny lap, completely filled with slick webs, her tender nether-lips pink and puffing out from her fur. You pull her legs open so your head can fit in between, a soft mewl escaping her lips. You lean forward, licking the stuff up from her thighs...\n\n\nJust clean up the stuff or lick her virgin sex more intimately?", True)
                         self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                        self.doButtonChoices({5: "Clean", 7: "Intimate"})
+                        self.button5.text = "Clean"
+                        self.button7.text = "Intimate"
+                        self.outputMainText("You offer to help lick the mess from her, if she's alright with going to the private hut where you're staying. As licking is quite common among Felin's, she nods her head in agreement and takes your hand in hers. The two of you head up to your hut in the trees.\n\nYou help her up onto the bed, her legs dangling off to the side. You kneel down before her, gently petting her knees as you wait for her to be comfortable enough. She closes her eyes and nods, pulling up her wet dress. Her cheeks flush with an instense blush as you inspect her tiny lap, completely filled with slick webs, her tender nether-lips pink and puffing out from her fur. You pull her legs open so your head can fit in between, a soft mewl escaping her lips. You lean forward, licking the stuff up from her thighs...\n\n\nJust clean up the stuff or lick her virgin sex more intimately?", True)
 
                         def doListen():
                             if (self.buttonChoice == 5):
@@ -22149,9 +22201,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.doMainText("your pussy gapes and contracts in stuttered climax, drooling fluids down the back of your udder.")
                             self.doLust(-Math.floor(self.sen / 2), 2, 1, 2, 4)
                             if (Utils.percent() < 50):
-                                self.outputMainText("\n\nYou come so hard that you don't even notice as you accidentally mash the buttons of the control board...\n\nWhich side of the control board did you 'accidentally' mash?")
                                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                self.doButtonChoices({5: "Left Side", 7: "Right Side"})
+                                self.button5.text = "Left Side"
+                                self.button7.text = "Right Side"
+                                self.outputMainText("\n\nYou come so hard that you don't even notice as you accidentally mash the buttons of the control board...\n\nWhich side of the control board did you 'accidentally' mash?")
 
                                 def doListen():
                                     if (self.buttonChoice == 5):
@@ -22494,8 +22547,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         elif (chance == 4):
             if (Utils.percent() <= 25 or self.malonRep > 3 and Utils.percent() <= 50):
                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
+                self.button5.text = "Inspect"
+                self.button7.text = "Leave"
                 self.outputMainText("Having avoided any farmers, you approach one of the barns. Your ears perk up as you hear something inside. A machine sounds like its pumping, yet you can see no signs of cows nearby or the farmers that take care of them.\n\n\nWhat do you do?", True)
-                self.doButtonChoices({5: "Inspect", 7: "Leave"})
 
                 def doListen():
                     if (self.buttonChoice == 5):
@@ -22542,13 +22596,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.hrs = 2
                                     self.doEnd()
                                 elif (self.malonRep == 0 or self.malonRep == 1):
+                                    self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
+                                    self.button5.text = "Tell"
+                                    self.button7.text = "Don't Tell"
                                     if (self.malonRep == 0):
                                         self.doMainText("\n\n\"Uhh... umm...\" Her hands blindly wanders along the rail for her yellow shawl, picking it up and futily attempting to cover her large chest with it. \"Who-Who're you? Please, please don't tell anyone I've been in here!\"")
                                     elif (self.malonRep == 1):
                                         self.doMainText("\n\n\"Oh, whew...\" She puts a hand to her chest. \"It's just you. I-I'm not exactly supposed to be here, but, well, I'm sure you can see the benefits...\" She stands there awkwardly, the machine still sucking milk from her long nipples. \"You... You won't tell anyone, will you?\"")
                                     self.displayMainText()
-                                    self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                    self.doButtonChoices({5: "Tell", 7: "Don't Tell"})
 
                                     def doListen():
                                         if (self.buttonChoice == 5):
@@ -22604,9 +22659,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         self.doNext()
 
                                         def doListen():
-                                            self.outputMainText(f"You don't get far, however, as you feel a tug at your {self.clothesTop()} from behind.\n\nYou turn to see Malon huffing a little, her shirt covered with milk, as she had ran to catch up with you.\n\n\"Umm... I... I just wanted to thank you for being so kind to me... Most of the people that work on the farm or visit regard me as being a nuisance or a joke. I mean, I still love the animals so much that I'll never want to leave, but they often regard me like one of them. And, well... When I let out a moo like that, just like a cow, I... I can't help but think that they're right. I'm nothing but a big fat cow...\"\n\nHer head hangs low, her bovine ears drooping in shame.\n\n\nDo you want to tell her that she shouldn't act like a cow and try to avoid mooing, or that she should accept her cow-like qualities?", True)
                                             self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                            self.doButtonChoices({5: "Don't Moo", 7: "Moo"})
+                                            self.button5.text = "Don't Moo"
+                                            self.button7.text = "Moo"
+                                            self.outputMainText(f"You don't get far, however, as you feel a tug at your {self.clothesTop()} from behind.\n\nYou turn to see Malon huffing a little, her shirt covered with milk, as she had ran to catch up with you.\n\n\"Umm... I... I just wanted to thank you for being so kind to me... Most of the people that work on the farm or visit regard me as being a nuisance or a joke. I mean, I still love the animals so much that I'll never want to leave, but they often regard me like one of them. And, well... When I let out a moo like that, just like a cow, I... I can't help but think that they're right. I'm nothing but a big fat cow...\"\n\nHer head hangs low, her bovine ears drooping in shame.\n\n\nDo you want to tell her that she shouldn't act like a cow and try to avoid mooing, or that she should accept her cow-like qualities?", True)
 
                                             def doListen():
                                                 if (self.buttonChoice == 5):
@@ -22839,9 +22895,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.doMainText(f"{self.nipDesc()} nipples")
                                 elif (self.udderEngorgementLevel > 0 and self.udders):
                                     self.doMainText(f"{self.teatDesc()} teats")
-                                self.outputMainText(" and gently pinches them within her grasp. Expertly, she bends you forward slightly and aims towards the bucket. Within just a few tugs, you're already squirting milk into the bucket, the pleasant feeling of warmth overcoming you and intensified by her caring massage.\n\nThe room quickly fills with the sound of your squirts hitting the metallic bucket, in a gentle rhythm. She begins to hum a tune (that, for some reason, you'd think horses would love), when redness tinges her cheeks. \"Oh-Oh my...\"\n\nHer shirt blotches quickly, her own milk beginning to drip into the bucket with yours. \"Uh-umm... I think doing this made my breasts think it's that time... Y-You don't mind, do you?\" She plucks at her shirt to indicate what she means.")
                                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                self.doButtonChoices({5: "Help her", 7: "Let her"})
+                                self.button5.text = "Help her"
+                                self.button7.text = "Let her"
+                                self.outputMainText(" and gently pinches them within her grasp. Expertly, she bends you forward slightly and aims towards the bucket. Within just a few tugs, you're already squirting milk into the bucket, the pleasant feeling of warmth overcoming you and intensified by her caring massage.\n\nThe room quickly fills with the sound of your squirts hitting the metallic bucket, in a gentle rhythm. She begins to hum a tune (that, for some reason, you'd think horses would love), when redness tinges her cheeks. \"Oh-Oh my...\"\n\nHer shirt blotches quickly, her own milk beginning to drip into the bucket with yours. \"Uh-umm... I think doing this made my breasts think it's that time... Y-You don't mind, do you?\" She plucks at her shirt to indicate what she means.")
 
                                 def doListen():
                                     getMilk = 0
@@ -22863,9 +22920,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                             self.doNext()
 
                                             def doListen():
-                                                self.outputMainText(f"You don't get far, however, as you feel a tug at your {self.clothesTop()} from behind.\n\nYou turn to see Malon huffing a little, her shirt covered with milk after having been hastily put on having ran to catch up with you. She wipes her eyes with a sniffle.\n\n\"Umm... I... I'm so sorry for running out on you like that. I just wanted to thank you for being so kind to me, though... Most of the people that work on the farm or visit regard me as being a nuisance or a joke. I mean, I still love the animals so much that I'll never want to leave, but they often regard me like one of them. And, well... When I let out a moo like that, just like a cow, I... I can't help but think that they're right. I'm nothing but a big fat cow...\"\n\nHer head hangs low, another tear dripping from her cheek, her bovine ears drooping in shame.\n\n\nDo you want to tell her that she shouldn't act like a cow and try to avoid mooing, or that she should accept her cow-like qualities?", True)
                                                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                                self.doButtonChoices({5: "Don't Moo", 7: "Moo"})
+                                                self.button5.text = "Don't Moo"
+                                                self.button7.text = "Moo"
+                                                self.outputMainText(f"You don't get far, however, as you feel a tug at your {self.clothesTop()} from behind.\n\nYou turn to see Malon huffing a little, her shirt covered with milk after having been hastily put on having ran to catch up with you. She wipes her eyes with a sniffle.\n\n\"Umm... I... I'm so sorry for running out on you like that. I just wanted to thank you for being so kind to me, though... Most of the people that work on the farm or visit regard me as being a nuisance or a joke. I mean, I still love the animals so much that I'll never want to leave, but they often regard me like one of them. And, well... When I let out a moo like that, just like a cow, I... I can't help but think that they're right. I'm nothing but a big fat cow...\"\n\nHer head hangs low, another tear dripping from her cheek, her bovine ears drooping in shame.\n\n\nDo you want to tell her that she shouldn't act like a cow and try to avoid mooing, or that she should accept her cow-like qualities?", True)
 
                                                 def doListen():
                                                     if (self.buttonChoice == 5):
@@ -22944,9 +23002,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                     self.doMainText(f"{self.nipDesc()} nipples")
                                 elif (self.udderEngorgementLevel > 0 and self.udders):
                                     self.doMainText(f"{self.teatDesc()} teats")
-                                self.outputMainText(" and gently pinches them within her grasp. Expertly, she bends you forward slightly and aims towards the bucket. Within just a few tugs, you're already squirting milk into the bucket, the pleasant feeling of warmth overcoming you and intensified by her caring massage.\n\nThe room quickly fills with the sound of your squirts hitting the metallic bucket, in a gentle rhythm. She begins to hum a tune (that, for some reason, you'd think horses would love), when redness tinges her cheeks. \"Oh-Oh my...\"\n\nHer shirt blotches quickly, her own milk beginning to drip into the bucket with yours. \"Uh-umm... I think doing this made my breasts think it's that time... Y-You don't mind, do you?\" She plucks at her shirt to indicate what she means.")
                                 self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                self.doButtonChoices({5: "Help her", 7: "Let her"})
+                                self.button5.text = "Help her"
+                                self.button7.text = "Let her"
+                                self.outputMainText(" and gently pinches them within her grasp. Expertly, she bends you forward slightly and aims towards the bucket. Within just a few tugs, you're already squirting milk into the bucket, the pleasant feeling of warmth overcoming you and intensified by her caring massage.\n\nThe room quickly fills with the sound of your squirts hitting the metallic bucket, in a gentle rhythm. She begins to hum a tune (that, for some reason, you'd think horses would love), when redness tinges her cheeks. \"Oh-Oh my...\"\n\nHer shirt blotches quickly, her own milk beginning to drip into the bucket with yours. \"Uh-umm... I think doing this made my breasts think it's that time... Y-You don't mind, do you?\" She plucks at her shirt to indicate what she means.")
 
                                 def doListen():
                                     getMilk = 0
@@ -22964,9 +23023,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                         self.doNext()
 
                                         def doListen():
-                                            self.outputMainText(f"She collapses forward onto your {self.boobDesc()} chest, huffing and heaving. After a few moments, her eyelashes flutter as she turns her head towards you with a glimmer in her eye.", True)
                                             self.showButtons(ButtonList(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0))
-                                            self.doButtonChoices({5: "Kiss Her", 7: "Help Up"})
+                                            self.button5.text = "Kiss Her"
+                                            self.button7.text = "Help Up"
+                                            self.outputMainText(f"She collapses forward onto your {self.boobDesc()} chest, huffing and heaving. After a few moments, her eyelashes flutter as she turns her head towards you with a glimmer in her eye.", True)
 
                                             def doListen():
                                                 if (self.buttonChoice == 5):
@@ -24377,8 +24437,12 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # Fertility Statue
         if chance == 1:
             self.showButtons(ButtonList(1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1))
+            self.button1.text = "Mouth"
+            self.button3.text = "Ear"
+            self.button6.text = "Breasts"
+            self.button10.text = "Pussy"
+            self.button12.text = "Leave"
             self.outputMainText("Amidst the lush overgrowth in the middle of the valley, something particularly unique catches your eye. A statue nearly hidden by the large leaves of vines around it, it stands out as being the only thing not of natural origin. It is relatively large, about eight feet in height, and is of a woman presenting herself to the observer. Her arms out, her legs spread slightly, and her face pleasantly aroused. Plus she's completely nude, showing off her four ample breasts upon her chest and three slits between her legs.\n\nInspecting more closely, you can see that her middle vagina is gaping, with a hole that reaches inside. Her mouth is likewise, open lustfully, and there's even holes in her ears. Searching the base of the statue, you notice some intricate lettering that you couldn't possibly understand and, most oddly, there seems to be some mechanical components that have been exposed over the years...\n\nYou think this statue might be more than just a statue. Will you try to do anything with it?", True)
-            self.doButtonChoices({1: "Mouth", 3: "Ear", 6: "Breasts", 10: "Pussy", 12: "Leave"})
 
             def doListen():
                 if self.buttonChoice == 1:
@@ -24734,14 +24798,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doBattle()
                 self.doListen = doListen
             else:
+                self.showButtons(ButtonList(0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0))
+                self.button2.text = "Up"
+                self.button4.text = "Firmshaft"
+                self.button6.text = "'Play'"
+                self.button7.text = "Down"
+
                 if self.currentDungeon == Dungeon.FREAKY_GIRL_ENTER:
                     self.outputMainText("Returning to the second floor of the cave descent, the strange little girl sits on the floor playing with Mr. Snuggles in her lap. As she spots you, she lifts the plushy leather minotaur up to her eyes and turns it toward you, using it as a puppet as she speaks in a fake menacing voice. \"Grr, did you come back to play some more~?\"", True)
                 elif self.currentDungeon == Dungeon.FREAKY_GIRL_DEFEATED:
                     self.outputMainText("The girl hides behind Mr. Snuggles, grumbling about how you're a \"Big fat meanie face\" and how she's \"GOING TO FEAST ON YOUR BONES\" for having defeated her, but she allows you to go as you please.", True)
                 elif self.currentDungeon == Dungeon.FREAKY_GIRL_RAPED:
                     self.outputMainText("The girl cuddles up with Mr. Snuggles, her hips still twitching and thrusting her enlarged clit into the doll, allowing you to go as you please.", True)
-                self.showButtons(ButtonList(0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0))
-                self.doButtonChoices({2: "Up", 4: "Firmshaft", 6: "'Play'", 7: "Down"})
 
                 def doListen():
                     if self.buttonChoice == 2:
@@ -24911,7 +24979,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doMainText("On the left, you spot a wide staircase leading up, and another leading down. A good portion of Lupans are going to the other floors, some holding others on leashes linked to collars wrapped and locked around the necks of the ones being walked. Those on leashes heading up seemed to be more high-spirited than those heading down, which half seemed to be 'zoned out' or in a trance, following their Masters and Mistresses.")
         self.displayMainText()
         self.showButtons(ButtonList(1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1))
-        self.doButtonChoices({1: "Upstairs", 6: "Drum", 7: "Dance", 12: "Leave"})
+        self.button1.text = "Upstairs"
+        self.button6.text = "Drum"
+        self.button7.text = "Dance"
+        self.button12.text = "Leave"
 
         def doListen():
             if self.buttonChoice == 1:
@@ -24947,7 +25018,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def knotholeUpstairs(self):
         self.outputMainText(f"The staircase going up is wide, accommodating as many as five people side by side. With enough space, you make it up without bumping into anyone, though you're sure you felt some eyes on your rear as you climbed the stairs. Looking back, you don’t see anyone staring at you but you still sense eyes admiring your {self.bodyDesc()} figure.\n\nDismissing the odd paranoia, you look around the area, deciding to get accustomed to the environment. The room looks like it covers the whole area above the first floor. Pillars here and there support the roof, standing above pillars and supporting walls you saw below, though these ones have four iron rings midway up their height. Many of these rings sport Lupans, both male and female, chained to the pillars, mostly nude or wearing exotic clothing, and exposing themselves in erotic displays, looking like they are enjoying themselves in front of their audience.\n\nA large area of the room is taken up by rigs. X-crosses, suspension rigs, stockades, padded sawhorses, and cushioning on the walls with more iron rings and padded metal restraints. Aside the pillars and walls with the rings, there are several wooden posts standing in various spots around the room, half of those also linked to what looks to be more personal 'displays' of Lupans acting as pets.\n\nIn the area filled with rigs, there stands a small gathering as submissive Lupans toy, tease, get teased, beg, seduce, and outright presenting themselves for their audience. The apparent Dominants either stand or seat themselves on lavish sofas and chairs; a group of voyeurs enjoying the exhibitions.", True)
         self.showButtons(ButtonList(1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1))
-        self.doButtonChoices({1: "Relax", 3: "Exhibition", 9: "Downstairs", 12: "Leave"})
+        self.button1.text = "Relax"
+        self.button3.text = "Exhibition"
+        self.button9.text = "Downstairs"
+        self.button12.text = "Leave"
 
         def doListen():
             if self.buttonChoice == 1:
