@@ -28356,6 +28356,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return (which == 1 and self.legType == LegType.COW_TAUR or which == 2 and self.cowAffinity >= 55)
 
     def lactChange(self, which: int, amount: int):
+        # TODO: Refactor this
         if (which == 1 and self.lactation + amount >= 1 and self.lactation < 1):
             self.doMainText(f"\n\nBlotches spread across your {self.clothesTop()} around your nipples. Curiously, you dab your finger in the moistness and take a taste. Milk... Your breasts seem to have begun lactating!")
             self.nipplePlay = 20
@@ -29657,8 +29658,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 tempNum = self.milkEngorgement * 1.5
                 self.milkEngorgementLevel = 0
                 self.boobChange(-3)
-            elif self.milkEngorgementLevel > 3:
-                Error(f"[Pymin.milkAmount] self.milkEngorgementLevel is too high. Expected <=3, got {self.milkEngorgementLevel}")
 
             if self.boobTotal == 2:
                 tempNum *= 2
@@ -29691,8 +29690,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 tempNum = self.udderEngorgement * 3.5
                 self.udderEngorgementLevel = 0
                 self.udderChange(-8)
-            elif self.udderEngorgementLevel > 3:
-                Error(f"[Pymin.milkAmount] self.udderEngorgementLevel is too high. Expected <=3, got {self.udderEngorgementLevel}")
 
             self.udderEngorgement = 0
 
