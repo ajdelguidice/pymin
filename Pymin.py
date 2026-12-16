@@ -462,7 +462,7 @@ class SkinType:
 
 class LegType:
     HUMAN_FEET = 0
-    DIGITGRADE_PAWS = 1
+    DIGITGRADE_PAWS = 1  # TODO: This is spelled wrong
     HOOVES = 2
     COW_TAUR = 1001
     HUMAN_TAUR = 1002
@@ -4460,10 +4460,19 @@ class AboutWindow(PyminWindow):
     TEXT = f'Python: Nimin Fetish Fantasy (Pymin) version {__version__}\nhttps://github.com/ajdelguidice/pymin\n\nBased on Nimin v{NIMIN_VERSION}\nhttps://www.furaffinity.net/view/12638483/ (Unavailable)\n\nPython {platform.python_version()}'
 
     def _set_backgroundColor(self, value: str):
-        self.window.configureChildren(('display', 'label'), background=value)
+        self.window._children['display'].background = value
+        self.label.background = value
 
     def _set_textColor(self, value: str):
-        self.window.configureChild('label', foreground=value)
+        self.label.foreground = value
+
+    @property
+    def label(self):
+        return self.window._children['label']
+
+    @property
+    def okButton(self):
+        return self.window._children['okButton']
 
     def open(self, *e):
         if self.isOpen:
@@ -4478,7 +4487,7 @@ class AboutWindow(PyminWindow):
         self.window.resizable = False
 
         self.window.addnwhLabel('display', 'label', x=7, y=9, font=('TkTextFont', 9), anchor='nw', text=AboutWindow.TEXT, foreground=self.textColor, background=self.backgroundColor)
-        self.window._children['label'].configure(anchor='w', justify='left')
+        self.label.configure(anchor='w', justify='left')
 
         self.window.addWidget(PyminButton, 'display', 'okButton', x=299, y=115, width=29, height=29, text='OK', command=self.close)
         self._isOpen = True
@@ -5714,7 +5723,7 @@ class PyminWiki(PyminWindow):
     @scrolledTextBorders.setter
     def scrolledTextBorders(self, value: bool):
         if self.isOpen:
-            self.window._children['text'].border = value
+            self.textArea.border = value
 
     @property
     def focus(self) -> int:
@@ -5726,18 +5735,10 @@ class PyminWiki(PyminWindow):
         if value != 0 and value != 1:
             raise Error('[PyminWiki.focus] Invalid focus')
         if value == 0:
-            self.window.forceFocus('menu')
+            self.menu.focus_force()
         elif value == 1:
-            self.window._children['text'].vbar.focus_force()
+            self.textArea.vbar.focus_force()
         self._focus = value
-
-    @property
-    def text(self) -> str:
-        return self.window._children['text'].text
-
-    @text.setter
-    def text(self, value: str):
-        self.window._children['text'].text = value
 
     def _set_enforceSize(self, value: bool):
         if value:
@@ -5746,14 +5747,24 @@ class PyminWiki(PyminWindow):
 
     def _set_fontSize(self, value: int):
         # TODO: This broke
-        self.window._children['text']._fontSize = value - 2
-        self.window._children['text'].updateText()
+        self.textArea._fontSize = value - 2
+        self.textArea.updateText()
 
     def _set_backgroundColor(self, value: str):
-        self.window.configureChildren(('text', 'menu'), background=value)
+        self.menu.background = value
+        self.textArea.background = value
 
     def _set_textColor(self, value: str):
-        self.window.configureChildren(('text', 'menu'), foreground=value)
+        self.menu.foreground = value
+        self.textArea.foreground = value
+
+    @property
+    def menu(self):
+        return self.window._children['menu']
+
+    @property
+    def textArea(self):
+        return self.window._children['text']
 
     def __init__(self):
         super().__init__()
@@ -5778,8 +5789,8 @@ class PyminWiki(PyminWindow):
         self.window.addScrolledListbox('display', 'menu', x=0, y=0, width=153, height=500, font=('TkDefaultFont', 8), sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
         self.window.addHTMLScrolledText('display', 'text', x=153, y=0, width=547, height=500, font=('TkDefaultFont', self.fontSize - 2), sbwidth=12, background=self.backgroundColor, foreground=self.textColor, border=self.scrolledTextBorders)
         if HAS_CUSTOM_HTML_PARSER:
-            self.window._children['text'].html_parser.callobject = self.toPage
-        self.window.bindChild('menu', '<Double-1>', self.selectOption_bind)
+            self.textArea.html_parser.callobject = self.toPage
+        self.menu.bind('<Double-1>', self.selectOption_bind)
 
         # Initialise menu and page
         self.pageHistory = Array()
@@ -5812,22 +5823,22 @@ class PyminWiki(PyminWindow):
     _key_press_handler = hotKeys
 
     def menuClearSelection(self, select: int):
-        self.window._children['menu'].selection_clear(select)
+        self.menu.selection_clear(select)
 
     def menuSetSelection(self, select: int):
-        self.window._children['menu'].select_set(select)
-        self.window._children['menu'].activate(select)
-        self.window._children['menu'].see(select)
+        self.menu.select_set(select)
+        self.menu.activate(select)
+        self.menu.see(select)
 
     def selectionUp(self, *e):
-        temp = self.window._children['menu'].curselection()[0]
+        temp = self.menu.curselection()[0]
         if temp != 0:
             self.menuClearSelection(temp)
             self.menuSetSelection(temp - 1)
 
     def selectionDown(self, *e):
-        temp = self.window._children['menu'].curselection()[0]
-        if (temp + 1) < len(self.window._children['menu'].get(0, 'end')):
+        temp = self.menu.curselection()[0]
+        if (temp + 1) < len(self.menu.get(0, 'end')):
             self.menuClearSelection(temp)
             self.menuSetSelection(temp + 1)
 
@@ -5853,8 +5864,8 @@ class PyminWiki(PyminWindow):
             back = 'Close'
 
         # Display menu
-        self.window._children['menu'].delete(0, 'end')
-        self.window._children['menu'].insert('end', *temp, back)
+        self.menu.delete(0, 'end')
+        self.menu.insert('end', *temp, back)
         if cursorSel is None:
             index = 0
         else:
@@ -5862,7 +5873,7 @@ class PyminWiki(PyminWindow):
         self.menuSetSelection(index)
 
         # Fix for horizontal scroll sometimes not being all the way to the left
-        self.window._children['menu'].xview_moveto(0)
+        self.menu.xview_moveto(0)
 
     def retrieveMenu(self) -> frozendict:
         tempMenu = WIKI_MENUS
@@ -5872,9 +5883,7 @@ class PyminWiki(PyminWindow):
         return tempMenu
 
     def selectOption_bind(self, *e):
-        selection = self.window._children['menu'].get(self.window._children['menu'].curselection()).rstrip(' >')
-        item = self.currentMenu.get(selection)
-        self._selectOption(selection, item)
+        self.selectOption(self.menu.get(self.menu.curselection()).rstrip(' >'))
 
     def selectOption(self, selection):
         self._selectOption(selection, self.currentMenu.get(selection))
@@ -5913,29 +5922,74 @@ class PyminWiki(PyminWindow):
         text = WikiPages[page]
         if text is None:
             raise Error(f'[PyminWiki.doPage] Page ({page.topic}, {page.num}) does not exist.')
-        self.text = text
+        self.textArea.text = text
 
 
 class SaveConverter(PyminWindow):
     # TODO: Color message text based on ouput
-    @property
-    def message(self) -> str:
-        return self.window._children['message'].text
-
-    @message.setter
-    def message(self, value: str):
-        self.window._children['message'].text = value
-
     def _set_enforceSize(self, value: bool):
         if value:
             self.window.geometry('500x334')
         self.window.resizable = not value
 
     def _set_backgroundColor(self, value: str):
-        self.window.configureChildren(('display', 'title', 'message', 'inputfilebox', 'inputfilecombotext', 'outputfilebox', 'outputfilecomboboxtext', 'convertbutton'), background=value)
+        self.window._children['display'].background = value
+        self.titleLabel.background = value
+        self.messageBox.background = value
+        self.inputFileEntry.background = value
+        self.inputFileComboboxTitle.background = value
+        self.inputFileCombobox.background = value
+        self.outputFileEntry.background = value
+        self.outputFileComboboxTitle.background = value
+        self.outputFileCombobox.background = value
+        self.convertButton.background = value
 
     def _set_textColor(self, value: str):
-        self.window.configureChildren(('title', 'message', 'inputfilebox', 'inputfilecombotext', 'outputfilebox', 'outputfilecomboboxtext', 'convertbutton'), foreground=value)
+        self.titleLabel.foreground = value
+        self.messageBox.foreground = value
+        self.inputFileEntry.foreground = value
+        self.inputFileComboboxTitle.foreground = value
+        self.inputFileCombobox.foreground = value
+        self.outputFileEntry.foreground = value
+        self.outputFileComboboxTitle.foreground = value
+        self.outputFileCombobox.foreground = value
+        self.convertButton.foreground = value
+
+    @property
+    def titleLabel(self):
+        return self.window._children['title']
+
+    @property
+    def messageBox(self):
+        return self.window._children['message']
+
+    @property
+    def inputFileEntry(self):
+        return self.window._children['inputfilebox']
+
+    @property
+    def inputFileComboboxTitle(self):
+        return self.window._children['inputfilecombotext']
+
+    @property
+    def inputFileCombobox(self):
+        return self._inputfilecombobox
+
+    @property
+    def outputFileEntry(self):
+        return self.window._children['outputfilebox']
+
+    @property
+    def outputFileComboboxTitle(self):
+        return self.window._children['outputfilecombotext']
+
+    @property
+    def outputFileCombobox(self):
+        return self._outputfilecombobox
+
+    @property
+    def convertButton(self):
+        return self.window._children['convertbutton']
 
     def open(self):
         if self.isOpen:
@@ -5965,36 +6019,40 @@ class SaveConverter(PyminWindow):
         self.window.addFileEntryBox('display', 'inputfilebox', x=50, y=150, width=320, height=24, font=labelFont, text='Input File', filetype='file', fileaction='open', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
         self.window.addLabel('display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=labelFont, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self.inputfilecombobox = ttk.Combobox(self.window, font=labelFont)
-        self.inputfilecombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
-        self.inputfilecombobox.place(x=390, y=174, width=60, height=24, anchor='nw')
-        self.inputfilecombobox.current(0)
+        self._inputfilecombobox = ttk.Combobox(self.window, font=labelFont)
+        self.inputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
+        self.inputFileCombobox.place(x=390, y=174, width=60, height=24, anchor='nw')
+        self.inputFileCombobox.current(0)
 
         self.window.addFileEntryBox('display', 'outputfilebox', x=50, y=210, width=320, height=24, font=labelFont, text='Output File', filetype='file', fileaction='save', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
-        self.window.addLabel('display', 'outputfilecomboboxtext', x=390, y=210, width=40, height=24, font=labelFont, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addLabel('display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=labelFont, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self.outputfilecombobox = ttk.Combobox(self.window, font=labelFont)
-        self.outputfilecombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
-        self.outputfilecombobox.place(x=390, y=234, width=60, height=24, anchor='nw')
-        self.outputfilecombobox.current(0)
+        self._outputfilecombobox = ttk.Combobox(self.window, font=labelFont)
+        self.outputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
+        self.outputFileCombobox.place(x=390, y=234, width=60, height=24, anchor='nw')
+        self.outputFileCombobox.current(0)
 
-        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=labelFont, text='Convert', command=self.convertButton)
+        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=labelFont, text='Convert', command=self.onConvertButtonPress)
 
         self._isOpen = True
 
-    def convertButton(self, *e):
-        self.convertSave(self.window._children['inputfilebox'].get(), self.inputfilecombobox.get(), self.window._children['outputfilebox'].get(), self.outputfilecombobox.get())
+    def onConvertButtonPress(self, *e):
+        self.convertSave(self.inputFileEntry.get(), self.inputFileCombobox.get(), self.outputFileEntry.get(), self.outputFileCombobox.get())
+
+    def doFailure(self, message: str):
+        self.messageBox.text = f'Error: {message}'
+        raise Error(message)
+
+    def doSuccess(self, message: str):
+        self.messageBox.text = 'Success'
 
     def convertSave(self, inputfile, inputfiletype, outputfile, outputfiletype):
         if inputfile in {None, ''} or outputfile in {None, ''}:
-            self.message = 'Error: Input/Output file can not be "None" or empty'
-            raise Error('[SaveConverter.convertSave] Input/Output file can not be empty')
+            self.doFailure('Input/Output file can not be empty')
         if inputfiletype == outputfiletype and inputfiletype != "detect":
-            self.message = 'Error: Input and Output file types can not be the same.'
-            raise Error('[SaveConverter.convertSave] Input and Output file types can not be the same.')
+            self.doFailure('Input and Output file types can not be the same')
         if inputfile == outputfile:
-            self.message = 'Error: Input and Output files can not be the same.'
-            raise Error('[SaveConverter.convertSave] Input and Output files can not be the same.')
+            self.doFailure('Input and Output files can not be the same')
         if inputfiletype == 'xml':
             data = SaveUtils.loadXML(inputfile)
         elif inputfiletype == 'sol':
@@ -6015,11 +6073,9 @@ class SaveConverter(PyminWindow):
                 data = SaveUtils.loadTOML(inputfile)
             else:
                 ext = inputfile.split('.')[-1].lower()
-                self.message = f'Error: Detected input file type {ext} is not a supported file type'
-                raise Error(f'[SaveConverter.convertSave] Detected input file type {ext} is not a supported file type')
+                self.doFailure(f'Detected input file type {ext} is not a supported file type')
         if data is None:
-            self.message = 'Error'
-            raise Error('[SaveConverter.convertSave] Input save data is null. Try again')
+            self.doFailure('No data recieved from the loader')
         data = SaveUtils.save_fixupData(data)
         if outputfiletype == 'xml':
             SaveUtils.saveXML(data, outputfile)
@@ -6041,9 +6097,8 @@ class SaveConverter(PyminWindow):
                 SaveUtils.saveTOML(data, outputfile)
             else:
                 ext = outputfile.split('.')[-1].lower()
-                self.message = f'Error: Detected output file type {ext} is not a supported file type'
-                raise Error(f'[SaveConverter.convertSave] Detected output file type {ext} is not a supported file type')
-        self.message = 'Success'
+                self.doFailure(f'Detected output file type {ext} is not a supported file type')
+        self.doSuccess()
         self.window.lift()
 
 
@@ -6410,10 +6465,14 @@ class DebugVariableDisplay(PyminWindow):
         self.window.resizable = not value
 
     def _set_backgroundColor(self, value: str):
-        self.window.configureChild('text', background=value)
+        self.textBox.background = value
 
     def _set_textColor(self, value: str):
-        self.window.configureChild('text', foreground=value)
+        self.textBox.foreground = value
+
+    @property
+    def textBox(self):
+        return self.window._children['text']
 
     def open(self):
         if self.isOpen:
@@ -6437,12 +6496,12 @@ class DebugVariableDisplay(PyminWindow):
 
     def updateText(self, *e):
         if self.isOpen:
-            sbpos = self.window._children['text'].yview()
-            self.window._children['text'].text = mainobject.debugVariableDisplayText()
+            sbpos = self.textBox.yview()
+            self.textBox.text = mainobject.debugVariableDisplayText()
             # Workaround to try to correct scrollbar position (only works sometimes)
             sbpos = 1.0 if sbpos[1] == 1.0 else sbpos[0]  # TODO: Fix this
             # Keep scrollbar position after text update
-            self.window._children['text'].yview_moveto(sbpos)
+            self.textBox.yview_moveto(sbpos)
 
 
 class DebugAffinityChange(PyminWindow):
@@ -6450,6 +6509,18 @@ class DebugAffinityChange(PyminWindow):
         if value:
             self.window.geometry('170x100')
         self.window.resizable = not value
+
+    @property
+    def titleLabel(self):
+        return self.window._children['label']
+
+    @property
+    def entryCombo(self):
+        return self.window._children['combo']
+
+    @property
+    def messageBox(self):
+        return self.window._children['errlabel']
 
     def open(self):
         if self.isOpen:
@@ -6473,9 +6544,9 @@ class DebugAffinityChange(PyminWindow):
 
     def changeAffinity(self):
         if mainobject.game.currentState == 0:
-            self.window.configureChild('errlabel', text='Error: Game not loaded')
+            self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugAffinityChange.changeAffinity] Game not loaded.')
-        values = self.window._children['combo'].getEntries()
+        values = self.entryCombo.getEntries()
         aff = values[0].upper()
         validAff = {
             "1",
@@ -6499,11 +6570,11 @@ class DebugAffinityChange(PyminWindow):
             "B10"
         }
         if aff not in validAff:
-            self.window._children['errlabel'].text = f'Type {aff} is invalid.'
+            self.messageBox.text = f'Type {aff} is invalid.'
             raise Error(f'[DebugAffinityChange.changeAffinity] Type {aff} is invalid. Valid types are 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, L1001, L1002, B2, B4, B6, B8, B10.')
         amount = parseInt(values[1], 10)
         if math.isnan(amount):
-            self.window._children['errlabel'].text = 'Amount must be an integer'
+            self.messageBox.text = 'Amount must be an integer'
             raise Error('[DebugAffinityChange.changeAffinity] Amount must be an integer.')
         mainobject.game.debugChangeAffinity(aff, int(amount))
 
@@ -6515,6 +6586,18 @@ class DebugGiveItem(PyminWindow):
         if value:
             self.window.geometry('150x100')
         self.window.resizable = not value
+
+    @property
+    def titleLabel(self):
+        return self.window._children['label']
+
+    @property
+    def entryCombo(self):
+        return self.window._children['combo']
+
+    @property
+    def messageBox(self):
+        return self.window._children['errlabel']
 
     def open(self):
         if self.isOpen:
@@ -6538,24 +6621,24 @@ class DebugGiveItem(PyminWindow):
 
     def giveItem(self):
         if mainobject.game.currentState == 0:
-            self.window._children['errlabel'].text = 'Error: Game not loaded'
+            self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugGiveItem.giveItem] Game not loaded.')
-        EN = self.window._children['combo'].getEntries()
+        EN = self.entryCombo.getEntries()
         ID = parseInt(EN[0], 10)
         if math.isnan(ID):
-            self.window._children['errlabel'].text = 'ID must be an integer'
+            self.messageBox.text = 'ID must be an integer'
             raise Error('[DebugGiveItem.giveItem] ID must be an integer.')
         ID = int(ID)
         if ID not in ITEM_STATS.keys():
-            self.window._children['errlabel'].text = f'Invalid ItemID: {ID}'
+            self.messageBox.text = f'Invalid ItemID: {ID}'
             raise Error('[DebugGiveItem.giveItem] ID must be a valid ItemID.')
         QUAN = parseInt(EN[1], 10)
         if math.isnan(QUAN):
-            self.window._children['errlabel'].text = 'Quantity must be an integer'
+            self.messageBox.text = 'Quantity must be an integer'
             raise Error('[DebugGiveItem.giveItem] Quantity must be an integer.')
         QUAN = int(QUAN)
         if QUAN <= 0:
-            self.window._children['errlabel'].text = f'Invalid Quantity: {QUAN}'
+            self.messageBox.text = f'Invalid Quantity: {QUAN}'
             raise Error('[DebugGiveItem.giveItem] Quantity must be greater than zero.')
         for i in range(QUAN):
             mainobject.game.itemGainArray.push(ID)
@@ -6578,6 +6661,167 @@ class OptionsWindow(PyminWindow):
         self.window.configureChildren(('SOLMode', 'FixedRes', 'Theme', 'FontColor', 'SaveLocation', 'ScrolledTextBorders', 'newgameoriginalsize', 'doLevelUPStaticButtons', 'NiminTheme', 'UseExpandedSaveDialog', 'UseNewStash', 'helpToWiki', 'doShopsReturn', 'showBalls', 'femmeboytofemboy', 'shemaletofuta', 'ngrammar', 'replacefemmiemale', 'femboyishtogirly', 'snuggleball', 'grammarMisc', 'StatusTweaks', 'SuccubusLeavesOne', 'UseIsBottomOpen', 'LizanDontShowBalls', 'HermGetsBoth', 'IntBallsEffectBelly', 'DirectPathToSanc', 'CorrectBeastRaceFeet', 'MiscChanges'), foreground=value)
         if mainobject.isDebugger:
             self.window.configureChildren(('ChooseSenario', 'NoDamage'), foreground=value)
+
+    @property
+    def notebook(self):
+        return self.window._children['nb']
+
+    # Options Page
+    @property
+    def optionsPage(self):
+        return self.window._children['options']
+
+    @property
+    def solModeCheckbox(self):
+        return self.window._children['SOLMode']
+
+    @property
+    def fixedResCheckbox(self):
+        return self.window._children['FixedRes']
+
+    @property
+    def themeCheckboxWithEntry(self):
+        return self.window._children['Theme']
+
+    @property
+    def fontColorCheckboxWithEntry(self):
+        return self.window._children['FontColor']
+
+    @property
+    def saveLocationEntry(self):
+        return self.window._children['SaveLocation']
+
+    # Interface Page
+    @property
+    def interfacePage(self):
+        return self.window._children['if']
+
+    @property
+    def niminThemeCheckbox(self):
+        return self.window._children['NiminTheme']
+
+    @property
+    def scrolledTextBordersCheckbox(self):
+        return self.window._children['ScrolledTextBorders']
+
+    @property
+    def originalNewGameButtonSizeCheckbox(self):
+        return self.window._children['newgameoriginalsize']
+
+    @property
+    def doLevelUPStaticButtonsCheckbox(self):
+        return self.window._children['doLevelUPStaticButtons']
+
+    @property
+    def useExpandedSaveDialogCheckbox(self):
+        return self.window._children['UseExpandedSaveDialog']
+
+    @property
+    def useNewStashCheckbox(self):
+        return self.window._children['UseNewStash']
+
+    @property
+    def helpToWikiCheckbox(self):
+        return self.window._children['helpToWiki']
+
+    @property
+    def doShpsReturnCheckbox(self):
+        return self.window._children['doShopsReturn']
+
+    # Grammar Page
+    @property
+    def grammarPage(self):
+        return self.window._children['gs']
+
+    @property
+    def showBallsCheckbox(self):
+        return self.window._children['showBalls']
+
+    @property
+    def femmeboyToFemboyCheckbox(self):
+        return self.window._children['femmeboytofemboy']
+
+    @property
+    def shemaleToFutaCheckbox(self):
+        return self.window._children['shemaletofuta']
+
+    @property
+    def nGrammarCheckbox(self):
+        return self.window._children['ngrammar']
+
+    @property
+    def replaceFemmieMaleCheckboxCombo(self):
+        return self.window._children['replacefemmiemale']
+
+    @property
+    def femboyishToGirlyCheckbox(self):
+        return self.window._children['femboyishtogirly']
+
+    @property
+    def snuggleBallCheckbox(self):
+        return self.window._children['snuggleball']
+
+    @property
+    def grammarMiscCheckbox(self):
+        return self.window._children['grammarMisc']
+
+    # Game Tweaks Page
+    @property
+    def gameTweaksPage(self):
+        return self.window._children['gt']
+
+    @property
+    def statusTweaksCheckbox(self):
+        return self.window._children['StatusTweaks']
+
+    @property
+    def succubusLeavesOneCheckbox(self):
+        return self.window._children['SuccubusLeavesOne']
+
+    @property
+    def useIsBottomOpenCheckbox(self):
+        return self.window._children['UseIsBottomOpen']
+
+    @property
+    def lizanDontShowBallsCheckbox(self):
+        return self.window._children['LizanDontShowBalls']
+
+    @property
+    def hermGetsBothCheckbox(self):
+        return self.window._children['HermGetsBoth']
+
+    @property
+    def internalBallsEffectBellyCheckbox(self):
+        return self.window._children['IntBallsEffectBelly']
+
+    @property
+    def directPathToSanctuaryCheckbox(self):
+        return self.window._children['DirectPathToSanc']
+
+    @property
+    def correctBeastRaceFeetCheckbox(self):
+        return self.window._children['CorrectBeastRaceFeet']
+
+    @property
+    def gameTweaksMiscCheckbox(self):
+        return self.window._children['MiscChanges']
+
+    # Debug Options Page
+    @property
+    def debugOptionsPage(self):
+        return self.window._children['dt']
+
+    @property
+    def debugChooseSenarioCheckbox(self):
+        return self.window._children['ChooseSenario']
+
+    @property
+    def debugNoDamageCheckbox(self):
+        return self.window._children['NoDamage']
+
+    @property
+    def applyButton(self):
+        return self.window._children['ApplyButton']
 
     def open(self):
         if self.isOpen:
@@ -6603,11 +6847,11 @@ class OptionsWindow(PyminWindow):
 
         # -Sol Mode
         self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=152, height=20, font=labelFont, text='Strict Save Compat', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['SOLMode'].frame, text='This does two things, 1) forces the original save dialog to only use the formats\nthat the original game used (.sol for slots and .nim everywhere else) and 2)\n(not implemented) turns off any option that makes save files incompatible with\nthe original game (these are marked in their tooltips).')
+        ToolTip(self.solModeCheckbox.frame, text='This does two things, 1) forces the original save dialog to only use the formats\nthat the original game used (.sol for slots and .nim everywhere else) and 2)\n(not implemented) turns off any option that makes save files incompatible with\nthe original game (these are marked in their tooltips).')
 
         # -Fixed Resolution
         self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=132, height=20, font=labelFont, text='Fixed Resolution', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['FixedRes'].frame, text='Sets the size of all windows to their default values and disables resizing.')
+        ToolTip(self.fixedResCheckbox.frame, text='Sets the size of all windows to their default values and disables resizing.')
 
         # x+180,y-97
         # -Custom Theme color
@@ -6626,104 +6870,104 @@ class OptionsWindow(PyminWindow):
         # -Nimin Theme
         self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=187, height=20, font=labelFont, text='Nimin Theme (WIP)', background=self.backgroundColor, foreground=self.textColor)
         if THEME_DIR.is_dir():
-            ToolTip(self.window._children['NiminTheme'].frame, text='Makes widgets look more like Nimin.')
+            ToolTip(self.niminThemeCheckbox.frame, text='Makes widgets look more like Nimin.')
         else:
-            ToolTip(self.window._children['NiminTheme'].frame, text='Makes widgets look more like Nimin. Unavailable due to missing files.')
-            self.window._children['NiminTheme'].state = 'disabled'
+            ToolTip(self.niminThemeCheckbox.frame, text='Makes widgets look more like Nimin. Unavailable due to missing files.')
+            self.niminThemeCheckbox.state = 'disabled'
 
         # -Show scrolledText Borders
         self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=187, height=20, font=labelFont, text='Show ScrolledText Borders', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['ScrolledTextBorders'].frame, text='Toggles the borders on the scrollable text areas.')
+        ToolTip(self.scrolledTextBordersCheckbox.frame, text='Toggles the borders on the scrollable text areas.')
 
         # -Original new game button size
         self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=187, height=20, font=labelFont, text='Original Size for New Game', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['newgameoriginalsize'].frame, text='Makes the new game button use it\'s original size.')
+        ToolTip(self.originalNewGameButtonSizeCheckbox.frame, text='Makes the new game button use it\'s original size.')
 
         # -Static buttons in doLevelUP
         self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=187, height=20, font=labelFont, text='Static doLevelUP Buttons', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['doLevelUPStaticButtons'].frame, text='Makes each button in doLevelUP stay in the same place no matter what is\ndisplayed.')
+        ToolTip(self.doLevelUPStaticButtonsCheckbox.frame, text='Makes each button in doLevelUP stay in the same place no matter what is\ndisplayed.')
 
         # -new save dialogue
         self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=190, height=20, font=labelFont, text='Expanded Save Dialog', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['UseExpandedSaveDialog'].frame, text='Enables the new expanded save dialog which allows you to save to and load from\nany file of a supported format inside of the save folder.')
+        ToolTip(self.useExpandedSaveDialogCheckbox.frame, text='Enables the new expanded save dialog which allows you to save to and load from\nany file of a supported format inside of the save folder.')
 
         # -New stash
         self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=210, height=20, font=labelFont, text='Use New Stash', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['UseNewStash'].frame, text='Makes stash work like the bag instead. Press button 12 while moving an item to\nmove it between the bag and stash.')
+        ToolTip(self.useNewStashCheckbox.frame, text='Makes stash work like the bag instead. Press button 12 while moving an item to\nmove it between the bag and stash.')
 
         # -Help opens wiki
         self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=210, height=20, font=labelFont, text='Help Opens Wiki', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['helpToWiki'].frame, text='Makes the ingame help button open the wiki instead of displaying the original\nhelp page.')
+        ToolTip(self.helpToWikiCheckbox.frame, text='Makes the ingame help button open the wiki instead of displaying the original\nhelp page.')
 
         # -Shops Return To doShops
         self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=210, height=20, font=labelFont, text='Shops Return to doShops', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['doShopsReturn'].frame, text='Makes the return button in all shops go back to the shop selection screen\n(doShops) instead of the general actions screen (doGeneral). You can still\noverride this by holding shift while pressing return.')
+        ToolTip(self.doShpsReturnCheckbox.frame, text='Makes the return button in all shops go back to the shop selection screen\n(doShops) instead of the general actions screen (doGeneral). You can still\noverride this by holding shift while pressing return.')
 
         # Grammar page
         self.window.addNBFrame('nb', 'gs', width=420, height=207, text='Grammar', background=self.backgroundColor)
 
         self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=180, height=20, font=labelFont, text='Respect showBalls', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['showBalls'].frame, text='Makes the game respect the showBalls variable in almost all places where the\nplayer\'s balls are described.')
+        ToolTip(self.showBallsCheckbox.frame, text='Makes the game respect the showBalls variable in almost all places where the\nplayer\'s balls are described.')
 
         self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=180, height=20, font=labelFont, text='Femme-boy -> Femboy', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['femmeboytofemboy'].frame, text='Replaces Femme-boy with Femboy')
+        ToolTip(self.femmeboyToFemboyCheckbox.frame, text='Replaces Femme-boy with Femboy')
 
         self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=180, height=20, font=labelFont, text='Shemale -> Futanari', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['shemaletofuta'].frame, text='Replaces Shemale with Futanari')
+        ToolTip(self.shemaleToFutaCheckbox.frame, text='Replaces Shemale with Futanari')
 
         self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=180, height=20, font=labelFont, text='Use n-grammar', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['ngrammar'].frame, text='There are places in the game where it uses "a" but should use "an". This really\nbugged me so I fixed it. (The use of "an" is different between all of the\nflavours of english so it might not look right for you)')
+        ToolTip(self.nGrammarCheckbox.frame, text='There are places in the game where it uses "a" but should use "an". This really\nbugged me so I fixed it. (The use of "an" is different between all of the\nflavours of english so it might not look right for you)')
 
         self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=180, height=20, font=labelFont, text='Replace "femmie male"', indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['replacefemmiemale'].frame, text='Replaces the term "femmie male" with either "feminine male" or "femboy"/"femme boy"')
+        ToolTip(self.replaceFemmieMaleCheckboxCombo.frame, text='Replaces the term "femmie male" with either "feminine male" or "femboy"/"femme boy"')
 
         self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=180, height=20, font=labelFont, text='femboyish -> girly', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['femboyishtogirly'].frame, text='Replaces femboyish with girly')
+        ToolTip(self.femboyishToGirlyCheckbox.frame, text='Replaces femboyish with girly')
 
         self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=180, height=20, font=labelFont, text='Snuggleball Tweak', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['snuggleball'].frame, text='Removes the redundant text in the appearance text when the Snuggle Ball is\nequiped.')
+        ToolTip(self.snuggleBallCheckbox.frame, text='Removes the redundant text in the appearance text when the Snuggle Ball is\nequiped.')
 
         self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=180, height=20, font=labelFont, text='Grammar Fixes', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['grammarMisc'].frame, text='This toggles grammar fixes throughout the game.')
+        ToolTip(self.grammarMiscCheckbox.frame, text='This toggles grammar fixes throughout the game.')
 
         # Game Tweaks page
         self.window.addNBFrame('nb', 'gt', width=420, height=207, text='Game Tweaks', background=self.backgroundColor)
 
         # -Status Tweaks
         self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=124, height=20, font=labelFont, text='Status Tweaks', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['StatusTweaks'].frame, text='Tweaks specific status things')
+        ToolTip(self.statusTweaksCheckbox.frame, text='Tweaks specific status things')
 
         # -Succubus Leaves One
         self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=164, height=20, font=labelFont, text='Succubus Leaves One', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['SuccubusLeavesOne'].frame, text='Succubus leaves 1 cock (or 2 if you are a lizan and have least 2 lizardCocks)\ninstead of taking all of them.')
+        ToolTip(self.succubusLeavesOneCheckbox.frame, text='Succubus leaves 1 cock (or 2 if you are a lizan and have least 2 lizardCocks)\ninstead of taking all of them.')
 
         # -Use isBottomOpen
         self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=144, height=20, font=labelFont, text='Use isBottomOpen', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['UseIsBottomOpen'].frame, text='Makes use of the new function isBottomOpen. I added this function to check\nwhether you are wearing clothes on your bottom half that are significantly open\n(ex: skirt, sundress).')
+        ToolTip(self.useIsBottomOpenCheckbox.frame, text='Makes use of the new function isBottomOpen. I added this function to check\nwhether you are wearing clothes on your bottom half that are significantly open\n(ex: skirt, sundress).')
 
         # -Lizan Don't Show Balls
         self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=184, height=20, font=labelFont, text='Lizan Don\'t Show Balls', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['LizanDontShowBalls'].frame, text='Lizan have slit schlongs which don\'t normally have external balls. This changes\nthe game to reflect this. This also makes use of a variable that I added to keep\ntrack of when the Neuterizer was used to hide balls. (Incomplete)')
+        ToolTip(self.lizanDontShowBallsCheckbox.frame, text='Lizan have slit schlongs which don\'t normally have external balls. This changes\nthe game to reflect this. This also makes use of a variable that I added to keep\ntrack of when the Neuterizer was used to hide balls. (Incomplete)')
 
         # -Herm Can Has Both
         self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=190, height=20, font=labelFont, text='Herm Can Has Both', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['HermGetsBoth'].frame, text='Hermaphrodites have both male and female genitals so they should be able to\nexperience both male and female senarios or have their own. This\ntoggle makes that happen where it didn\'t before and it makes sense. (Incomplete)')
+        ToolTip(self.hermGetsBothCheckbox.frame, text='Hermaphrodites have both male and female genitals so they should be able to\nexperience both male and female senarios or have their own. This\ntoggle makes that happen where it didn\'t before and it makes sense. (Incomplete)')
 
         # -Internal ball size affects belly size
         self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=190, height=20, font=labelFont, text='IntBallsEffectBellySize', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['IntBallsEffectBelly'].frame, text='When your balls are internal, makes their size effect your belly size instead\nof going into a magical space where they weigh nothing. (Incomplete)')
+        ToolTip(self.internalBallsEffectBellyCheckbox.frame, text='When your balls are internal, makes their size effect your belly size instead\nof going into a magical space where they weigh nothing. (Incomplete)')
 
         # -Add direct path to sanctuary
         self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=190, height=20, font=labelFont, text='Direct Path to Sanctuary', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['DirectPathToSanc'].frame, text='Adds a way to travel directly to/from sanctuary without going through the cave\nevery time. Only available once you defeat all of the bosses in the cave.')
+        ToolTip(self.directPathToSanctuaryCheckbox.frame, text='Adds a way to travel directly to/from sanctuary without going through the cave\nevery time. Only available once you defeat all of the bosses in the cave.')
 
         # -Digi beast feet
         self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=210, height=20, font=labelFont, text='Correct Feet for Some Races', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['CorrectBeastRaceFeet'].frame, text='Makes applicable races (lupan, felin, equan, bovine) have the correct feet.\nBefore they had human feet, now they have paws and hooves. The lupan and felin\nraces don\'t have much about feet in the game but the equine and bovine races are\nexplicitly stated to have hooves in various parts of the game. (Mostly implemented)\n(Incompatible with the original game)')
+        ToolTip(self.correctBeastRaceFeetCheckbox.frame, text='Makes applicable races (lupan, felin, equan, bovine) have the correct feet.\nBefore they had human feet, now they have paws and hooves. The lupan and felin\nraces don\'t have much about feet in the game but the equine and bovine races are\nexplicitly stated to have hooves in various parts of the game. (Mostly implemented)\n(Incompatible with the original game)')
 
         # -Misc Changes
         self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=210, height=20, font=labelFont, text='Misc Changes', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.window._children['MiscChanges'].frame, text='Toggles some of the miscelanious changes that I made. Does not get all of them\nbecause this was added after I made most changes.')
+        ToolTip(self.gameTweaksMiscCheckbox.frame, text='Toggles some of the miscelanious changes that I made. Does not get all of them\nbecause this was added after I made most changes.')
 
         # Debug Options page
         if mainobject.isDebugger:
@@ -6731,11 +6975,11 @@ class OptionsWindow(PyminWindow):
 
             # -Always Choose Senario
             self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=154, height=20, font=labelFont, text='alwaysChooseSenario', background=self.backgroundColor, foreground=self.textColor)
-            ToolTip(self.window._children['ChooseSenario'].frame, text='Requires user to input a senario of their choosing into the terminal every time\ninstead of choosing randomly.')
+            ToolTip(self.debugChooseSenarioCheckbox.frame, text='Requires user to input a senario of their choosing into the terminal every time\ninstead of choosing randomly.')
 
             # -Always Choose Senario
             self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=154, height=20, font=labelFont, text='takeNoDamage', background=self.backgroundColor, foreground=self.textColor)
-            ToolTip(self.window._children['NoDamage'].frame, text='Makes the player take no damage from enemies. Currently only works when eDmg is called.')
+            ToolTip(self.debugNoDamageCheckbox.frame, text='Makes the player take no damage from enemies. Currently only works when eDmg is called.')
 
         # Apply button
         self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=('Times New Roman', 12), text='Apply', command=self.save)
@@ -6748,159 +6992,159 @@ class OptionsWindow(PyminWindow):
         if not self.isOpen:
             raise Exception('[OptionsWindow.load] Method can not be used when window is not open.')
 
-        self.window._children['Theme'].set(mainobject.backgroundColor)
-        self.window._children['FontColor'].set(mainobject.textColor)
-        self.window._children['SaveLocation'].set(str(mainobject.saveLocation.resolve()))
+        self.themeCheckboxWithEntry.set(mainobject.backgroundColor)
+        self.fontColorCheckboxWithEntry.set(mainobject.textColor)
+        self.saveLocationEntry.set(str(mainobject.saveLocation.resolve()))
         if mainobject.saveCompatMode:
-            self.window._children['SOLMode'].select()
+            self.solModeCheckbox.select()
         if mainobject.enforceSize:
-            self.window._children['FixedRes'].select()
+            self.fixedResCheckbox.select()
         if mainobject.customFontColor:
-            self.window._children['Theme'].select()
+            self.themeCheckboxWithEntry.select()
         if mainobject.customThemeColor:
-            self.window._children['FontColor'].select()
+            self.fontColorCheckboxWithEntry.select()
         if mainobject.statusTweaks:
-            self.window._children['StatusTweaks'].select()
+            self.statusTweaksCheckbox.select()
         if mainobject.succubusLeavesOne:
-            self.window._children['SuccubusLeavesOne'].select()
+            self.succubusLeavesOneCheckbox.select()
         if mainobject.useIsBottomOpen:
-            self.window._children['UseIsBottomOpen'].select()
+            self.useIsBottomOpenCheckbox.select()
         if mainobject.lizanDontShowBalls:
-            self.window._children['LizanDontShowBalls'].select()
+            self.lizanDontShowBallsCheckbox.select()
         if mainobject.hermGetsBoth:
-            self.window._children['HermGetsBoth'].select()
+            self.hermGetsBothCheckbox.select()
         if mainobject.internalBallsEffectBelly:
-            self.window._children['IntBallsEffectBelly'].select()
+            self.internalBallsEffectBellyCheckbox.select()
         if mainobject.directPathToSanctuary:
-            self.window._children['DirectPathToSanc'].select()
+            self.directPathToSanctuaryCheckbox.select()
         if mainobject.correctBeastRaceFeet:
-            self.window._children['CorrectBeastRaceFeet'].select()
+            self.correctBeastRaceFeetCheckbox.select()
         if mainobject.gameTweaksMisc:
-            self.window._children['MiscChanges'].select()
+            self.gameTweaksMiscCheckbox.select()
         if mainobject.useNiminTheme:
-            self.window._children['NiminTheme'].select()
+            self.niminThemeCheckbox.select()
         if mainobject.scrolledTextBorders:
-            self.window._children['ScrolledTextBorders'].select()
+            self.scrolledTextBordersCheckbox.select()
         if mainobject.originalNewGameButtonSize:
-            self.window._children['newgameoriginalsize'].select()
+            self.originalNewGameButtonSizeCheckbox.select()
         if mainobject.staticdoLevelUPButtons:
-            self.window._children['doLevelUPStaticButtons'].select()
+            self.doLevelUPStaticButtonsCheckbox.select()
         if mainobject.useExpandedSaveDialog:
-            self.window._children['UseExpandedSaveDialog'].select()
+            self.useExpandedSaveDialogCheckbox.select()
         if mainobject.useNewStash:
-            self.window._children['UseNewStash'].select()
+            self.useNewStashCheckbox.select()
         if mainobject.helpToWiki:
-            self.window._children['helpToWiki'].select()
+            self.helpToWikiCheckbox.select()
         if mainobject.doShopsReturn:
-            self.window._children['doShopsReturn'].select()
+            self.doShpsReturnCheckbox.select()
         if mainobject.respectShowBalls:
-            self.window._children['showBalls'].select()
+            self.showBallsCheckbox.select()
         if mainobject.femmeboyToFemboy:
-            self.window._children['femmeboytofemboy'].select()
+            self.femmeboyToFemboyCheckbox.select()
         if mainobject.shemaleToFuta:
-            self.window._children['shemaletofuta'].select()
+            self.shemaleToFutaCheckbox.select()
         if mainobject.ngrammar:
-            self.window._children['ngrammar'].select()
+            self.nGrammarCheckbox.select()
         if mainobject.femmieMaleReplacement:
-            self.window._children['replacefemmiemale'].select()
-            self.window._children['replacefemmiemale'].current(mainobject.femmieMaleReplacement - 1)
+            self.replaceFemmieMaleCheckboxCombo.select()
+            self.replaceFemmieMaleCheckboxCombo.current(mainobject.femmieMaleReplacement - 1)
         if mainobject.femboyishToGirly:
-            self.window._children['femboyishtogirly'].select()
+            self.femboyishToGirlyCheckbox.select()
         if mainobject.snuggleBallTweak:
-            self.window._children['snuggleball'].select()
+            self.snuggleBallCheckbox.select()
         if mainobject.grammarFixes:
-            self.window._children['grammarMisc'].select()
+            self.grammarMiscCheckbox.select()
         if mainobject.isDebugger:
             if mainobject.debugChooseSenario:
-                self.window._children['ChooseSenario'].select()
+                self.debugChooseSenarioCheckbox.select()
             if mainobject.debugNoDamage:
-                self.window._children['NoDamage'].select()
+                self.debugNoDamageCheckbox.select()
 
     def save(self):
         if not self.isOpen:
             raise Exception('[OptionsWindow.save] Method can not be used when window is not open.')
 
-        mainobject.saveCompatMode = self.window._children['SOLMode'].getcb()
-        mainobject.enforceSize = self.window._children['FixedRes'].getcb()
+        mainobject.saveCompatMode = self.solModeCheckbox.getcb()
+        mainobject.enforceSize = self.fixedResCheckbox.getcb()
 
         # Custom Theme Colour
-        if self.window._children['Theme'].getcb():
-            tempThemeValue = self.window._children['Theme'].get()
+        if self.themeCheckboxWithEntry.getcb():
+            tempThemeValue = self.themeCheckboxWithEntry.get()
             if tempThemeValue == '':
-                self.window._children['Theme']['background'] = '#FF3333'
+                self.themeCheckboxWithEntry['background'] = '#FF3333'
                 raise Error('[OptionsWindow.save] CustomThemeColor is empty')
             if not Utils.isValidHex(tempThemeValue):
-                self.window._children['Theme']['background'] = '#FF3333'
+                self.themeCheckboxWithEntry['background'] = '#FF3333'
                 raise Error('[OptionsWindow.save] CustomThemeColor is not a valid hexadecimal color code')
             mainobject.customThemeColor = True
-            if self.window._children['Theme']["background"] == '#FF3333':
-                self.window._children['Theme']["background"] = '#FFFFFF'
+            if self.themeCheckboxWithEntry["background"] == '#FF3333':
+                self.themeCheckboxWithEntry["background"] = '#FFFFFF'
             mainobject.backgroundColor = tempThemeValue
         else:
             mainobject.customThemeColor = False
 
         # Custom Font Colour
-        if self.window._children['FontColor'].getcb():
-            tempFontValue = self.window._children['FontColor'].get()
+        if self.fontColorCheckboxWithEntry.getcb():
+            tempFontValue = self.fontColorCheckboxWithEntry.get()
             if tempFontValue == '':
-                self.window._children['FontColor']['background'] = '#FF3333'
+                self.fontColorCheckboxWithEntry['background'] = '#FF3333'
                 raise Error('[OptionsWindow.save] CustomFontColor is empty')
             if not Utils.isValidHex(tempFontValue):
-                self.window._children['FontColor']['background'] = '#FF3333'
+                self.fontColorCheckboxWithEntry['background'] = '#FF3333'
                 raise Error('[OptionsWindow.save] CustomFontColor is not a valid hexadecimal color code')
             mainobject.customFontColor = True
-            if self.window._children['FontColor']['background'] == '#FF3333':
-                self.window._children['FontColor']['background'] = '#FFFFFF'
+            if self.fontColorCheckboxWithEntry['background'] == '#FF3333':
+                self.fontColorCheckboxWithEntry['background'] = '#FFFFFF'
             mainobject.textColor = tempFontValue
         else:
             mainobject.customFontColor = False
 
         # Save Location
-        tempSaveValue = self.window._children['SaveLocation'].get()
+        tempSaveValue = self.saveLocationEntry.get()
         if tempSaveValue == '':
-            self.window._children['SaveLocation']['background'] = '#FF3333'
+            self.saveLocationEntry['background'] = '#FF3333'
             raise Error('[OptionsWindow.save] SaveLocation is empty')
         # TODO: Make this check platform agnostic
         if not isValidDirectory(tempSaveValue, as3state.separator):
-            self.window._children['SaveLocation']['background'] = '#FF3333'
+            self.saveLocationEntry['background'] = '#FF3333'
             raise Error('[OptionsWindow.save] SaveLocation is not a valid location on the current platform')
-        if self.window._children['SaveLocation']['background'] == '#FF3333':
-            self.window._children['SaveLocation']['background'] = '#FFFFFF'
+        if self.saveLocationEntry['background'] == '#FF3333':
+            self.saveLocationEntry['background'] = '#FFFFFF'
         mainobject.saveLocation = Path(tempSaveValue).resolve()
 
-        mainobject.statusTweaks = self.window._children['StatusTweaks'].getcb()
-        mainobject.succubusLeavesOne = self.window._children['SuccubusLeavesOne'].getcb()
-        mainobject.useIsBottomOpen = self.window._children['UseIsBottomOpen'].getcb()
-        mainobject.lizanDontShowBalls = self.window._children['LizanDontShowBalls'].getcb()
-        mainobject.hermGetsBoth = self.window._children['HermGetsBoth'].getcb()
-        mainobject.internalBallsEffectBelly = self.window._children['IntBallsEffectBelly'].getcb()
-        mainobject.directPathToSanctuary = self.window._children['DirectPathToSanc'].getcb()
-        mainobject.correctBeastRaceFeet = self.window._children['CorrectBeastRaceFeet'].getcb()
-        mainobject.gameTweaksMisc = self.window._children['MiscChanges'].getcb()
+        mainobject.statusTweaks = self.statusTweaksCheckbox.getcb()
+        mainobject.succubusLeavesOne = self.succubusLeavesOneCheckbox.getcb()
+        mainobject.useIsBottomOpen = self.useIsBottomOpenCheckbox.getcb()
+        mainobject.lizanDontShowBalls = self.lizanDontShowBallsCheckbox.getcb()
+        mainobject.hermGetsBoth = self.hermGetsBothCheckbox.getcb()
+        mainobject.internalBallsEffectBelly = self.internalBallsEffectBellyCheckbox.getcb()
+        mainobject.directPathToSanctuary = self.directPathToSanctuaryCheckbox.getcb()
+        mainobject.correctBeastRaceFeet = self.correctBeastRaceFeetCheckbox.getcb()
+        mainobject.gameTweaksMisc = self.gameTweaksMiscCheckbox.getcb()
 
         if THEME_DIR.is_dir():
-            mainobject.useNiminTheme = self.window._children['NiminTheme'].getcb()
-        mainobject.scrolledTextBorders = self.window._children['ScrolledTextBorders'].getcb()
-        mainobject.originalNewGameButtonSize = self.window._children['newgameoriginalsize'].getcb()
-        mainobject.staticdoLevelUPButtons = self.window._children['doLevelUPStaticButtons'].getcb()
-        mainobject.useExpandedSaveDialog = self.window._children['UseExpandedSaveDialog'].getcb()
-        mainobject.useNewStash = self.window._children['UseNewStash'].getcb()
-        mainobject.helpToWiki = self.window._children['helpToWiki'].getcb()
-        mainobject.doShopsReturn = self.window._children['doShopsReturn'].getcb()
+            mainobject.useNiminTheme = self.niminThemeCheckbox.getcb()
+        mainobject.scrolledTextBorders = self.scrolledTextBordersCheckbox.getcb()
+        mainobject.originalNewGameButtonSize = self.originalNewGameButtonSizeCheckbox.getcb()
+        mainobject.staticdoLevelUPButtons = self.doLevelUPStaticButtonsCheckbox.getcb()
+        mainobject.useExpandedSaveDialog = self.useExpandedSaveDialogCheckbox.getcb()
+        mainobject.useNewStash = self.useNewStashCheckbox.getcb()
+        mainobject.helpToWiki = self.helpToWikiCheckbox.getcb()
+        mainobject.doShopsReturn = self.doShpsReturnCheckbox.getcb()
 
-        mainobject.respectShowBalls = self.window._children['showBalls'].getcb()
-        mainobject.femmeboyToFemboy = self.window._children['femmeboytofemboy'].getcb()
-        mainobject.shemaleToFuta = self.window._children['shemaletofuta'].getcb()
-        mainobject.ngrammar = self.window._children['ngrammar'].getcb()
-        if self.window._children['replacefemmiemale'].getcb():
-            mainobject.femmieMaleReplacement = self.window._children['replacefemmiemale'].current() + 1
+        mainobject.respectShowBalls = self.showBallsCheckbox.getcb()
+        mainobject.femmeboyToFemboy = self.femmeboyToFemboyCheckbox.getcb()
+        mainobject.shemaleToFuta = self.shemaleToFutaCheckbox.getcb()
+        mainobject.ngrammar = self.nGrammarCheckbox.getcb()
+        if self.replaceFemmieMaleCheckboxCombo.getcb():
+            mainobject.femmieMaleReplacement = self.replaceFemmieMaleCheckboxCombo.current() + 1
             # TODO: Update the text based on the value of femmeboyToFemboy
-        mainobject.femboyishToGirly = self.window._children['femboyishtogirly'].getcb()
-        mainobject.snuggleBallTweak = self.window._children['snuggleball'].getcb()
-        mainobject.grammarFixes = self.window._children['grammarMisc'].getcb()
+        mainobject.femboyishToGirly = self.femboyishToGirlyCheckbox.getcb()
+        mainobject.snuggleBallTweak = self.snuggleBallCheckbox.getcb()
+        mainobject.grammarFixes = self.grammarMiscCheckbox.getcb()
         if mainobject.isDebugger:
-            mainobject.debugChooseSenario = self.window._children['ChooseSenario'].getcb()
-            mainobject.debugNoDamage = self.window._children['NoDamage'].getcb()
+            mainobject.debugChooseSenario = self.debugChooseSenarioCheckbox.getcb()
+            mainobject.debugNoDamage = self.debugNoDamageCheckbox.getcb()
         mainobject.savePreferences()
 
 
@@ -6945,11 +7189,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def updateTextColorButtonState(self):
         if self.isOpen:
-            self.window._children['textcolorbutton'].enabled = not mainobject.customFontColor
+            self.textColorButton.enabled = not mainobject.customFontColor
 
     def updateThemeButtonState(self):
         if self.isOpen:
-            self.window._children['themebutton'].enabled = not mainobject.customThemeColor
+            self.themeButton.enabled = not mainobject.customThemeColor
 
     def _getNewGameButtonSize(self):
         return (610, 90) if mainobject.originalNewGameButtonSize else (580, 100)
@@ -7155,15 +7399,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     @property
     def timePaneHourName(self):
-        return self.window._children['daylabel']
+        return self.window._children['hourlabel']
 
     @property
     def timePaneHourColon(self):
-        return self.window._children['daycolonlabel']
+        return self.window._children['hourcolonlabel']
 
     @property
     def timePaneHourValue(self):
-        return self.window._children['dayvallabel']
+        return self.window._children['hourvallabel']
 
     # Save file buttons
     @property
