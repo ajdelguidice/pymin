@@ -5811,21 +5811,25 @@ class PyminWiki(PyminWindow):
 
     _key_press_handler = hotKeys
 
+    def menuClearSelection(self, select: int):
+        self.window._children['menu'].selection_clear(select)
+
+    def menuSetSelection(self, select: int):
+        self.window._children['menu'].select_set(select)
+        self.window._children['menu'].activate(select)
+        self.window._children['menu'].see(select)
+
     def selectionUp(self, *e):
         temp = self.window._children['menu'].curselection()[0]
         if temp != 0:
-            self.window._children['menu'].selection_clear(temp)
-            self.window._children['menu'].select_set(temp - 1)
-            self.window._children['menu'].activate(temp - 1)
-            self.window._children['menu'].see(temp - 1)
+            self.menuClearSelection(temp)
+            self.menuSetSelection(temp - 1)
 
     def selectionDown(self, *e):
         temp = self.window._children['menu'].curselection()[0]
         if (temp + 1) < len(self.window._children['menu'].get(0, 'end')):
-            self.window._children['menu'].selection_clear(temp)
-            self.window._children['menu'].select_set(temp + 1)
-            self.window._children['menu'].activate(temp + 1)
-            self.window._children['menu'].see(temp + 1)
+            self.menuClearSelection(temp)
+            self.menuSetSelection(temp + 1)
 
     def switchFocus(self):
         if self.focus == 0:
@@ -5855,8 +5859,7 @@ class PyminWiki(PyminWindow):
             index = 0
         else:
             index = list(self.currentMenu.keys()).index(cursorSel)
-        self.window._children['menu'].select_set(index)
-        self.window._children['menu'].activate(index)
+        self.menuSetSelection(index)
 
         # Fix for horizontal scroll sometimes not being all the way to the left
         self.window._children['menu'].xview_moveto(0)
@@ -7965,7 +7968,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=self.font, anchor='center', text='Appearance', command=self.appearance, visible=False)
 
-        self.newSLDialogVisible = False
         self.frame1()
 
         self._isOpen = True
@@ -10397,14 +10399,28 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         New save/load dialog that displays all save files inside of the save directory (referred to as nsld internally)
         '''
-        self.showNewSaveLoadDialog()
-        tempDict = {4: "Other File", 8: which}
-        if self.currentState != GameState.GAME_UNLOADED:
-            tempDict[12] = "Return"
         self.showButtons(ButtonList(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
-        self.doButtonChoices(tempDict)
+        self.button4.text = "Other File"
+        self.button8.text = which
+        if self.currentState != GameState.GAME_UNLOADED:
+            self.button12.text = "Return"
+        else:
+            self.button12.enabled = False
         self.discardButton.visible = True
         self.discardButton.text = "Sort"
+
+        if not self.nsldFileList.visible:
+            self.nsldFileList.visible = True
+            self.nsldFileLabel.visible = True
+            self.nsldFileEntry.visible = True
+            self.nsldFileList.bind("<<ListboxSelect>>", self.nsldSetEntryFromListbox)
+            self.nsldFileList.bind("<Double-Button-1>", self.buttonEvent8)
+            self.nsldFileList.bind("<FocusIn>", partial(KeyState.disableKeys, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
+            self.nsldFileList.bind("<FocusOut>", KeyState.enableKeys)
+            self.nsldFileEntry.bind("<FocusIn>", KeyState.disableKeys)
+            self.nsldFileEntry.bind("<FocusOut>", KeyState.enableKeys)
+            self.nsldDisplay()
+            self.nsldFileList.focus_force()
 
     @staticmethod
     def nsldGetSorted() -> list:
@@ -10438,36 +10454,17 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif temp.endswith(".nim"):
                 dh = SaveUtils.getdhNIM(mainobject.saveLocation / i)
             self.nsldFileList.insert("end", f"D: {dh[0]}, H: {dh[1]} | {i}")
-        self.nsldFileList.activate(0)
-        self.nsldFileList.select_set(0)
+        self.nsldSetSelection(0)
         self.nsldSetEntryFromListbox()
 
     def toggleNSLDSortOrder(self):
         '''
         Function called when the sort button is pressed in nsld
         '''
-        if self.newSLDialogVisible:
+        if self.nsldFileList.visible:
             mainobject.newSaveLoadDialog_SortOrder += 1
             self.nsldDisplay()
             mainobject.savePreferences()
-
-    def showNewSaveLoadDialog(self):
-        '''
-        Displays nsld
-        '''
-        if not self.newSLDialogVisible:
-            self.nsldFileList.visible = True
-            self.nsldFileLabel.visible = True
-            self.nsldFileEntry.visible = True
-            self.nsldFileList.bind("<<ListboxSelect>>", self.nsldSetEntryFromListbox)
-            self.nsldFileList.bind("<Double-Button-1>", self.buttonEvent8)
-            self.nsldFileList.bind("<FocusIn>", partial(KeyState.disableKeys, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
-            self.nsldFileList.bind("<FocusOut>", KeyState.enableKeys)
-            self.nsldFileEntry.bind("<FocusIn>", KeyState.disableKeys)
-            self.nsldFileEntry.bind("<FocusOut>", KeyState.enableKeys)
-            self.nsldDisplay()
-            self.nsldFileList.focus_force()
-            self.newSLDialogVisible = True
 
     def nsldSetEntryFromListbox(self, *e):
         '''
@@ -10475,7 +10472,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         entry = self.nsldFileList.curselection()
         if entry == tuple():  # No listbox selection
-            self.nsldFileList.select_set(0)
+            self.nsldSetSelection(0)
             entry = (0,)
         self.nsldFileEntry.text = self.nsldFileList.get(entry).split(" | ")[-1]
 
@@ -10483,7 +10480,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         Hides nsld
         '''
-        if self.newSLDialogVisible:
+        if self.nsldFileList.visible:
             self.nsldFileList.visible = False
             self.nsldFileLabel.visible = False
             self.nsldFileEntry.visible = False
@@ -10493,8 +10490,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.nsldFileList.unbind("<FocusOut>")
             self.nsldFileEntry.unbind("<FocusIn>")
             self.nsldFileEntry.unbind("<FocusOut>")
-            self.newSLDialogVisible = False
             KeyState.enableKeys()
+
+    def nsldClearSelection(self, select: int):
+        self.nsldFileList.selection_clear(select)
+
+    def nsldSetSelection(self, select: int):
+        self.nsldFileList.select_set(select)
+        self.nsldFileList.activate(select)
+        self.nsldFileList.see(select)
 
     def nsldSelectionUp(self):
         '''
@@ -10502,10 +10506,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         temp = self.nsldFileList.curselection()[0]
         if temp != 0:
-            self.nsldFileList.selection_clear(temp)
-            self.nsldFileList.select_set(temp - 1)
-            self.nsldFileList.activate(temp - 1)
-            self.nsldFileList.see(temp - 1)
+            self.nsldClearSelection(temp)
+            self.nsldSetSelection(temp - 1)
             self.nsldSetEntryFromListbox()
 
     def nsldSelectionDown(self):
@@ -10514,10 +10516,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         temp = self.nsldFileList.curselection()[0]
         if (temp + 1) < len(self.nsldFileList.get(0, "end")):
-            self.nsldFileList.selection_clear(temp)
-            self.nsldFileList.select_set(temp + 1)
-            self.nsldFileList.activate(temp + 1)
-            self.nsldFileList.see(temp + 1)
+            self.nsldClearSelection(temp)
+            self.nsldSetSelection(temp + 1)
             self.nsldSetEntryFromListbox()
 
     def doSave(self, slot: int, file: PurePath = None):
