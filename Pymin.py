@@ -11383,15 +11383,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if (self.levelUP <= 0):
             buttonlist[8] = 0
             tempDict.pop(8)
-        if (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 4 and self.lactation > 0):
+        if (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 4 and self.lactation > 0):
             tempDict = {5: "Masturbate", 9: "Wait"}
             self.doMainText(f"\n\nMilk sprays from your chest, shooting through your {self.clothesTop()} and obscuring your view with a white mist. Pushing your breasts around as you may, you can't seem to get them to settle down as they're so overly engorged that they can't store as much as they're still producing, making it impossible to do anything without drenching not only yourself but all those around you! The production is so excessive that your body will definitely reduce the rate after this.\n\nYou must either milk your breasts or wait for the gushing to subside if you wish to continue. Either way, you have already wasted a large amount of milk.")
-            self.milkEngorgement -= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5
+            self.milkEngorgement -= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1.5
             self.lactChange(1, -30)
-        if (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 4 and self.udderLactation > 0):
+        if (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 4 and self.udderLactation > 0):
             tempDict = {5: "Masturbate", 9: "Wait"}
             self.doMainText(f"\n\nMilk sprays from your belly, shooting through your {self.clothesBottom()} and obscuring your view with a white mist. Adjusting your udder as you may, the teats continue to flail about, gushing with milk, as the fleshy bag is so overly engorged that it can't store as much as it's still producing, making it impossible to do anything without drenching not only yourself but all those around you! The production is so excessive that your body will definitely reduce the rate after this.\n\nYou must milk your udder or wait for the gushing to subside if you wish to continue. Either way, you have already wasted a large amount of milk.")
-            self.udderEngorgement -= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5
+            self.udderEngorgement -= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1.5
             self.lactChange(2, -50)
         if (self.lust == 100):
             tempDict = {5: "Masturbate"}
@@ -26563,7 +26563,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.heatTime = 0
 
         if (self.lactation > 0):
-            if (self.milkEngorgementLevel < 3 and self.milkEngorgement + (self.lactation + self.milkMod) * time > ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2 and self.milkEngorgement <= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2):
+            if (self.milkEngorgementLevel < 3 and self.milkEngorgement + (self.lactation + self.milkMod) * time > (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2 and self.milkEngorgement <= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2):
                 self.doMainText(f"\n\nPulling {self.pullUD(1)} your {self.clothesTop()}, streams of milk shoot from your aching tits. Your nipples dribble uncontrollably, occasionally spitting the milk quite far. Your mammaries are producing far more milk than your breasts can hold and will continue to waste breastmilk until you drain them or they dry up from lack of demand.")
                 if (self.milkEngorgementLevel < 1):
                     self.boobChange(3)
@@ -26572,21 +26572,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.boobChange(1)
                 self.milkEngorgementLevel += 1
-            elif (self.milkEngorgementLevel < 2 and self.milkEngorgement + (self.lactation + self.milkMod) * time > ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5 and self.milkEngorgement <= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5):
+            elif (self.milkEngorgementLevel < 2 and self.milkEngorgement + (self.lactation + self.milkMod) * time > (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1.5 and self.milkEngorgement <= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1.5):
                 self.doMainText(f"\n\nYour {self.clothesTop()} is soaked in front. Milk dribbles from your nipples almost constantly, your breasts slightly overfull and engorged. The abundant supply is getting to be a little more than the plush mounds can handle.")
                 if (self.milkEngorgementLevel < 1):
                     self.boobChange(2)
                 else:
                     self.boobChange(1)
                 self.milkEngorgementLevel += 1
-            elif (self.milkEngorgementLevel < 1 and self.milkEngorgement + (self.lactation + self.milkMod) * time > (self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap and self.milkEngorgement <= (self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap):
+            elif (self.milkEngorgementLevel < 1 and self.milkEngorgement + (self.lactation + self.milkMod) * time > self.baseMilkCapacity(1) * 4 + self.milkCap and self.milkEngorgement <= self.baseMilkCapacity(1) * 4 + self.milkCap):
                 self.doMainText(f"\n\nYour {self.clothesTop()} feels moist around your nipples. Your breasts feel slightly swollen as the wet blotches spread, milk leaking from your laden mammaries. It's a sign that they are nice and full for a good breastfeeding, or whatever your kinky mind has for them.")
                 self.milkEngorgementLevel += 1
                 self.boobChange(1)
             self.milkEngorgement += (self.lactation + self.milkMod) * time
 
         if (self.udderLactation > 0 and self.udders):
-            if (self.udderEngorgementLevel < 3 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2 and self.udderEngorgement <= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2):
+            if (self.udderEngorgementLevel < 3 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2 and self.udderEngorgement <= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2):
                 self.doMainText("\n\nJets of milk shoot from the teats of your udder with each step. When standing still, it dribbles constantly, your udder so big and sore and especially sensitive from being stretched and heavy with engorgement. The production of milk far exceeds its capacities, wasting milk until you drain it or it dries up.")
                 if (self.udderEngorgementLevel < 1):
                     self.udderChange(5)
@@ -26594,13 +26594,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.udderChange(3)
                 self.udderEngorgementLevel += 1
                 self.udderChange(3)
-            elif (self.udderEngorgementLevel < 2 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5 and self.udderEngorgement <= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5):
+            elif (self.udderEngorgementLevel < 2 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1.5 and self.udderEngorgement <= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1.5):
                 self.doMainText(f"\n\nYour {self.clothesBottom()} is soaked in front. Milk dribbles from your teats almost constantly, too much to retain. The abundant supply seems to be overwhelming the lack of demand...")
                 if (self.udderEngorgementLevel < 1):
                     self.udderChange(2)
                 self.udderEngorgementLevel += 1
                 self.udderChange(3)
-            elif (self.udderEngorgementLevel < 1 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > (self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap and self.udderEngorgement <= (self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap):
+            elif (self.udderEngorgementLevel < 1 and self.udderEngorgement + (self.udderLactation + self.milkMod) * time > self.baseMilkCapacity(2) * 4 + self.milkCap and self.udderEngorgement <= self.baseMilkCapacity(2) * 4 + self.milkCap):
                 self.doMainText(f"\n\nYour {self.clothesBottom()} feels moist beneath your teats. Your udder feels slightly swollen as milk leaks out. It is nice and full enough for a good milking.")
                 self.udderEngorgementLevel += 1
                 self.udderChange(2)
@@ -26653,7 +26653,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         if (self.milkSuppressant > 0):
             if (self.milkSuppressantLact > 0):
-                if (self.milkEngorgementLevel < 3 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2 and self.milkEngorgement <= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2):
+                if (self.milkEngorgementLevel < 3 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2 and self.milkEngorgement <= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2):
                     self.doMainText("\n\nYour breasts are so swollen that they feel like balloons on your chest. When standing still, it takes a while for the fluid inside to stop swishing, they're so big and sore and especially sensitive from being stretched and heavy with engorgement. The production of milk far exceeds their capacities, but the excess just gets absorbed back into your body since the milk suppressant prevents any other escape...")
                     if (self.milkEngorgementLevel < 1):
                         self.boobChange(3)
@@ -26662,22 +26662,22 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     else:
                         self.boobChange(1)
                     self.milkEngorgementLevel += 1
-                elif (self.milkEngorgementLevel < 2 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5 and self.milkEngorgement <= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5):
+                elif (self.milkEngorgementLevel < 2 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1.5 and self.milkEngorgement <= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1.5):
                     self.doMainText("\n\nYour breasts feel stretched and heavy, so full of milk and almost aching because none of the white fluid will escape with the milk suppressant active...")
                     if (self.milkEngorgementLevel < 1):
                         self.boobChange(2)
                     else:
                         self.boobChange(1)
                     self.milkEngorgementLevel += 1
-                elif (self.milkEngorgementLevel < 1 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > (self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap and self.milkEngorgement <= (self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap):
+                elif (self.milkEngorgementLevel < 1 and self.milkEngorgement + (self.milkSuppressantLact + self.milkMod) * time > self.baseMilkCapacity(1) * 4 + self.milkCap and self.milkEngorgement <= self.baseMilkCapacity(1) * 4 + self.milkCap):
                     self.doMainText("\nYour breasts feel slightly swollen and heavy, your mammaries laden with milk. It's a sign that they are nice and full for a good breastfeeding, or whatever your kinky mind has for them, if you could only leak...")
                     self.milkEngorgementLevel += 1
                     self.boobChange(1)
                 self.milkEngorgement += (self.milkSuppressantLact + self.milkMod) * time
-                if (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 7):
-                    self.milkEngorgement = ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 7
+                if (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 7):
+                    self.milkEngorgement = (self.baseMilkCapacity(1) * 4 + self.milkCap) * 7
             if (self.milkSuppressantUdder > 0 and self.udders):
-                if (self.udderEngorgementLevel < 3 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2 and self.udderEngorgement <= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2):
+                if (self.udderEngorgementLevel < 3 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2 and self.udderEngorgement <= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2):
                     self.doMainText("\n\nYour udder is so swollen that it feels like a balloon. When standing still, it takes a while for the fluid inside to stop swishing, it's so big and sore and especially sensitive from being stretched and heavy with engorgement. The production of milk far exceeds its capacities, but the excess just gets absorbed back into your body since the milk suppressant prevents any other escape...")
                     if (self.udderEngorgementLevel < 1):
                         self.udderChange(5)
@@ -26685,52 +26685,52 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.udderChange(3)
                     self.udderEngorgementLevel += 1
                     self.udderChange(3)
-                elif (self.udderEngorgementLevel < 2 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5 and self.udderEngorgement <= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1.5):
+                elif (self.udderEngorgementLevel < 2 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1.5 and self.udderEngorgement <= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1.5):
                     self.doMainText("\n\nYour udder feels so stretch and heavy, so full of milk and almost aching because none of the white fluid will escape with the milk suppressant active...")
                     if (self.udderEngorgementLevel < 1):
                         self.udderChange(2)
                     self.udderEngorgementLevel += 1
                     self.udderChange(3)
-                elif (self.udderEngorgementLevel < 1 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > (self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap and self.udderEngorgement <= (self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap):
+                elif (self.udderEngorgementLevel < 1 and self.udderEngorgement + (self.milkSuppressantUdder + self.milkMod) * time > self.baseMilkCapacity(2) * 4 + self.milkCap and self.udderEngorgement <= self.baseMilkCapacity(2) * 4 + self.milkCap):
                     self.doMainText("\n\nYour udder feels slightly swollen, even though there is no milk flowing. It is nice and full enough for a good milking, if the milk suppressant wasn't stopping it.")
                     self.udderEngorgementLevel += 1
                     self.udderChange(2)
                 self.udderEngorgement += (self.milkSuppressantUdder + self.milkMod) * time
-                if (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 7):
-                    self.udderEngorgement = ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 7
+                if (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 7):
+                    self.udderEngorgement = (self.baseMilkCapacity(2) * 4 + self.milkCap) * 7
             self.milkSuppressant -= time
             if (self.milkSuppressant <= 0):
-                if (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 6):
+                if (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 6):
                     self.doMainText(f"\n\nYou feel a rumbling in your breasts as the milk suppressant begins to wear off. Your arms shake as you try to take care of your {self.clothesTop()}, but to no avail.\n\nYou only see white as a roaring sound escapes your chest. Milk explodes from your nipples, spraying around and around, tearing apart your {self.clothesTop()} from the sheer pressure and drenching everything in the area. You can't hear or see anything and milk end up in nearly every hole. It takes a few minutes before the eruption dies down, leaving your nipples feeling limp and de-sensitized, your breasts still huge from the engorgement though feeling much more lighter. There's not much that can be said about your {self.clothesTop()} anymore though...")
-                    self.milkEngorgement = ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 0.5
+                    self.milkEngorgement = (self.baseMilkCapacity(1) * 4 + self.milkCap) * 0.5
                     self.milkEngorgementLevel = 0
                     self.stats(0, 0, 0, -5)
                     self.changeTop(Clothes.TATTERED_SHREDS)
-                elif (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 4):
+                elif (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 4):
                     self.doMainText(f"\n\nYou suddenly can't breath as your chest tenses up. For an instant, you feel your {self.nipDesc()} nipples soften.\n\nMilk sprays with fervor all around you, spewing from your nipples like hoses. You shudder in orgasm from the force, milk getting everywhere. There's so much in there that you nearly tear apart your {self.clothesTop()} from the pressure of the gushing. But thankfully, the fabric survives and your nipples die back down, allowing you to see again... So much milk lost, but your breasts have returned to normal in those few moments...")
                     self.milkAmount(1)
                     self.doLust(-Math.floor(self.sen / 2), 2, 3)
-                elif (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2):
+                elif (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2):
                     self.doMainText(f"\n\nJets of milk spray from beneath your {self.clothesTop()} as the milk suppressant wears off. It quickly dies down without losing much milk, but you're now leaking again.")
-                    self.milkEngorgement = ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2
-                elif (self.milkEngorgement >= ((self.breastSize * (self.breastSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1):
+                    self.milkEngorgement = (self.baseMilkCapacity(1) * 4 + self.milkCap) * 2
+                elif (self.milkEngorgement >= (self.baseMilkCapacity(1) * 4 + self.milkCap) * 1):
                     self.doMainText("\n\nMilk spurts up and begins dribbling down your chest as the milk suppressant wears off, your nipples calming down and leaking again.")
                 else:
                     self.doMainText("\n\nYour nipples soften up as the milk suppressant wears off, allowing you to leak once more.")
-                if (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 6 and self.udders):
+                if (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 6 and self.udders):
                     self.doMainText(f"\n\nYou feel a rumbling in your udder as the milk suppressant begins to wear off. Your legs shake as you try to take care of your {self.clothesBottom()}, but to no avail.\n\nYou only see white as a roaring sound echoes around your belly. Milk explodes from your teats, spraying around and around, tearing apart your {self.clothesBottom()} from the sheer pressure and drenching everything in the area. You can't hear or see anything and milk end up in nearly every hole. It takes a few minutes before the eruption dies down, leaving your teats feeling limp and de-sensitized, your udder still huge from the engorgement though feeling much more lighter. There's not much that can be said about your {self.clothesBottom()} anymore though...")
-                    self.udderEngorgement = ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 0.5
+                    self.udderEngorgement = (self.baseMilkCapacity(2) * 4 + self.milkCap) * 0.5
                     self.udderEngorgementLevel = 0
                     self.stats(0, 0, 0, -5)
                     self.changeBot(Clothes.TATTERED_SHREDS)
-                elif (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 4 and self.udders):
+                elif (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 4 and self.udders):
                     self.doMainText(f"\n\nYou suddenly feel sick as your belly tenses up. For an instant, you feel your {self.teatDesc()} teats soften.\n\nMilk sprays with fervor all around you, spewing from your teats like hoses. You shudder in orgasm from the force, milk getting everywhere. There's so much in there that you nearly tear apart your {self.clothesBottom()} from the pressure of the gushing. But thankfully, the fabric survives and your teats die back down, allowing you to see again... So much milk lost, but your udder has returned to normal in those few moments...")
                     self.milkAmount(1)
                     self.doLust(-Math.floor(self.sen / 2), 2, 4)
-                elif (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2 and self.udders):
+                elif (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2 and self.udders):
                     self.doMainText(f"\n\nJets of milk spray from beneath your {self.clothesBottom()} as the milk suppressant wears off. It quickly dies down without losing much milk, but you're now leaking again.")
-                    self.udderEngorgement = ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 2
-                elif (self.udderEngorgement >= ((self.udderSize * (self.udderSize + 1) + self.tallness / 4) * 4 + self.milkCap) * 1 and self.udders):
+                    self.udderEngorgement = (self.baseMilkCapacity(2) * 4 + self.milkCap) * 2
+                elif (self.udderEngorgement >= (self.baseMilkCapacity(2) * 4 + self.milkCap) * 1 and self.udders):
                     self.doMainText(f"\n\nMilk spurts up and begins dribbling down your {self.legDesc(2)} as the milk suppressant wears off, your teats calming down and leaking again.")
                 else:
                     self.doMainText("\n\nYour teats soften up as the milk suppressant wears off, allowing you to leak once more.")
@@ -28330,6 +28330,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.udderSize = 0
                     self.teatSize = 0
             if (which == LegType.HUMAN_TAUR):
+                # TODO: This does not make sense if going from COW_TAUR
                 self.doMainText("\n\nAll four feet relax themselves against the ground, level from toes to heels, standing plantigrade and sturdy. Not exactly fast and a bit awkward, but they can hold much more weight, especially considering your second half is as thin as the first and would have otherwise not been the best frame for carrying things across your extended back.")
                 if (self.tail > 0 and self.tail != 1002 and self.hair != Hairstyle.NONE):
                     self.doMainText(f" And your {self.tailDesc()} shifts into hairs that matches the hair on your head.")
@@ -29616,7 +29617,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return f"GENDER ERROR {self.gender}"
 
     def cumAmount(self) -> int:
-        tempNum = self.ballSize * self.ballSize / 2 * self.balls * self.cumMod
+        tempNum = self.ballSize * (self.ballSize / 2) * self.balls * self.cumMod
         temp = self.blueBalls
         self.blueBalls = 0
         if (temp <= 12):
@@ -29627,68 +29628,55 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             return Math.floor(tempNum * 2)
         return Math.floor(tempNum * 2.5)
 
+    def baseMilkCapacity(self, origin: int) -> Number:
+        '''
+        The player's base milk capacity before any modifiers are applied.
+        '''
+        if origin == 1:  # Breasts
+            return self.breastSize * (self.breastSize + 1) + self.tallness / 4
+        if origin == 2:  # Udders
+            return self.udderSize * (self.udderSize + 1) + self.tallness / 4
+
     def milkAmount(self, origin: int) -> int:
         tempNum = 0
         if origin == 1:
-            if (self.milkEngorgement > (self.breastSize * (self.breastSize + 1) + self.tallness / 4 + self.milkCap) * 2):
-                self.milkEngorgement = (self.breastSize * (self.breastSize + 1) + self.tallness / 4 + self.milkCap) * 2
+            if (self.milkEngorgement > (self.baseMilkCapacity(1) + self.milkCap) * 2):
+                self.milkEngorgement = (self.baseMilkCapacity(1) + self.milkCap) * 2
+
             if self.milkEngorgementLevel == 0:
-                if self.boobTotal == 2:
-                    tempNum = self.milkEngorgement * 0.5 * 2
-                elif self.boobTotal == 4:
-                    tempNum = self.milkEngorgement * 0.5 * 4
-                elif self.boobTotal == 6:
-                    tempNum = self.milkEngorgement * 0.5 * 3.5
-                elif self.boobTotal == 8:
-                    tempNum = self.milkEngorgement * 0.5 * 6
-                elif self.boobTotal == 10:
-                    tempNum = self.milkEngorgement * 0.5 * 8
+                tempNum = self.milkEngorgement * 0.5
             elif self.milkEngorgementLevel == 1:
-                if self.boobTotal == 2:
-                    tempNum = self.milkEngorgement * 1 * 2
-                elif self.boobTotal == 4:
-                    tempNum = self.milkEngorgement * 1 * 4
-                elif self.boobTotal == 6:
-                    tempNum = self.milkEngorgement * 1 * 3.5
-                elif self.boobTotal == 8:
-                    tempNum = self.milkEngorgement * 1 * 6
-                elif self.boobTotal == 10:
-                    tempNum = self.milkEngorgement * 1 * 8
+                tempNum = self.milkEngorgement * 1
                 self.milkEngorgementLevel = 0
                 self.boobChange(-1)
             elif self.milkEngorgementLevel == 2:
-                if self.boobTotal == 2:
-                    tempNum = self.milkEngorgement * 1.2 * 2
-                elif self.boobTotal == 4:
-                    tempNum = self.milkEngorgement * 1.2 * 4
-                elif self.boobTotal == 6:
-                    tempNum = self.milkEngorgement * 1.2 * 3.5
-                elif self.boobTotal == 8:
-                    tempNum = self.milkEngorgement * 1.2 * 6
-                elif self.boobTotal == 10:
-                    tempNum = self.milkEngorgement * 1.2 * 8
+                tempNum = self.milkEngorgement * 1.2
                 self.milkEngorgementLevel = 0
                 self.boobChange(-2)
             elif self.milkEngorgementLevel == 3:
-                if self.boobTotal == 2:
-                    tempNum = self.milkEngorgement * 1.5 * 2
-                elif self.boobTotal == 4:
-                    tempNum = self.milkEngorgement * 1.5 * 4
-                elif self.boobTotal == 6:
-                    tempNum = self.milkEngorgement * 1.5 * 3.5
-                elif self.boobTotal == 8:
-                    tempNum = self.milkEngorgement * 1.5 * 6
-                elif self.boobTotal == 10:
-                    tempNum = self.milkEngorgement * 1.5 * 8
+                tempNum = self.milkEngorgement * 1.5
                 self.milkEngorgementLevel = 0
                 self.boobChange(-3)
             elif self.milkEngorgementLevel > 3:
                 Error(f"[Pymin.milkAmount] self.milkEngorgementLevel is too high. Expected <=3, got {self.milkEngorgementLevel}")
+
+            if self.boobTotal == 2:
+                tempNum *= 2
+            elif self.boobTotal == 4:
+                tempNum *= 4
+            elif self.boobTotal == 6:
+                tempNum *= 3.5
+            elif self.boobTotal == 8:
+                tempNum *= 6
+            elif self.boobTotal == 10:
+                tempNum *= 8
+
             self.milkEngorgement = 0
 
         elif origin == 2:
-            if (self.udderEngorgement > (self.udderSize * (self.udderSize + 1) + self.tallness / 4 + self.milkCap) * 2):
-                self.udderEngorgement = (self.udderSize * (self.udderSize + 1) + self.tallness / 4 + self.milkCap) * 2
+            if (self.udderEngorgement > (self.baseMilkCapacity(2) + self.milkCap) * 2):
+                self.udderEngorgement = (self.baseMilkCapacity(2) + self.milkCap) * 2
+
             if self.udderEngorgementLevel == 0:
                 tempNum = self.udderEngorgement * 1
             elif self.udderEngorgementLevel == 1:
@@ -29705,7 +29693,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.udderChange(-8)
             elif self.udderEngorgementLevel > 3:
                 Error(f"[Pymin.milkAmount] self.udderEngorgementLevel is too high. Expected <=3, got {self.udderEngorgementLevel}")
+
             self.udderEngorgement = 0
+
         return Math.floor(tempNum)
 
     def frame1(self):
