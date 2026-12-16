@@ -28356,38 +28356,37 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return (which == 1 and self.legType == LegType.COW_TAUR or which == 2 and self.cowAffinity >= 55)
 
     def lactChange(self, which: int, amount: int):
-        # TODO: Refactor this
-        if (which == 1 and self.lactation + amount >= 1 and self.lactation < 1):
-            self.doMainText(f"\n\nBlotches spread across your {self.clothesTop()} around your nipples. Curiously, you dab your finger in the moistness and take a taste. Milk... Your breasts seem to have begun lactating!")
-            self.nipplePlay = 20
-        elif (which == 2 and self.udderLactation + amount >= 1 and self.udderLactation < 1 and self.udders):
-            self.doMainText(f"\n\nBlotches spread across your {self.clothesBottom()}, starting from your teats. Curiously, you dab your finger in the moistness and take a taste. Milk... Your udder seems to have begun lactating!")
-            self.udderPlay = 20
-        if (which == 1 and self.lactation + amount < 1 and self.lactation >= 1):
-            self.doMainText("\n\nYour nipples feel exceptionally dry... It seems your breasts are no longer producing milk.")
-            self.nipplePlay = 0
-            if (self.milkEngorgementLevel == 1):
-                self.boobChange(-1)
-            elif (self.milkEngorgementLevel == 2):
-                self.boobChange(-2)
-            elif (self.milkEngorgementLevel == 3):
-                self.boobChange(-3)
-            self.milkEngorgementLevel = 0
-            self.milkEngorgement = 0
-        elif (which == 2 and self.udderLactation + amount < 1 and self.udderLactation >= 1 and self.udders):
-            self.doMainText("\n\nYour teats feel exceptionally dry... It seems your udder is no longer producing milk.")
-            if (self.udderEngorgementLevel == 1):
-                self.udderChange(-2)
-            elif (self.udderEngorgementLevel == 2):
-                self.udderChange(-5)
-            elif (self.udderEngorgementLevel == 3):
-                self.udderChange(-8)
-            self.udderEngorgementLevel = 0
-            self.udderEngorgement = 0
-            self.udderPlay = 0
         if (which == 1):
+            if (self.lactation + amount >= 1 and self.lactation < 1):
+                self.doMainText(f"\n\nBlotches spread across your {self.clothesTop()} around your nipples. Curiously, you dab your finger in the moistness and take a taste. Milk... Your breasts seem to have begun lactating!")
+                self.nipplePlay = 20
+            if (self.lactation + amount < 1 and self.lactation >= 1):
+                self.doMainText("\n\nYour nipples feel exceptionally dry... It seems your breasts are no longer producing milk.")
+                self.nipplePlay = 0
+                if (self.milkEngorgementLevel == 1):
+                    self.boobChange(-1)
+                elif (self.milkEngorgementLevel == 2):
+                    self.boobChange(-2)
+                elif (self.milkEngorgementLevel == 3):
+                    self.boobChange(-3)
+                self.milkEngorgementLevel = 0
+                self.milkEngorgement = 0
             self.lactation += amount
         elif (which == 2):
+            if (self.udderLactation + amount >= 1 and self.udderLactation < 1 and self.udders):
+                self.doMainText(f"\n\nBlotches spread across your {self.clothesBottom()}, starting from your teats. Curiously, you dab your finger in the moistness and take a taste. Milk... Your udder seems to have begun lactating!")
+                self.udderPlay = 20
+            if (self.udderLactation + amount < 1 and self.udderLactation >= 1 and self.udders):
+                self.doMainText("\n\nYour teats feel exceptionally dry... It seems your udder is no longer producing milk.")
+                if (self.udderEngorgementLevel == 1):
+                    self.udderChange(-2)
+                elif (self.udderEngorgementLevel == 2):
+                    self.udderChange(-5)
+                elif (self.udderEngorgementLevel == 3):
+                    self.udderChange(-8)
+                self.udderEngorgementLevel = 0
+                self.udderEngorgement = 0
+                self.udderPlay = 0
             self.udderLactation += amount
         if (self.milkSuppressant <= 0):
             if ((self.lactation <= 0 or self.udderLactation <= 0 and self.udders) and self.pregStatus > 0):
