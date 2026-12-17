@@ -6146,26 +6146,32 @@ class SaveConverter(PyminWindow):
 
 
 class SE_Combobox(tkinter.Entry):
-    # TODO: Centre indicator. It is drawn offset for some reason
-    # TODO: Colour indicator on hover and click
-    # TODO: Close _dropDownWindow when clicking off of it
+    # TODO: In order for this to work properly, the entire widget needs to a single canvas
+    # TODO: Centre indicator arrow.
+    # TODO: Make dropDown hide conditions better. FocusOut only happens when clicking on another user input widget.
 
     def __init__(self, master, *args, **kwargs):
         self.var = tkinter.StringVar()
         tkinter.Entry.__init__(self, master, *args, **kwargs, state='readonly', textvariable=self.var)
         self._currentIndex = 0
-        self._values = []
+        self._values = tkinter.Variable()
         self.dropDownIndicator = tkinter.Canvas(self, width=15, height=14, background='#FFFFFF')
-        self.dropDownIndicator.create_rectangle(0, 0, 15, 14, outline='#000000')
-        self.dropDownIndicator.create_polygon(2, 3, 12, 3, 7, 9, fill='#000000')
         self.dropDownIndicator.pack(side=tkinter.RIGHT, fill=tkinter.Y)
+
+        self.ddiOutline = self.dropDownIndicator.create_rectangle(1, 1, 17, 15, outline='#000000')
+        self.ddiArrow = self.dropDownIndicator.create_polygon(2, 3, 12, 3, 7, 9, fill='#000000')
+
+        self.dropDownIndicator.bind('<Enter>', self._dropDownIndicator_onEnter)
+        self.dropDownIndicator.bind('<Leave>', self._dropDownIndicator_onLeave)
+        self.dropDownIndicator.bind(f'<Button-{_TkMouse.LeftButton}>', self._dropDownIndicator_onPress)
+        self.dropDownIndicator.bind(f'<ButtonRelease-{_TkMouse.LeftButton}>', self._dropDownIndicator_onRelease)
         self.dropDownIndicator.bind('<Configure>', self._dropDownIndicator_onConfigure)
 
         self._dropDownWindow = None
         self._dropDownBox = None
 
         self.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
-        self.dropDownIndicator.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
+        self.bind('<FocusOut>', self._hideDropDown)
 
         self.bind('<Destroy>', self.onDestroy)
 
@@ -6175,21 +6181,29 @@ class SE_Combobox(tkinter.Entry):
     def _dropDownIndicator_onConfigure(self, event):
         self.dropDownIndicator['width'] = event.height
 
-    def _updateValues(self):
-        if self._dropDownWindow is not None:
-            self._dropDownBox.delete(0, 'end')
-            for i in self.values:
-                self._dropDownBox.insert('end', i)
-            self._dropDownWindow_setGeometry()
+    def _dropDownIndicator_onEnter(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
+        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#0074BE')
+
+    def _dropDownIndicator_onLeave(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
+        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#000000')
+
+    def _dropDownIndicator_onPress(self, event):
+        self.dropDownIndicator['bg'] = '#A1D9FD'
+        self.onPress(event)
+
+    def _dropDownIndicator_onRelease(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
 
     @property
     def values(self):
-        return self._values
+        return self._values.get()
 
     @values.setter
     def values(self, value):
-        self._values = value
-        self._updateValues()
+        self._values.set(value)
+        self._dropDownWindow_setGeometry()
         self.current(0)
 
     def _changeIndex(self, value):
@@ -6216,19 +6230,20 @@ class SE_Combobox(tkinter.Entry):
             self._changeIndex(0)
             entry = (0,)
         self.var.set(self.values[entry[0]])
-        self._hideDropDown()
 
     def _dropDownWindow_setGeometry(self):
-        self._dropDownWindow['width'] = self.winfo_width()
-        self._dropDownWindow.geometry(f'+{self.winfo_rootx()}+{self.winfo_rooty() + self.winfo_height()}')
+        if self._dropDownWindow is not None:
+            self._dropDownWindow['width'] = self.winfo_width()
+            self._dropDownWindow.geometry(f'+{self.winfo_rootx()}+{self.winfo_rooty() + self.winfo_height()}')
 
     def _showDropDown(self):
         if self._dropDownWindow is None:
             self._dropDownWindow = tkinter.Toplevel()
-            self._dropDownWindow.wm_overrideredirect(1)
-            self._dropDownBox = tkinter.Listbox(self._dropDownWindow)
+            self._dropDownWindow.wm_overrideredirect(True)
+
+            self._dropDownBox = tkinter.Listbox(self._dropDownWindow, selectmode=tkinter.SINGLE, listvariable=self._values)
             self._dropDownBox.config(height=0)
-            self._updateValues()
+            self._dropDownWindow_setGeometry()
             self._changeIndex(0)
             self._dropDownBox.pack()
 
@@ -6241,7 +6256,6 @@ class SE_Combobox(tkinter.Entry):
             self._dropDownWindow = None
 
     def onPress(self, event):
-        # TODO: Remove _hideDropDown and window check once dropDown closes properly
         if self._dropDownWindow is None:
             self._showDropDown()
         else:
@@ -6294,16 +6308,14 @@ class SE_File:
         return data
 
     def trySaveNewData(self, newData):
-        # Check if anything has changed
-        if self.rawData != newData:
-            # TODO: Add a prompt to ask user if they want to save anyway. If no, return.
-            ...
-            raise NotImplementedError('Data Changed.')
-        return
+        # TODO: Test to see if this works properly
+        if self.rawData == newData:
+            # Do nothing if nothing has changed
+            return
         data = newData
         data['version']['port'] = __version__
         self._Saver(data, self.file)
-        # TODO: Update rawData
+        self.rawData = newData
 
 
 SE_Label = partial(tkinter.Label, highlightthickness=1, highlightbackground='#000000', background='#FFFFFF', foreground='#000000', anchor='w')
@@ -6465,6 +6477,16 @@ class SaveEditor(PyminWindow):
         self.editorBox = None
 
         self._isOpen = True
+
+    def onDestroy(self, *e):
+        # TODO: Replace window destroy with this
+        if self.activeFile is not None and self.activeFile.rawData != self.editorBox.getValue():
+            # TODO: Ask the user if they want to save before closing the window
+            # TODO: Make this wait until an answer has been given before the rest of the function executes
+            print('NotImplemented: Ask save on exit.')
+        if self.isOpen:
+            tkinter.Toplevel.destroy(self.window)
+        self._close()
 
     @staticmethod
     def _getMouseDelta(event) -> int:
