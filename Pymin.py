@@ -1675,20 +1675,6 @@ ITEM_STATS = GameStatsContainer('ITEM', {
 })
 
 
-DYE_COLOR_NAMES = frozendict({
-    DyeColor.NONE: "",
-    DyeColor.BLACK: "black ",
-    DyeColor.BLONDE: "blonde ",
-    DyeColor.RED: "red ",
-    DyeColor.BLUE: "blue ",
-    DyeColor.CORAL_PINK: "coral pink ",
-    DyeColor.AUBURN: "aubrun ",
-    DyeColor.BROWN: "brown ",
-    DyeColor.GREY: "grey ",
-    DyeColor.WHITE: "white "
-})
-
-
 class HairstyleStatsItem(GenericStatsItem):
     _NAME_FALLBACK = "HAIRSTYLE NAME ERROR"
     _DESCRIPTION_FALLBACK = "HAIR DESC_LONG ERROR"
@@ -2632,6 +2618,63 @@ SPECIAL_ABILITY_STATS = GameStatsContainer('SPECIAL ABILITY', {
         name="Skunk Spray",
         description="\n\nSkunk Spray - Using your scent glands in your rump, you can unleash this terrible stench upon your enemy, causing damage and potentially making them miss their next turn."
     )
+})
+
+DYE_COLOR_NAMES = frozendict({
+    DyeColor.NONE: "",
+    DyeColor.BLACK: "black ",
+    DyeColor.BLONDE: "blonde ",
+    DyeColor.RED: "red ",
+    DyeColor.BLUE: "blue ",
+    DyeColor.CORAL_PINK: "coral pink ",
+    DyeColor.AUBURN: "aubrun ",
+    DyeColor.BROWN: "brown ",
+    DyeColor.GREY: "grey ",
+    DyeColor.WHITE: "white "
+})
+
+
+EAR_DESCRIPTIONS = frozendict({
+    1: "Hugging the sides of your head, you have small rounded ears that can easily be hidden by your hair, like that of a human's",
+    2: "Atop your head, you have large tear-drop shaped ears that flick every now and then, able to hear quite well, like that of a horse's",
+    3: "Atop your head, you have small triangular ears that stand perk, like that of a wolf's",
+    4: "Atop your head, you have small triangular ears that stand perk, like that of a cat's",
+    5: "Standing out perpendicular from the sides of your head, you have large oval ears that that droop slightly from their size, like that of a cow's",
+    6: "On the sides of your head, you have sleek holes for ears, like many lizards have",
+    7: "Atop your head, you have long ears that stand high and vigilant, like that of a rabbit's",
+    8: "Standing out perpendicular the sides of your head, large rounded ears practically flap when they twitch, looking like you glued discs to the sides of your head, like that of a mouse's",
+    9: "On the sides of your head, have flat patches of feathers covering your holes, like a bird's",
+    10: "Standing out perpendicular from the sides of your head, you have triangular ears that fold near the ends and droop down from their length, like that of a pig's",
+    11: "Atop your head, you have small round ears that stand perk, like that of a skunk's",
+    12: "Hugging the sides of your head, you have long pointy ears with wavy-shaped lobes, colored vibrantly like the wings of a butterfly"
+})
+
+
+FACE_DESCRIPTIONS = frozendict({
+    10: ", your face round with a moderate-sized nose",
+    20: ", your face slightly longer than normal with large confident eyes",
+    21: ", your face having a wide and strong muzzle with large confident eyes",
+    30: ", your face looking slightly fierce with sharp teeth and focused eyes",
+    31: ", your face having a narrow and toothy muzzle with focused eyes",
+    40: ", your face somewhat flat with a small button nose",
+    41: ", your face somewhat flat with a small button nose, long whiskers, and a general catty grin",
+    50: ", your face seemingly docile with a broad nose and slightly gentle eyes",
+    51: ", your face having a broad muzzle and calm gentle eyes",
+    60: ", your face somewhat flat with a nose that is mostly a slight bump with two slits for nostrils",
+    61: ", your face narrowing down a short muzzle with only slits for nostrils",
+    70: ", your face somewhat flat with a twitchy button nose and large friendly eyes",
+    71: ", your face somewhat flat with a twitchy button nose and whiskers, slightly buck-toothed, and your eyes large and friendly",
+    80: ", your face somewhat narrowed with a curious button nose, your eyes careful of their surroundings",
+    81: ", your face somewhat narrowed with a curious button nose, your eyes careful of their surroundings while your buck-teeth chitter as the whiskers on your puffy cheeks twitch",
+    90: ", your face rather awake with your large hooked nose and constantly alert eyes",
+    91: ", your face narrowing down to a razor-sharp beak that makes up your nose and mouth while your eyes are constantly watchful",
+    100: ", your face rather round and somewhat pudgy",
+    101: ", your face rather round and somewhat pudgy with a large upturned nose",
+    102: ", your face rather round and somewhat pudgy with a large upturned nose and pointed tusks that grow up from the sides of your mouth to nearly obstruct your vision",
+    110: ", your face somewhat long with a small button nose and cute eyes",
+    111: ", your face somewhat long with a small button nose, long whiskers, and cute gentle eyes",
+    120: ", your face somewhat flat with a chitinous bandage over the bridge of your nose and large gazing eyes",
+    121: ", your face somewhat flat with a chitinous bandage over the bridge of your nose and large nectar-sucking lips that offset your large darkened eyes"
 })
 
 
@@ -29199,82 +29242,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         return tempStr
 
     def earDesc(self) -> str:
-        if self.ears == 1:
-            return "Hugging the sides of your head, you have small rounded ears that can easily be hidden by your hair, like that of a human's"
-        if self.ears == 2:
-            return "Atop your head, you have large tear-drop shaped ears that flick every now and then, able to hear quite well, like that of a horse's"
-        if self.ears == 3:
-            return "Atop your head, you have small triangular ears that stand perk, like that of a wolf's"
-        if self.ears == 4:
-            return "Atop your head, you have small triangular ears that stand perk, like that of a cat's"
-        if self.ears == 5:
-            return "Standing out perpendicular from the sides of your head, you have large oval ears that that droop slightly from their size, like that of a cow's"
-        if self.ears == 6:
-            return "On the sides of your head, you have sleek holes for ears, like many lizards have"
-        if self.ears == 7:
-            return "Atop your head, you have long ears that stand high and vigilant, like that of a rabbit's"
-        if self.ears == 8:
-            return "Standing out perpendicular the sides of your head, large rounded ears practically flap when they twitch, looking like you glued discs to the sides of your head, like that of a mouse's"
-        if self.ears == 9:
-            return "On the sides of your head, have flat patches of feathers covering your holes, like a bird's"
-        if self.ears == 10:
-            return "Standing out perpendicular from the sides of your head, you have triangular ears that fold near the ends and droop down from their length, like that of a pig's"
-        if self.ears == 11:
-            return "Atop your head, you have small round ears that stand perk, like that of a skunk's"
-        if self.ears == 12:
-            return "Hugging the sides of your head, you have long pointy ears with wavy-shaped lobes, colored vibrantly like the wings of a butterfly"
-        return f"EAR ERROR {self.ears}"
+        return EAR_DESCRIPTIONS.get(self.ears, f"EAR ERROR {self.ears}")
 
     def faceDesc(self) -> str:
-        if self.faceType == 10:
-            return ", your face round with a moderate-sized nose"
-        if self.faceType == 20:
-            return ", your face slightly longer than normal with large confident eyes"
-        if self.faceType == 21:
-            return ", your face having a wide and strong muzzle with large confident eyes"
-        if self.faceType == 30:
-            return ", your face looking slightly fierce with sharp teeth and focused eyes"
-        if self.faceType == 31:
-            return ", your face having a narrow and toothy muzzle with focused eyes"
-        if self.faceType == 40:
-            return ", your face somewhat flat with a small button nose"
-        if self.faceType == 41:
-            return ", your face somewhat flat with a small button nose, long whiskers, and a general catty grin"
-        if self.faceType == 50:
-            return ", your face seemingly docile with a broad nose and slightly gentle eyes"
-        if self.faceType == 51:
-            return ", your face having a broad muzzle and calm gentle eyes"
-        if self.faceType == 60:
-            return ", your face somewhat flat with a nose that is mostly a slight bump with two slits for nostrils"
-        if self.faceType == 61:
-            return ", your face narrowing down a short muzzle with only slits for nostrils"
-        if self.faceType == 70:
-            return ", your face somewhat flat with a twitchy button nose and large friendly eyes"
-        if self.faceType == 71:
-            return ", your face somewhat flat with a twitchy button nose and whiskers, slightly buck-toothed, and your eyes large and friendly"
-        if self.faceType == 80:
-            return ", your face somewhat narrowed with a curious button nose, your eyes careful of their surroundings"
-        if self.faceType == 81:
-            return ", your face somewhat narrowed with a curious button nose, your eyes careful of their surroundings while your buck-teeth chitter as the whiskers on your puffy cheeks twitch"
-        if self.faceType == 90:
-            return ", your face rather awake with your large hooked nose and constantly alert eyes"
-        if self.faceType == 91:
-            return ", your face narrowing down to a razor-sharp beak that makes up your nose and mouth while your eyes are constantly watchful"
-        if self.faceType == 100:
-            return ", your face rather round and somewhat pudgy"
-        if self.faceType == 101:
-            return ", your face rather round and somewhat pudgy with a large upturned nose"
-        if self.faceType == 102:
-            return ", your face rather round and somewhat pudgy with a large upturned nose and pointed tusks that grow up from the sides of your mouth to nearly obstruct your vision"
-        if self.faceType == 110:
-            return ", your face somewhat long with a small button nose and cute eyes"
-        if self.faceType == 111:
-            return ", your face somewhat long with a small button nose, long whiskers, and cute gentle eyes"
-        if self.faceType == 120:
-            return ", your face somewhat flat with a chitinous bandage over the bridge of your nose and large gazing eyes"
-        if self.faceType == 121:
-            return ", your face somewhat flat with a chitinous bandage over the bridge of your nose and large nectar-sucking lips that offset your large darkened eyes"
-        return f"FACE ERROR {self.faceType}"
+        return FACE_DESCRIPTIONS.get(self.faceType, f"FACE ERROR {self.faceType}")
 
     def boobDesc(self) -> str:
         if (Utils.percent() <= 50):
