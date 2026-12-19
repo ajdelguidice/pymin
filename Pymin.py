@@ -2678,6 +2678,242 @@ FACE_DESCRIPTIONS = frozendict({
 })
 
 
+class ConfigDocsItem(frozendict):
+    @property
+    def name(self):
+        return self['name']
+
+    @property
+    def menuName(self):
+        return self.get('menuName', self.name)
+
+    @property
+    def description(self):
+        return self['description']
+
+    @property
+    def storageVariable(self):
+        return self['variable']
+
+
+# TODO: Add more information about what these values can be set to
+# TODO: Better menu names. Some are still too long
+# TODO: Arrange these options better
+CONFIG_DOCS = frozendict({
+    'game.theme': ConfigDocsItem(
+        name='Theme Color',
+        variable='backgroundColor',
+        description='The background color of most of the ui elements. Only accepts hex color codes (#RRGGBB).'
+    ),
+    'game.fontSize': ConfigDocsItem(
+        name='Font Size',
+        variable='fontSize',
+        description='The font size of most scrollable text areas.'
+    ),
+    'game.fontBold': ConfigDocsItem(
+        name='Font Bold',
+        variable='fontBold',
+        description='The boldness of most scrollable text areas.'
+    ),
+    'game.fontColor': ConfigDocsItem(
+        name='Font Color',
+        variable='textColor',
+        description='The font color of most of the ui elements. Only accepts hex color codes (#RRGGBB).'
+    ),
+    'game.showSide': ConfigDocsItem(
+        name='Show Side',
+        variable='showSide',
+        description='Whether the game\'s side bar thing is shown.'
+    ),
+    'game.nsldSortOrder': ConfigDocsItem(
+        name='File List Sort Order',
+        variable='newSaveLoadDialog_SortOrder',
+        description='The sort order of the file selection box used for the new save/load dialog.'
+    ),
+    'options.saveLocation': ConfigDocsItem(
+        name='Save Location',
+        variable='saveLocation',
+        description='The directory in which save files are stored and looked for. If the directory does not exist, it will be created for you.'
+    ),
+    'options.solMode': ConfigDocsItem(
+        name='Strict Save Compatibility',
+        menuName='Strict Save Compat',
+        variable='saveCompatMode',
+        description='(Partially Implemented) Forces the use of save files compatible with the original game and disables any configuration options that interfere with that. Even without this active, the game can still save and load the original formats, they just aren\'t the default.'
+    ),
+    'options.fixedResMode': ConfigDocsItem(
+        name='Enforce Window Size',
+        variable='enforceSize',
+        description='Forces all windows to be at their default size.'
+    ),
+    'options.customFontColor': ConfigDocsItem(
+        name='Custom Font Color',
+        variable='customFontColor',
+        description='Whether a custom font color has been set.'
+    ),
+    'options.oFontColor': ConfigDocsItem(
+        name='Original Font Color',
+        variable='oTextColor',
+        description='The original font color before customFontColor was set.'
+    ),
+    'options.customThemeColor': ConfigDocsItem(
+        name='Custom Theme Color',
+        variable='customThemeColor',
+        description='Whether a custom theme color has been set.'
+    ),
+    'options.oThemeColor': ConfigDocsItem(
+        name='Original Theme Color',
+        variable='oBackgroundColor',
+        description='The original theme color before customThemeColor was set.'
+    ),
+    'interface.useNiminTheme': ConfigDocsItem(
+        name='Use Experimental Nimin ttk Theme',
+        menuName='Use Nimin Theme',
+        variable='useNiminTheme',
+        description='Toggles the use of the experimental nimin ttk theme.'
+    ),
+    'interface.scrolledTextBorders': ConfigDocsItem(
+        name='Show ScrolledText Borders',
+        menuName='ScrolledText Borders',
+        variable='scrolledTextBorders',
+        description='Toggles the borders on the scrollable text areas. They come with borders so I thought it would be nice to allow people to re-enable them if they wanted to.'
+    ),
+    'interface.originalNewGameButtonSize': ConfigDocsItem(
+        name='Original New Game Button Size',
+        menuName='Original New Game Size',
+        variable='originalNewGameButtonSize',
+        description='Uses the original size and location of the new game button.'
+    ),
+    'interface.staticDoLevelUPButtons': ConfigDocsItem(
+        name='Static Level Up Buttons',
+        variable='staticdoLevelUPButtons',
+        description='Forces the buttons on the level up screen to stay in the same place no matter what is being displayed.'
+    ),
+    'interface.useExpandedSaveDialog': ConfigDocsItem(
+        name='Use Expanded Save Dialog',
+        menuName='Use New Save Dialog',
+        variable='useExpandedSaveDialog',
+        description='Toggles the use of the new save/load dialog. This new dialog uses a scrollable file list which displays all files in the <saveLocation> directory.'
+    ),
+    'interface.useNewStash': ConfigDocsItem(
+        name='Use New Stash',
+        variable='useNewStash',
+        description='Makes the stash work like the bag instead of the limited mess that it was originally. When moving an item in either the bag or stash, the return button switches to a button which allows you to move between them with the item. Item discarding has been moved to its own button located to the right of the return button.'
+    ),
+    'interface.helpToWiki': ConfigDocsItem(
+        name='Help Opens Wiki',
+        variable='helpToWiki',
+        description='Makes the game\'s "Help" button open the wiki instead of displaying the help text.'
+    ),
+    'interface.doShopsReturn': ConfigDocsItem(
+        name='Shops Return to Shops Menu',
+        menuName='doShops Return',
+        variable='doShopsReturn',
+        description='Pressing "Return" in a shop brings you back to the shop selection menu instead of the general game action screen.'
+    ),
+    'grammar.respectShowBalls': ConfigDocsItem(
+        name='Respect showBalls',
+        variable='respectShowBalls',
+        description='Makes the game always respect the visibility status the player\'s balls. There were a lot of places where this was not the case before.'
+    ),
+    'grammar.femmeboyToFemboy': ConfigDocsItem(
+        name='Femme-boy -> Femboy',
+        variable='femmeboyToFemboy',
+        description='Changes "Femme-boy" to "Femboy".'
+    ),
+    'grammar.shemaleToFuta': ConfigDocsItem(
+        name='Shemale -> Futanari',
+        variable='shemaleToFuta',
+        description='Changes "Shemale" to "Futanari".'
+    ),
+    'grammar.ngrammar': ConfigDocsItem(
+        name='Use n-grammar',
+        variable='ngrammar',
+        description='Makes the game use "an" instead of just "a" where needed. I\'m pretty sure this differs between different versions of english, so it may not be "correct" in yours.'
+    ),
+    'grammar.femmieMaleReplacement': ConfigDocsItem(
+        name='Femme Male Replacement',
+        variable='femmieMaleReplacement',
+        description='This replaces "femmie male" with your choice of either "feminine male" or "femme-boy"/"femboy".'
+    ),
+    'grammar.femboyishToGirly': ConfigDocsItem(
+        name='femboyish -> girly',
+        variable='femboyishToGirly',
+        description='Changes "femboyish" to "girly".'
+    ),
+    'grammar.snuggleBallTweak': ConfigDocsItem(
+        name='Snuggleball Tweak',
+        variable='snuggleBallTweak',
+        description='Removes the redundant description text for the snuggleball in the appearance text.'
+    ),
+    'grammar.grammarFixes': ConfigDocsItem(
+        name='Grammar Fixes',
+        variable='grammarFixes',
+        # TODO: Word this better
+        description='This toggle is for the other grammar fixes that don\'t get their own toggle.\n\nChanges cock plurality to be based on the type of cock if senarios are too\nMakes sheath size not able to display as 0\nFixes formatting in detailedTitles when you do not have titles any yet\nMakes the game check if the player has a womb before describing it\nChanges various places where the used words don\'t makes sense ex: "urging get you" -> "trying to get you", "Eventually, you quickly" -> "You quickly"\nMakes the game describe the player as flat if their breasts are small in some senarios'
+    ),
+    'gameTweaks.statusTweaks': ConfigDocsItem(
+        name='Status Tweaks',
+        variable='statusTweaks',
+        description='Currently does one things, 1) Makes the Femboy starting option slighly more feminine.'
+    ),
+    'gameTweaks.succubusLeavesOne': ConfigDocsItem(
+        name='Succubus Leaves One',
+        variable='succubusLeavesOne',
+        description='Makes the succubus leave one cock (or 2 if you are a Lizan and have at least two lizard cocks) instead of taking all of them.'
+    ),
+    'gameTweaks.useIsBottomOpen': ConfigDocsItem(
+        name='Use isBottomOpen',
+        variable='useIsBottomOpen',
+        description='Replaces the various parts of the game that check for open bottom clothes with a check for the clothes property "isBottomOpen". This is here because the original checks are wildly inconsistent on which clothes they check for.'
+    ),
+    'gameTweaks.lizanDontShowBalls': ConfigDocsItem(
+        name='Lizan Don\'t Show Balls',
+        variable='lizanDontShowBalls',
+        description='(Partially Implemented) (Most) Lizards don\'t come with external nuts, why should Lizan. This option hides your balls if you only have lizardCocks and does the same for npcs.'
+    ),
+    'gameTweaks.hermGetsBoth': ConfigDocsItem(
+        name='Herm Can Has Both',
+        variable='hermGetsBoth',
+        description='(Not implemented) Makes herms able to experience both male and female senarios where it makes sense.'
+    ),
+    'gameTweaks.intBallsEffectBelly': ConfigDocsItem(
+        name='Internal Balls Effect Belly Size',
+        menuName='Int. Balls Effect Belly',
+        variable='internalBallsEffectBelly',
+        description='(Partially Implemented) When showBalls is False, makes ballSize effect belly size in the calculation the game does for weight and size.'
+    ),
+    'gameTweaks.directPathToSanc': ConfigDocsItem(
+        name='Direct Path to Sanctuary',
+        menuName='Direct Path to Sanc',
+        variable='directPathToSanctuary',
+        description='Adds an explore option that appears once you defeat the final boss in Old Cave Descent which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.'
+    ),
+    'gameTweaks.correctBeastRaceFeet': ConfigDocsItem(
+        name='Correct Feet for Some Races',
+        menuName='Correct Race Feet',
+        variable='correctBeastRaceFeet',
+        description='(Partially Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
+    ),
+    'gameTweaks.miscChanges': ConfigDocsItem(
+        name='Misc. Game Tweaks',
+        variable='gameTweaksMisc',
+        # TODO
+        description='PLACEHOLDER'
+    ),
+    'debugTweaks.chooseSenario': ConfigDocsItem(
+        name='(Debug) Choose Senario',
+        variable='debugChooseSenario',
+        description='Allows you to choose the senario you want when exploring. Requires user input in the terminal every time.'
+    ),
+    'debugTweaks.noDamage': ConfigDocsItem(
+        name='(Debug) Take No Damage',
+        variable='debugNoDamage',
+        description='Makes enemies deal no damage. (currently only applies to eDmg)'
+    )
+})
+
+
 class KeyStateStorage:
     @property
     def hotkeysDisabled(self) -> bool:
@@ -4589,6 +4825,17 @@ class WikiPages:
         if Num == 1:
             # TODO: Rewrite this
             return "<h4><u>File->Options</u></h4>Opens up a separate window that holds the configuration options for the game. These options are organised in a ttk notebook widget to make it easier to display them."
+            '''
+            \n\n\n<b><u>Options Tab</u></b>\nThis tab contains basic configuration options.
+
+            \n\n\n<b><u>Interface Tab</u></b>\nThis tab contains toggles that alter the game's interface.
+
+            \n\n\n<b><u>Grammar Tab</u></b>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.
+
+            \n\n\n<b><u>Game Tweaks Tab</u></b>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.
+
+            \n\n\n<b><u>Debug Options Tab</u></b>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active.
+            '''
 
         # File->Quit
         if Num == 2:
@@ -4611,40 +4858,9 @@ class WikiPages:
             return "<h4><u>Help</u></h4>This menu contains things that you might want to know about the game.\n\n\n<b><u>Wiki</u></b>\nOpens the wiki.\n\n<b><u>About Game</u></b>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window.\n"
 
     def Configuration(option: str) -> str:
-        # TODO: Move options window stuff here
-        # TODO: Add more information about what these values can be set to
-        # TODO: Split this out into a CONFIG_DOCS dict so this info can be access in other places
-        # Game section
-        if option == 'theme':
-            return "<u>Theme Color</u> (theme)\n\nThe background color of most of the ui elements. Only accepts hex color codes (#RRGGBB)."
-        if option == 'fontSize':
-            return "<u>Font Size</u> (fontSize)\n\nThe font size of most scrollable text areas."
-        if option == 'fontBold':
-            return "<u>Font Bold</u> (fontBold)\n\nThe boldness of most scrollable text areas."
-        if option == 'fontColor':
-            return "<u>Font Color</u> (fontColor)\n\nThe font color of most of the ui elements. Only accepts hex color codes (#RRGGBB)."
-        if option == 'showSide':
-            # TODO: Word this better
-            return "<u>Show Side</u> (showSide)\n\nWhether the game's side bar thing is shown."
-        if option == 'nsldSortOrder':
-            return "<u>File List Sort Order</u> (nsldSortOrder)\n\nThe sort order of the file selection box used for the new save/load dialog."
+        cfgItem = CONFIG_DOCS[option]
 
-        # Options section
-
-        # Interface section
-
-        # Grammar section
-
-        # Game tweaks section
-
-        # Debug section
-        if option == 'chooseSenario':
-            return ""
-        if option == 'noDamage':
-            return ""
-
-        # \n\n\n<b><u>Options Tab</u></b>\nThis tab contains basic configuration options.\n\n<u>Strict Save Compat</u>\n(Partially Implemented) Forces the use of save files compatible with the original game and disables any configuration options that interfere with that. Even without this active, the game can still save and load the original formats, the new format just takes priority.\n\n<u>Fixed Resolution</u>\nForces all windows to be at their default resolution.\n\n<u>Custom Theme Color</u>\nAllows you to set a custom theme color.\n\n<u>Custom Font Color</u>\nAllows you to set a custom font color.\n\n<u>Save Location</u>\nAllows you to set a custom default save file location. If the chosen location does not exist, it will be created for you.\n\n\n<b><u>Interface Tab</u></b>\nThis tab contains toggles that alter the game's interface.\n\n<u>Original Button Colours</u>\n(Partially Implemented) Makes the buttons in the game window have their original colours instead of the new ones. This currently does not add borders to the buttons because that causes visual artifacts when resizing.\n\n<u>Show ScrolledText Borders</u>\nToggles the borders on the scrollable text areas. They come with borders so I thought it would be nice to allow people to re-enable them if they wanted to.\n\n<u>Original Size For New Game</u>\nUses the original size and location of the new game button.\n\n<u>Static doLevelUP Buttons</u>\nForces the buttons in the level up screen to stay in the same place no matter what is being displayed.\n\n<u>Theme Type Selector</u>\nSelects the theme you want to go with. The 'Pymin' theme is the default and allows more customization. The 'Nimin' theme sticks more strictly to the original game's style where possible and limits your customization options.\n\n<u>Use Expanded Save Dialog</u>\nToggles the use of the new save/load dialog. This new dialog uses a scrollable listbox to allow the selection of any save file in the save folder. You can also enter the file name in the entry box if you wish.\n\n<u>Use New Stash</u>\nMakes the stash work like the bag instead of the limited mess that it was originally. When moving an item in either the bag or stash, the return button switches to a button which allows you to move between them with the item. Item discarding has been moved to its own button located to the right of the return button.\n\n<u>Help Opens Wiki</u>\nMakes the 'Help' button on the side bar open the wiki instead of displaying the help text.\n\n\n<b><u>Grammar Tab</u></b>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Respect showBalls</u>\nMakes the game always respect the visibility status of your balls. There were a lot of places where this was not the case before.\n\n<u>Femme-boy -> Femboy</u>\nChanges 'Femme-boy' to 'Femboy'.\n\n<u>Shemale -> Futanari</u>\nChanges 'Shemale' to 'Futanari'.\n\n<u>Use n-grammar</u>\nMakes the game use 'an' instead of just 'a' where needed. I'm pretty sure this differs between different versions of english, so it may not be 'correct' in yours.\n\n<u>Femme Male Replacement</u>\n(No toggle yet)This replaces 'femmie male' with your choice of either 'feminine male' or 'femme-boy'/'femboy'.\n\n<u>femboyish -> girly</u>\nChanges 'femboyish' to 'girly'.\n\n<u>Snuggleball Tweak</u>\nRemoves the redundant description text for the snuggleball in the appearance text.\n\n<u>Grammar Fixes</u>\nThis toggle is for the other grammar fixes that don't get their own toggle.\n\nChanges cock plurality to be based on the type of cock if senarios are too\nMakes sheath size not able to display as 0\nFixes formatting in detailedTitles when you do not have titles any yet\nMakes the game check if the player has a womb before describing it\nChanges various places where the used words don't makes sense ex: 'urging get you' -> 'trying to get you', 'Eventually, you quickly' -> 'You quickly'\nMakes the game describe the player as flat if their breasts are small in some senarios\n\n\n<b><u>Game Tweaks Tab</u></b>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Status Tweaks</u>\nCurrently does two things, 1) Changes the maximum strength stat to 200 just because I felt like it and 2) Makes the Femboy starting option slighly more feminine.\n\n<u>Succubus Leaves One</u>\nMakes the succubus leave one cock (or 2 if you are a Lizan and have at least two lizard cocks) instead of taking all of them.\n\n<u>Use isBottomOpen</u>\nReplaces the various parts of the game that check for open bottom clothes with my function isBottomOpen. This is only in here because some of the spots where this is checked didn't include all of the \"open\" bottom clothes (I'm assuming this was an oversight due to how the game was developed).\n\n<u>Lizan Don't Show Balls</u>\n(Partially Implemented) (Most) Lizards don't come with external nuts, why should Lizan. This option hides your balls if you only have lizardCocks and does the same for npcs.\n\n<u>Herm Can Has Both</u>\n(Not implemented) Makes herms able to experience both male and female senarios where it makes sense.\n\n<u>Internal Balls Effect Belly Size</u>\n(Partially Implemented) When showBalls is False, makes ballSize effect belly size in the calculation the game does for weight and size.\n\n<u>Direct Path to Sanctuary</u>\nAdds an explore option that appears once you defeat the final boss in Old Cave Descent which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.\n\n<u>Correct Feet for Some Races</u>\n(Partially Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I'm not entirely sure about this one), equan and bovine get hooves.\n\n\n<b><u>Debug Options Tab</u></b>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active.\n\n<u>alwaysChooseSenario</u>\nAllows you to choose the senario you want when exploring. Requires user input in the terminal every time.\n\n<u>takeNoDamage</u>\nMakes enemies deal no damage. (currently only applies to eDmg)\n
-        ...
+        return f'<u>{cfgItem.name}</u>\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}'
 
     def _ItemPage_GetRecipe(ID: int) -> bool:
         for recipeID, recipe in RECIPE_STATS.items():
@@ -5296,18 +5512,9 @@ WIKI_MENUS = frozendict({
         'Debug Utils': ('MenuBar', 5),
         'Help': ('MenuBar', 6)
     }),
-    'Configuration': frozendict({
-        'Theme Color': ('Configuration', 'theme'),
-        'Font Size': ('Configuration', 'fontSize'),
-        'Font Bold': ('Configuration', 'fontBold'),
-        'Font Color': ('Configuration', 'fontColor'),
-        'Show Side': ('Configuration', 'showSide'),
-        'File List Sort Order': ('Configuration', 'nsldSortOrder'),
-
-        '(Debug) Choose Senario': ('Configuration', 'chooseSenario'),
-        '(Debug) No Damage': ('Configuration', 'noDamage')
-    }),
+    'Configuration': frozendict({docsItem.menuName: ('Configuration', cfgVal) for cfgVal, docsItem in CONFIG_DOCS.items()}),
     'Items': {
+        # TODO: Generate "All Items" from ITEM_STATS
         'All Items': frozendict({
             'Test': ('Item', Item.TEST_ITEM),
             'Debug Stick': ('Item', Item.DEBUG_STICK),
@@ -6265,6 +6472,32 @@ class SE_Combobox(tkinter.Entry):
         if event.widget == self:
             self._hideDropDown()
 
+'''
+class SE_Combobox(tkinter.Canvas):
+
+    def __init__(self, master, *args, **kwargs):
+        tkinter.Canvas.__init__(self, master, *args, **kwargs)
+        self['bg'] = '#FFFFFF'
+        self._boxOutlineID = self.create_rectangle((0, 0, 1, 1), outline='#000000')
+        self._textID = self.create_text((0, 0), text="", anchor='ne')
+        self._indicatorID = self.create_rectangle((0, 0, 0, 0),outline='#000000')
+        self.bind('<Configure>', self.onConfigure)
+        ...
+
+    def onConfigure(self, event):
+        tcoords = self.coords(self._boxOutlineID)
+        if self['height'] != tcoords[3] - tcoords[0]:
+            self['height'] = tcoords[3] - tcoords[0]
+        if event.widget == self:
+            self.coords(self._boxOutlineID, 1, 1, event.width-2, event.height-2)
+
+    def get(self):
+        ...
+
+    def current(self, value):
+        ...
+'''
+
 
 class SE_ChangedOnLoadWarning(tkinter.Toplevel):
     def __init__(self):
@@ -6890,6 +7123,7 @@ class OptionsWindow(PyminWindow):
         return self.window._children['ApplyButton']
 
     def open(self):
+        # TODO: Use CONFIG_DOCS for tooltips
         if self.isOpen:
             self.window.lift()
             return
@@ -31165,6 +31399,7 @@ class PyminMain:
 
 
 def Pymin():
+    # TODO: Add a config help command line argument which displays information about config values
     global mainobject
     from sys import argv
     if '-h' in argv or '--help' in argv or '/?' in argv:
