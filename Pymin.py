@@ -2699,6 +2699,7 @@ class ConfigDocsItem(frozendict):
 # TODO: Add more information about what these values can be set to
 # TODO: Better menu names. Some are still too long
 # TODO: Arrange these options better
+# TODO: Add backwards incompatible label where necessary
 CONFIG_DOCS = frozendict({
     'game.theme': ConfigDocsItem(
         name='Theme Color',
@@ -2739,7 +2740,7 @@ CONFIG_DOCS = frozendict({
         name='Strict Save Compatibility',
         menuName='Strict Save Compat',
         variable='saveCompatMode',
-        description='(Partially Implemented) Forces the use of save files compatible with the original game and disables any configuration options that interfere with that. Even without this active, the game can still save and load the original formats, they just aren\'t the default.'
+        description='(Partially Implemented) Forces the use of save files compatible with the original game and disables any configuration options that interfere with that (marked in their descriptions and tooltips). Even without this active, the game can still save and load the original formats, they just aren\'t the default.'
     ),
     'options.fixedResMode': ConfigDocsItem(
         name='Enforce Window Size',
@@ -7155,33 +7156,34 @@ class OptionsWindow(PyminWindow):
         self.window.addNotebook('display', 'nb')
 
         labelFont = ('Times New Roman', 11)
+        tkFont = tkinter.font.Font(family='Times New Roman', size=11)
 
         # Options page
         self.window.addNBFrame('nb', 'options', width=420, height=207, text='Options', background=self.backgroundColor)
 
         # -Sol Mode
-        self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=152, height=20, font=labelFont, text='Strict Save Compat', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['options.solMode'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['options.solMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.solModeCheckbox.frame, text=CONFIG_DOCS['options.solMode'].description)
 
         # -Fixed Resolution
-        self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=132, height=20, font=labelFont, text='Fixed Resolution', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['options.fixedResMode'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['options.fixedResMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.fixedResCheckbox.frame, text=CONFIG_DOCS['options.fixedResMode'].description)
 
         # -Custom Theme color
         #  The perfect size for the input field of the entryboxes is 65
-        self.window.addCheckboxWithEntry('options', 'Theme', x=210, y=10, width=152, height=20, font=labelFont, text='Custom Theme Color', entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithEntry('options', 'Theme', x=210, y=10, width=156, height=20, font=labelFont, text=CONFIG_DOCS['options.customThemeColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
 
         # -Custom Font color
-        self.window.addCheckboxWithEntry('options', 'FontColor', x=210, y=54, width=152, height=20, font=labelFont, text='Custom Font Color', entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithEntry('options', 'FontColor', x=210, y=54, width=156, height=20, font=labelFont, text=CONFIG_DOCS['options.customFontColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
 
         # -Save Location
-        self.window.addFileEntryBox('options', 'SaveLocation', x=10, y=98, width=400, height=20, font=labelFont, text='Save Location', indent=0, filetype='dir', fileaction='open', initdir=str(mainobject.saveLocation.resolve()), background=self.backgroundColor, foreground=self.textColor)
+        self.window.addFileEntryBox('options', 'SaveLocation', x=10, y=98, width=400, height=20, font=labelFont, text=CONFIG_DOCS['options.saveLocation'].menuName, indent=0, filetype='dir', fileaction='open', initdir=str(mainobject.saveLocation.resolve()), background=self.backgroundColor, foreground=self.textColor)
 
         # Interface page
         self.window.addNBFrame('nb', 'if', width=420, height=207, text='Interface', background=self.backgroundColor)
 
         # -Nimin Theme
-        self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=187, height=20, font=labelFont, text='Nimin Theme (WIP)', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['interface.useNiminTheme'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useNiminTheme'].menuName, background=self.backgroundColor, foreground=self.textColor)
         if THEME_DIR.is_dir():
             ToolTip(self.niminThemeCheckbox.frame, text=CONFIG_DOCS['interface.useNiminTheme'].description)
         else:
@@ -7189,97 +7191,97 @@ class OptionsWindow(PyminWindow):
             self.niminThemeCheckbox.state = 'disabled'
 
         # -Show scrolledText Borders
-        self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=187, height=20, font=labelFont, text='Show ScrolledText Borders', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['interface.scrolledTextBorders'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.scrolledTextBorders'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.scrolledTextBordersCheckbox.frame, text=CONFIG_DOCS['interface.scrolledTextBorders'].description)
 
         # -Original new game button size
-        self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=187, height=20, font=labelFont, text='Original Size for New Game', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.originalNewGameButtonSizeCheckbox.frame, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].description)
 
         # -Static buttons in doLevelUP
-        self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=187, height=20, font=labelFont, text='Static doLevelUP Buttons', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.doLevelUPStaticButtonsCheckbox.frame, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].description)
 
         # -new save dialogue
-        self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=190, height=20, font=labelFont, text='Expanded Save Dialog', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useExpandedSaveDialogCheckbox.frame, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].description)
 
         # -New stash
-        self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=210, height=20, font=labelFont, text='Use New Stash', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['interface.useNewStash'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useNewStash'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useNewStashCheckbox.frame, text=CONFIG_DOCS['interface.useNewStash'].description)
 
         # -Help opens wiki
-        self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=210, height=20, font=labelFont, text='Help Opens Wiki', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=tkFont.measure(CONFIG_DOCS['interface.helpToWiki'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.helpToWiki'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.helpToWikiCheckbox.frame, text=CONFIG_DOCS['interface.helpToWiki'].description)
 
         # -Shops Return To doShops
-        self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=210, height=20, font=labelFont, text='Shops Return to doShops', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=tkFont.measure(CONFIG_DOCS['interface.doShopsReturn'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.doShopsReturn'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.doShpsReturnCheckbox.frame, text=CONFIG_DOCS['interface.doShopsReturn'].description)
 
         # Grammar page
         self.window.addNBFrame('nb', 'gs', width=420, height=207, text='Grammar', background=self.backgroundColor)
 
-        self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=180, height=20, font=labelFont, text='Respect showBalls', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['grammar.respectShowBalls'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.respectShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.showBallsCheckbox.frame, text=CONFIG_DOCS['grammar.respectShowBalls'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=180, height=20, font=labelFont, text='Femme-boy -> Femboy', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.femmeboyToFemboyCheckbox.frame, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=180, height=20, font=labelFont, text='Shemale -> Futanari', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['grammar.shemaleToFuta'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.shemaleToFuta'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.shemaleToFutaCheckbox.frame, text=CONFIG_DOCS['grammar.shemaleToFuta'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=180, height=20, font=labelFont, text='Use n-grammar', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['grammar.ngrammar'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.ngrammar'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.nGrammarCheckbox.frame, text=CONFIG_DOCS['grammar.ngrammar'].description)
 
-        self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=180, height=20, font=labelFont, text='Replace "femmie male"', indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=tkFont.measure(CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName, indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.replaceFemmieMaleCheckboxCombo.frame, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=180, height=20, font=labelFont, text='femboyish -> girly', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=tkFont.measure(CONFIG_DOCS['grammar.femboyishToGirly'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femboyishToGirly'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.femboyishToGirlyCheckbox.frame, text=CONFIG_DOCS['grammar.femboyishToGirly'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=180, height=20, font=labelFont, text='Snuggleball Tweak', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['grammar.snuggleBallTweak'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.snuggleBallTweak'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.snuggleBallCheckbox.frame, text=CONFIG_DOCS['grammar.snuggleBallTweak'].description)
 
-        self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=180, height=20, font=labelFont, text='Grammar Fixes', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['grammar.grammarFixes'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.grammarFixes'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.grammarMiscCheckbox.frame, text=CONFIG_DOCS['grammar.grammarFixes'].description)
 
         # Game Tweaks page
         self.window.addNBFrame('nb', 'gt', width=420, height=207, text='Game Tweaks', background=self.backgroundColor)
 
         # -Status Tweaks
-        self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=124, height=20, font=labelFont, text='Status Tweaks', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['gameTweaks.statusTweaks'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.statusTweaks'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.statusTweaksCheckbox.frame, text=CONFIG_DOCS['gameTweaks.statusTweaks'].description)
 
         # -Succubus Leaves One
-        self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=164, height=20, font=labelFont, text='Succubus Leaves One', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.succubusLeavesOneCheckbox.frame, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].description)
 
         # -Use isBottomOpen
-        self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=144, height=20, font=labelFont, text='Use isBottomOpen', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useIsBottomOpenCheckbox.frame, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].description)
 
         # -Lizan Don't Show Balls
-        self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=184, height=20, font=labelFont, text='Lizan Don\'t Show Balls', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.lizanDontShowBallsCheckbox.frame, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].description)
 
         # -Herm Can Has Both
-        self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=190, height=20, font=labelFont, text='Herm Can Has Both', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=tkFont.measure(CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.hermGetsBothCheckbox.frame, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].description)
 
         # -Internal ball size affects belly size
-        self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=190, height=20, font=labelFont, text='IntBallsEffectBellySize', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=tkFont.measure(CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.internalBallsEffectBellyCheckbox.frame, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].description)
 
         # -Add direct path to sanctuary
-        self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=190, height=20, font=labelFont, text='Direct Path to Sanctuary', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.directPathToSanctuaryCheckbox.frame, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].description)
 
         # -Digi beast feet
-        self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=210, height=20, font=labelFont, text='Correct Feet for Some Races', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.correctBeastRaceFeetCheckbox.frame, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].description + ' (Incompatible with the original game)')
 
         # -Misc Changes
-        self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=210, height=20, font=labelFont, text='Misc Changes', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=tkFont.measure(CONFIG_DOCS['gameTweaks.miscChanges'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.miscChanges'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.gameTweaksMiscCheckbox.frame, text=CONFIG_DOCS['gameTweaks.miscChanges'].description)
 
         # Debug Options page
@@ -7287,11 +7289,11 @@ class OptionsWindow(PyminWindow):
             self.window.addNBFrame('nb', 'dt', width=420, height=207, text='Debug Options', background=self.backgroundColor)
 
             # -Always Choose Senario
-            self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=154, height=20, font=labelFont, text='alwaysChooseSenario', background=self.backgroundColor, foreground=self.textColor)
+            self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['debugTweaks.chooseSenario'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['debugTweaks.chooseSenario'].menuName, background=self.backgroundColor, foreground=self.textColor)
             ToolTip(self.debugChooseSenarioCheckbox.frame, text=CONFIG_DOCS['debugTweaks.chooseSenario'].description)
 
             # -Always Choose Senario
-            self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=154, height=20, font=labelFont, text='takeNoDamage', background=self.backgroundColor, foreground=self.textColor)
+            self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['debugTweaks.noDamage'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['debugTweaks.noDamage'].menuName, background=self.backgroundColor, foreground=self.textColor)
             ToolTip(self.debugNoDamageCheckbox.frame, text=CONFIG_DOCS['debugTweaks.noDamage'].description)
 
         # Apply button
@@ -7947,7 +7949,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.font = ("Times New Roman", 12)
 
         # Temp variables
-        self.buy = 0  # TODO: Remove because it isn't used anymore
         self.buyID = 0
         self.buyItem = None
 
