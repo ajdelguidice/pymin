@@ -462,7 +462,7 @@ class SkinType:
 
 class LegType:
     HUMAN_FEET = 0
-    DIGITGRADE_PAWS = 1  # TODO: This is spelled wrong
+    DIGITIGRADE_PAWS = 1
     HOOVES = 2
     COW_TAUR = 1001
     HUMAN_TAUR = 1002
@@ -10220,7 +10220,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # TODO: Add other foot types here
         if (self.bag.hasItem(Item.IMB_SHOES) or self.legType in {LegType.HOOVES, LegType.COW_TAUR}):
             tempStr += " Keratin extends from your combined toes like hooves, your ankle angled upward and high up like a second backwards knee, making you walk on the tips of your hooved toes with a clap against the ground every step."
-        elif (self.legType == LegType.DIGITGRADE_PAWS):
+        elif (self.legType == LegType.DIGITIGRADE_PAWS):
             tempStr += " Your ankles elongated and lithe, the front of your feet are large wide paws that help balance you as you walk digitigrade, your steps nothing but a soft and gentle patter against the ground."
         elif (self.skinType == SkinType.CHITIN and self.legDesc(10) == "feet"):
             tempStr += " Chitin extends further past your heels, making you stand higher and balancing more on your toes."
@@ -11565,7 +11565,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.sensitivity = 15
                 self.tallness -= 2
                 if mainobject.correctBeastRaceFeet:
-                    self.legType = LegType.DIGITGRADE_PAWS
+                    self.legType = LegType.DIGITIGRADE_PAWS
                     self.runMod += 10
                     self.carryMod -= 10
             elif self.buttonChoice == 6:
@@ -11602,7 +11602,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.sensitivity = 17
                 self.tallness -= 3
                 if mainobject.correctBeastRaceFeet:
-                    self.legType = LegType.DIGITGRADE_PAWS
+                    self.legType = LegType.DIGITIGRADE_PAWS
                     self.runMod += 10
                     self.carryMod -= 10
             elif self.buttonChoice == 11:
@@ -28450,8 +28450,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             secondLegs = legArray[-2]
             if (bipedalHooves > secondLegs + 50 and self.legType != LegType.HOOVES):
                 self.legChange(LegType.HOOVES)
-            if (bipedalDigiPaw > secondLegs + 50 and self.legType != LegType.DIGITGRADE_PAWS):
-                self.legChange(LegType.DIGITGRADE_PAWS)
+            if (bipedalDigiPaw > secondLegs + 50 and self.legType != LegType.DIGITIGRADE_PAWS):
+                self.legChange(LegType.DIGITIGRADE_PAWS)
             if (bipedal > secondLegs + 50 and self.legType != LegType.HUMAN_FEET):
                 self.legChange(LegType.HUMAN_FEET)
             if (self.cowTaurAffinity > secondLegs + 50 and self.legType != LegType.COW_TAUR):
@@ -28860,7 +28860,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         # Loose
         if (self.legType == LegType.HUMAN_FEET):
             ...
-        if (self.legType == LegType.DIGITGRADE_PAWS):
+        if (self.legType == LegType.DIGITIGRADE_PAWS):
             self.carryMod += 10
             self.runMod -= 10
         if (self.legType == LegType.HOOVES):
@@ -28895,11 +28895,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         # Gain
         if (which == LegType.HUMAN_FEET):
-            if (self.legType == LegType.DIGITGRADE_PAWS):
+            if (self.legType == LegType.DIGITIGRADE_PAWS):
                 self.doMainText("\n\nYour paws feel strange as they begin to narrow and shrink. You almost lose your balance and fall over, but your ankles touch against the floor, having grown away from your knees and forming heels. The space between your paws and ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
             elif (self.legType == LegType.HOOVES):
                 self.doMainText("\n\nYour hooves feel strange as they begin to grow. You almost lose your balance and fall over, but your ankles touch against the floor, forming heels. The tip of your hooves start to break apart into toes. Your ankles thicken, providing a wider base to stand upon. Feet. Not quite as agile, but a bit sturdier.")
-        if (which == LegType.DIGITGRADE_PAWS):
+        if (which == LegType.DIGITIGRADE_PAWS):
             if (self.legType == LegType.HUMAN_FEET):
                 self.doMainText("\n\nYour feet ache as your ankles lengthen and your lower-leg shortens. Your knees bend out to keep you balanced and you rise up onto your toes to stand digitigrade. Your toes also change to help, growing larger and rounder, with soft pads beneath, until the ends of your feet become a paws. ")
                 if mainobject.grammarFixes:
@@ -28922,7 +28922,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             # TODO: These
             if (self.legType == LegType.HUMAN_FEET):
                 ...
-            if (self.legType == LegType.DIGITGRADE_PAWS):
+            if (self.legType == LegType.DIGITIGRADE_PAWS):
                 ...
             if (self.legType == LegType.COW_TAUR):
                 ...
@@ -30107,13 +30107,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if part == 8:
             return "ankles"
         if part == 9:
-            if (self.legType == LegType.DIGITGRADE_PAWS):
+            if (self.legType == LegType.DIGITIGRADE_PAWS):
                 return "paw"
             if (self.legType in {LegType.HOOVES, LegType.COW_TAUR} or self.bag.hasItem(Item.IMB_SHOES)):
                 return "hoof"
             return "foot"
         if part == 10:
-            if (self.legType == LegType.DIGITGRADE_PAWS):
+            if (self.legType == LegType.DIGITIGRADE_PAWS):
                 return "paws"
             if (self.legType in {LegType.HOOVES, LegType.COW_TAUR} or self.bag.hasItem(Item.IMB_SHOES)):
                 return "hooves"
