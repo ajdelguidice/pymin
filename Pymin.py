@@ -5514,7 +5514,6 @@ WIKI_MENUS = frozendict({
     }),
     'Configuration': frozendict({docsItem.menuName: ('Configuration', cfgVal) for cfgVal, docsItem in CONFIG_DOCS.items()}),
     'Items': {
-        # TODO: Generate "All Items" from ITEM_STATS
         'All Items': frozendict({
             'Test': ('Item', Item.TEST_ITEM),
             'Debug Stick': ('Item', Item.DEBUG_STICK),
@@ -6961,6 +6960,12 @@ class OptionsWindow(PyminWindow):
         if mainobject.isDebugger:
             self.window.configureChildren(('ChooseSenario', 'NoDamage'), foreground=value)
 
+    def updateFemmeboyToFemboy(self):
+        if self.isOpen:
+            temp = self.replaceFemmieMaleCheckboxCombo.current()
+            self.replaceFemmieMaleCheckboxCombo['values'] = ('feminine male', Grammar.ptweaks(3))
+            self.replaceFemmieMaleCheckboxCombo.current(temp)
+
     @property
     def notebook(self):
         return self.window._children['nb']
@@ -7438,7 +7443,6 @@ class OptionsWindow(PyminWindow):
         mainobject.ngrammar = self.nGrammarCheckbox.getcb()
         if self.replaceFemmieMaleCheckboxCombo.getcb():
             mainobject.femmieMaleReplacement = self.replaceFemmieMaleCheckboxCombo.current() + 1
-            # TODO: Update the text based on the value of femmeboyToFemboy
         mainobject.femboyishToGirly = self.femboyishToGirlyCheckbox.getcb()
         mainobject.snuggleBallTweak = self.snuggleBallCheckbox.getcb()
         mainobject.grammarFixes = self.grammarMiscCheckbox.getcb()
@@ -30800,6 +30804,7 @@ class PyminMain:
     @femmeboyToFemboy.setter
     def femmeboyToFemboy(self, value: bool):
         self._femmeboyToFemboy = value
+        self.options.updateFemmeboyToFemboy()
 
     @property
     def shemaleToFuta(self) -> bool:
