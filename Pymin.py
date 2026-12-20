@@ -2809,7 +2809,7 @@ CONFIG_DOCS = frozendict({
         name='Shops Return to Shops Menu',
         menuName='doShops Return',
         variable='doShopsReturn',
-        description='Pressing "Return" in a shop brings you back to the shop selection menu instead of the general game action screen.'
+        description='Makes the "Return" button in all shops bring you back to the shop selection menu instead of the general game action screen. You can still override this by holding shift while pressing return.'
     ),
     'grammar.respectShowBalls': ConfigDocsItem(
         name='Respect showBalls',
@@ -2834,7 +2834,7 @@ CONFIG_DOCS = frozendict({
     'grammar.femmieMaleReplacement': ConfigDocsItem(
         name='Femme Male Replacement',
         variable='femmieMaleReplacement',
-        description='This replaces "femmie male" with your choice of either "feminine male" or "femme-boy"/"femboy".'
+        description='Replaces "femmie male" with your choice of either "feminine male" or "femme-boy"/"femboy".'
     ),
     'grammar.femboyishToGirly': ConfigDocsItem(
         name='femboyish -> girly',
@@ -2850,7 +2850,7 @@ CONFIG_DOCS = frozendict({
         name='Grammar Fixes',
         variable='grammarFixes',
         # TODO: Word this better
-        description='This toggle is for the other grammar fixes that don\'t get their own toggle.\n\nChanges cock plurality to be based on the type of cock if senarios are too\nMakes sheath size not able to display as 0\nFixes formatting in detailedTitles when you do not have titles any yet\nMakes the game check if the player has a womb before describing it\nChanges various places where the used words don\'t makes sense ex: "urging get you" -> "trying to get you", "Eventually, you quickly" -> "You quickly"\nMakes the game describe the player as flat if their breasts are small in some senarios'
+        description='This toggle is for the other grammar fixes that don\'t get their own toggle.\n\nChanges cock plurality to be based on the type of cock if senarios are too\nMakes sheath size not able to display as 0\nFixes formatting in detailedTitles when you do not have any titles yet\nMakes the game check if the player has a womb before describing it\nChanges various places where the used words don\'t makes sense ex: "urging get you" -> "trying to get you", "Eventually, you quickly" -> "You quickly"\nMakes the game describe the player as flat if their breasts are small in some senarios'
     ),
     'gameTweaks.statusTweaks': ConfigDocsItem(
         name='Status Tweaks',
@@ -2875,30 +2875,37 @@ CONFIG_DOCS = frozendict({
     'gameTweaks.hermGetsBoth': ConfigDocsItem(
         name='Herm Can Has Both',
         variable='hermGetsBoth',
+        # TODO
+        # 'Hermaphrodites have both male and female genitals so they should be able to\nexperience both male and female senarios or have their own. This\ntoggle makes that happen where it didn\'t before and it makes sense. (Incomplete)'
         description='(Not implemented) Makes herms able to experience both male and female senarios where it makes sense.'
     ),
     'gameTweaks.intBallsEffectBelly': ConfigDocsItem(
         name='Internal Balls Effect Belly Size',
         menuName='Int. Balls Effect Belly',
         variable='internalBallsEffectBelly',
+        # TODO
+        # 'When your balls are internal, makes their size effect your belly size instead\nof going into a magical space where they weigh nothing. (Incomplete)'
         description='(Partially Implemented) When showBalls is False, makes ballSize effect belly size in the calculation the game does for weight and size.'
     ),
     'gameTweaks.directPathToSanc': ConfigDocsItem(
         name='Direct Path to Sanctuary',
         menuName='Direct Path to Sanc',
         variable='directPathToSanctuary',
-        description='Adds an explore option that appears once you defeat the final boss in Old Cave Descent which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.'
+        description='Adds an explore option that appears once you defeat the final boss in "Old Cave Descent" which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.'
     ),
     'gameTweaks.correctBeastRaceFeet': ConfigDocsItem(
         name='Correct Feet for Some Races',
         menuName='Correct Race Feet',
         variable='correctBeastRaceFeet',
+        # TODO
+        # 'Makes applicable races (lupan, felin, equan, bovine) have the correct feet.\nBefore they had human feet, now they have paws and hooves. The lupan and felin\nraces don\'t have much about feet in the game but the equine and bovine races are\nexplicitly stated to have hooves in various parts of the game. (Mostly implemented)\n'
         description='(Partially Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
     ),
     'gameTweaks.miscChanges': ConfigDocsItem(
         name='Misc. Game Tweaks',
         variable='gameTweaksMisc',
         # TODO
+        # 'Toggles some of the miscelanious changes that I made. Does not get all of them\nbecause this was added after I made most changes.'
         description='PLACEHOLDER'
     ),
     'debugTweaks.chooseSenario': ConfigDocsItem(
@@ -2909,7 +2916,7 @@ CONFIG_DOCS = frozendict({
     'debugTweaks.noDamage': ConfigDocsItem(
         name='(Debug) Take No Damage',
         variable='debugNoDamage',
-        description='Makes enemies deal no damage. (currently only applies to eDmg)'
+        description='(Partially Implemented) Makes the player take no damage. (currently only applies to eDmg)'
     )
 })
 
@@ -3314,6 +3321,8 @@ class Math:
 
 
 class ToolTip(object):
+    SCREEN_WIDTH_80_CHARS = tkinter.font.Font(family='TkFixedFont', size=8).measure('A' * 80)
+    # TODO: Make this appear at the bottom right of the cursor instead of at the widget
     # Create tooltip. Modified example from https://stackoverflow.com/questions/20399243/display-message-when-hovering-over-something-with-mouse-cursor-in-python
 
     def __init__(self, widget, text):
@@ -3335,7 +3344,8 @@ class ToolTip(object):
         tw.wm_geometry('+%d+%d' % (x, y))
         label = tkinter.Label(tw, text=self.text, justify=tkinter.LEFT,
                               background='#ffffe0', relief=tkinter.SOLID,
-                              borderwidth=1, font=('tahoma', '8', 'normal'))
+                              borderwidth=1, font=('TkFixedFont', 8),
+                              wraplength=ToolTip.SCREEN_WIDTH_80_CHARS)
         label.pack(ipadx=1)
 
     def hidetip(self, event):
@@ -7128,7 +7138,6 @@ class OptionsWindow(PyminWindow):
         return self.window._children['ApplyButton']
 
     def open(self):
-        # TODO: Use CONFIG_DOCS for tooltips
         if self.isOpen:
             self.window.lift()
             return
@@ -7152,13 +7161,12 @@ class OptionsWindow(PyminWindow):
 
         # -Sol Mode
         self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=152, height=20, font=labelFont, text='Strict Save Compat', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.solModeCheckbox.frame, text='This does two things, 1) forces the original save dialog to only use the formats\nthat the original game used (.sol for slots and .nim everywhere else) and 2)\n(not implemented) turns off any option that makes save files incompatible with\nthe original game (these are marked in their tooltips).')
+        ToolTip(self.solModeCheckbox.frame, text=CONFIG_DOCS['options.solMode'].description)
 
         # -Fixed Resolution
         self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=132, height=20, font=labelFont, text='Fixed Resolution', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.fixedResCheckbox.frame, text='Sets the size of all windows to their default values and disables resizing.')
+        ToolTip(self.fixedResCheckbox.frame, text=CONFIG_DOCS['options.fixedResMode'].description)
 
-        # x+180,y-97
         # -Custom Theme color
         #  The perfect size for the input field of the entryboxes is 65
         self.window.addCheckboxWithEntry('options', 'Theme', x=210, y=10, width=152, height=20, font=labelFont, text='Custom Theme Color', entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
@@ -7175,104 +7183,104 @@ class OptionsWindow(PyminWindow):
         # -Nimin Theme
         self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=187, height=20, font=labelFont, text='Nimin Theme (WIP)', background=self.backgroundColor, foreground=self.textColor)
         if THEME_DIR.is_dir():
-            ToolTip(self.niminThemeCheckbox.frame, text='Makes widgets look more like Nimin.')
+            ToolTip(self.niminThemeCheckbox.frame, text=CONFIG_DOCS['interface.useNiminTheme'].description)
         else:
-            ToolTip(self.niminThemeCheckbox.frame, text='Makes widgets look more like Nimin. Unavailable due to missing files.')
+            ToolTip(self.niminThemeCheckbox.frame, text=CONFIG_DOCS['interface.useNiminTheme'].description + ' Unavailable due to missing files.')
             self.niminThemeCheckbox.state = 'disabled'
 
         # -Show scrolledText Borders
         self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=187, height=20, font=labelFont, text='Show ScrolledText Borders', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.scrolledTextBordersCheckbox.frame, text='Toggles the borders on the scrollable text areas.')
+        ToolTip(self.scrolledTextBordersCheckbox.frame, text=CONFIG_DOCS['interface.scrolledTextBorders'].description)
 
         # -Original new game button size
         self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=187, height=20, font=labelFont, text='Original Size for New Game', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.originalNewGameButtonSizeCheckbox.frame, text='Makes the new game button use it\'s original size.')
+        ToolTip(self.originalNewGameButtonSizeCheckbox.frame, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].description)
 
         # -Static buttons in doLevelUP
         self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=187, height=20, font=labelFont, text='Static doLevelUP Buttons', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.doLevelUPStaticButtonsCheckbox.frame, text='Makes each button in doLevelUP stay in the same place no matter what is\ndisplayed.')
+        ToolTip(self.doLevelUPStaticButtonsCheckbox.frame, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].description)
 
         # -new save dialogue
         self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=190, height=20, font=labelFont, text='Expanded Save Dialog', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.useExpandedSaveDialogCheckbox.frame, text='Enables the new expanded save dialog which allows you to save to and load from\nany file of a supported format inside of the save folder.')
+        ToolTip(self.useExpandedSaveDialogCheckbox.frame, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].description)
 
         # -New stash
         self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=210, height=20, font=labelFont, text='Use New Stash', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.useNewStashCheckbox.frame, text='Makes stash work like the bag instead. Press button 12 while moving an item to\nmove it between the bag and stash.')
+        ToolTip(self.useNewStashCheckbox.frame, text=CONFIG_DOCS['interface.useNewStash'].description)
 
         # -Help opens wiki
         self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=210, height=20, font=labelFont, text='Help Opens Wiki', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.helpToWikiCheckbox.frame, text='Makes the ingame help button open the wiki instead of displaying the original\nhelp page.')
+        ToolTip(self.helpToWikiCheckbox.frame, text=CONFIG_DOCS['interface.helpToWiki'].description)
 
         # -Shops Return To doShops
         self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=210, height=20, font=labelFont, text='Shops Return to doShops', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.doShpsReturnCheckbox.frame, text='Makes the return button in all shops go back to the shop selection screen\n(doShops) instead of the general actions screen (doGeneral). You can still\noverride this by holding shift while pressing return.')
+        ToolTip(self.doShpsReturnCheckbox.frame, text=CONFIG_DOCS['interface.doShopsReturn'].description)
 
         # Grammar page
         self.window.addNBFrame('nb', 'gs', width=420, height=207, text='Grammar', background=self.backgroundColor)
 
         self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=180, height=20, font=labelFont, text='Respect showBalls', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.showBallsCheckbox.frame, text='Makes the game respect the showBalls variable in almost all places where the\nplayer\'s balls are described.')
+        ToolTip(self.showBallsCheckbox.frame, text=CONFIG_DOCS['grammar.respectShowBalls'].description)
 
         self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=180, height=20, font=labelFont, text='Femme-boy -> Femboy', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.femmeboyToFemboyCheckbox.frame, text='Replaces Femme-boy with Femboy')
+        ToolTip(self.femmeboyToFemboyCheckbox.frame, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].description)
 
         self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=180, height=20, font=labelFont, text='Shemale -> Futanari', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.shemaleToFutaCheckbox.frame, text='Replaces Shemale with Futanari')
+        ToolTip(self.shemaleToFutaCheckbox.frame, text=CONFIG_DOCS['grammar.shemaleToFuta'].description)
 
         self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=180, height=20, font=labelFont, text='Use n-grammar', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.nGrammarCheckbox.frame, text='There are places in the game where it uses "a" but should use "an". This really\nbugged me so I fixed it. (The use of "an" is different between all of the\nflavours of english so it might not look right for you)')
+        ToolTip(self.nGrammarCheckbox.frame, text=CONFIG_DOCS['grammar.ngrammar'].description)
 
         self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=180, height=20, font=labelFont, text='Replace "femmie male"', indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.replaceFemmieMaleCheckboxCombo.frame, text='Replaces the term "femmie male" with either "feminine male" or "femboy"/"femme boy"')
+        ToolTip(self.replaceFemmieMaleCheckboxCombo.frame, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].description)
 
         self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=180, height=20, font=labelFont, text='femboyish -> girly', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.femboyishToGirlyCheckbox.frame, text='Replaces femboyish with girly')
+        ToolTip(self.femboyishToGirlyCheckbox.frame, text=CONFIG_DOCS['grammar.femboyishToGirly'].description)
 
         self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=180, height=20, font=labelFont, text='Snuggleball Tweak', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.snuggleBallCheckbox.frame, text='Removes the redundant text in the appearance text when the Snuggle Ball is\nequiped.')
+        ToolTip(self.snuggleBallCheckbox.frame, text=CONFIG_DOCS['grammar.snuggleBallTweak'].description)
 
         self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=180, height=20, font=labelFont, text='Grammar Fixes', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.grammarMiscCheckbox.frame, text='This toggles grammar fixes throughout the game.')
+        ToolTip(self.grammarMiscCheckbox.frame, text=CONFIG_DOCS['grammar.grammarFixes'].description)
 
         # Game Tweaks page
         self.window.addNBFrame('nb', 'gt', width=420, height=207, text='Game Tweaks', background=self.backgroundColor)
 
         # -Status Tweaks
         self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=124, height=20, font=labelFont, text='Status Tweaks', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.statusTweaksCheckbox.frame, text='Tweaks specific status things')
+        ToolTip(self.statusTweaksCheckbox.frame, text=CONFIG_DOCS['gameTweaks.statusTweaks'].description)
 
         # -Succubus Leaves One
         self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=164, height=20, font=labelFont, text='Succubus Leaves One', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.succubusLeavesOneCheckbox.frame, text='Succubus leaves 1 cock (or 2 if you are a lizan and have least 2 lizardCocks)\ninstead of taking all of them.')
+        ToolTip(self.succubusLeavesOneCheckbox.frame, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].description)
 
         # -Use isBottomOpen
         self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=144, height=20, font=labelFont, text='Use isBottomOpen', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.useIsBottomOpenCheckbox.frame, text='Makes use of the new function isBottomOpen. I added this function to check\nwhether you are wearing clothes on your bottom half that are significantly open\n(ex: skirt, sundress).')
+        ToolTip(self.useIsBottomOpenCheckbox.frame, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].description)
 
         # -Lizan Don't Show Balls
         self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=184, height=20, font=labelFont, text='Lizan Don\'t Show Balls', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.lizanDontShowBallsCheckbox.frame, text='Lizan have slit schlongs which don\'t normally have external balls. This changes\nthe game to reflect this. This also makes use of a variable that I added to keep\ntrack of when the Neuterizer was used to hide balls. (Incomplete)')
+        ToolTip(self.lizanDontShowBallsCheckbox.frame, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].description)
 
         # -Herm Can Has Both
         self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=190, height=20, font=labelFont, text='Herm Can Has Both', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.hermGetsBothCheckbox.frame, text='Hermaphrodites have both male and female genitals so they should be able to\nexperience both male and female senarios or have their own. This\ntoggle makes that happen where it didn\'t before and it makes sense. (Incomplete)')
+        ToolTip(self.hermGetsBothCheckbox.frame, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].description)
 
         # -Internal ball size affects belly size
         self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=190, height=20, font=labelFont, text='IntBallsEffectBellySize', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.internalBallsEffectBellyCheckbox.frame, text='When your balls are internal, makes their size effect your belly size instead\nof going into a magical space where they weigh nothing. (Incomplete)')
+        ToolTip(self.internalBallsEffectBellyCheckbox.frame, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].description)
 
         # -Add direct path to sanctuary
         self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=190, height=20, font=labelFont, text='Direct Path to Sanctuary', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.directPathToSanctuaryCheckbox.frame, text='Adds a way to travel directly to/from sanctuary without going through the cave\nevery time. Only available once you defeat all of the bosses in the cave.')
+        ToolTip(self.directPathToSanctuaryCheckbox.frame, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].description)
 
         # -Digi beast feet
         self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=210, height=20, font=labelFont, text='Correct Feet for Some Races', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.correctBeastRaceFeetCheckbox.frame, text='Makes applicable races (lupan, felin, equan, bovine) have the correct feet.\nBefore they had human feet, now they have paws and hooves. The lupan and felin\nraces don\'t have much about feet in the game but the equine and bovine races are\nexplicitly stated to have hooves in various parts of the game. (Mostly implemented)\n(Incompatible with the original game)')
+        ToolTip(self.correctBeastRaceFeetCheckbox.frame, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].description + ' (Incompatible with the original game)')
 
         # -Misc Changes
         self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=210, height=20, font=labelFont, text='Misc Changes', background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.gameTweaksMiscCheckbox.frame, text='Toggles some of the miscelanious changes that I made. Does not get all of them\nbecause this was added after I made most changes.')
+        ToolTip(self.gameTweaksMiscCheckbox.frame, text=CONFIG_DOCS['gameTweaks.miscChanges'].description)
 
         # Debug Options page
         if mainobject.isDebugger:
@@ -7280,11 +7288,11 @@ class OptionsWindow(PyminWindow):
 
             # -Always Choose Senario
             self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=154, height=20, font=labelFont, text='alwaysChooseSenario', background=self.backgroundColor, foreground=self.textColor)
-            ToolTip(self.debugChooseSenarioCheckbox.frame, text='Requires user to input a senario of their choosing into the terminal every time\ninstead of choosing randomly.')
+            ToolTip(self.debugChooseSenarioCheckbox.frame, text=CONFIG_DOCS['debugTweaks.chooseSenario'].description)
 
             # -Always Choose Senario
             self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=154, height=20, font=labelFont, text='takeNoDamage', background=self.backgroundColor, foreground=self.textColor)
-            ToolTip(self.debugNoDamageCheckbox.frame, text='Makes the player take no damage from enemies. Currently only works when eDmg is called.')
+            ToolTip(self.debugNoDamageCheckbox.frame, text=CONFIG_DOCS['debugTweaks.noDamage'].description)
 
         # Apply button
         self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=('Times New Roman', 12), text='Apply', command=self.save)
