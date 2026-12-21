@@ -2885,9 +2885,7 @@ CONFIG_DOCS = frozendict({
         name='Internal Balls Effect Belly Size',
         menuName='Int. Balls Effect Belly',
         variable='internalBallsEffectBelly',
-        # TODO
-        # 'When your balls are internal, makes their size effect your belly size instead\nof going into a magical space where they weigh nothing. (Incomplete)'
-        description='(Partially Implemented) When showBalls is False, makes ballSize effect belly size in the calculation the game does for weight and size.'
+        description='(Partially Implemented) When your balls are internal, makes their size affect your belly size instead of going into a magical space where they weigh nothing.'
     ),
     'gameTweaks.directPathToSanc': ConfigDocsItem(
         name='Direct Path to Sanctuary',
@@ -2896,19 +2894,17 @@ CONFIG_DOCS = frozendict({
         description='Adds an explore option that appears once you defeat the final boss in "Old Cave Descent" which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.'
     ),
     'gameTweaks.correctBeastRaceFeet': ConfigDocsItem(
+        # NOTE: Backwards incompatible
         name='Correct Feet for Some Races',
         menuName='Correct Race Feet',
         variable='correctBeastRaceFeet',
-        # TODO
-        # 'Makes applicable races (lupan, felin, equan, bovine) have the correct feet.\nBefore they had human feet, now they have paws and hooves. The lupan and felin\nraces don\'t have much about feet in the game but the equine and bovine races are\nexplicitly stated to have hooves in various parts of the game. (Mostly implemented)\n'
-        description='(Partially Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
+        description='(Mostly Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
     ),
     'gameTweaks.miscChanges': ConfigDocsItem(
         name='Misc. Game Tweaks',
         variable='gameTweaksMisc',
-        # TODO
-        # 'Toggles some of the miscelanious changes that I made. Does not get all of them\nbecause this was added after I made most changes.'
-        description='PLACEHOLDER'
+        # TODO: Spell check
+        description='Toggles some of the miscelanious changes that I made. Does not get all of them because this was added after I made some changes.'
     ),
     'debugTweaks.chooseSenario': ConfigDocsItem(
         name='(Debug) Choose Senario',
