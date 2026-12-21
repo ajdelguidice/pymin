@@ -18240,12 +18240,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             def doListen():
                                 if (self.buttonChoice == 6):
                                     self.outputMainText("You take a moment to focus, channeling the experience you have gained to achieve a state of balance within your body. You feel several sensations begin to whirl around you; your strength, your mind, your naughtiness, your nerves, all shifting and swaying with the ebb and flow of the energies melting together.\n\nOnce they finally settle, you relax with a sense of equilibrium.", True)
-                                    # TODO: str, ment, lib, and sen are calculated by statDisplay. I don't think this is correct
-                                    tempInt = Math.ceil((self.str + self.ment + self.lib + self.sen) / 4)
-                                    self.str = 0
-                                    self.ment = 0
-                                    self.lib = 0
-                                    self.sen = 0
+                                    tempInt = Math.ceil((self.strength + self.mentality + self.libido + self.sensitivity) / 4)
+                                    self.strength = 0
+                                    self.mentality = 0
+                                    self.libido = 0
+                                    self.sensitivity = 0
                                     self.stats(tempInt, tempInt, tempInt, tempInt)
                                     self.levelUP -= 3
                                     self.doEnd()
