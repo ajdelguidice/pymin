@@ -3340,20 +3340,19 @@ class ToolTip(object):
         x, y, cx, cy = self.parent.bbox('insert')
         x = x + self.parent.winfo_rootx() + 57
         y = y + cy + self.parent.winfo_rooty() + 27
-        self.window = tw = tkinter.Toplevel(self.parent)
-        tw.wm_overrideredirect(1)
-        tw.wm_geometry('+%d+%d' % (x, y))
-        label = tkinter.Label(tw, text=self.text, justify=tkinter.LEFT,
+        self.window = tkinter.Toplevel(self.parent)
+        self.window.wm_overrideredirect(True)
+        self.window.wm_geometry('+%d+%d' % (x, y))
+        label = tkinter.Label(self.window, text=self.text, justify=tkinter.LEFT,
                               background='#ffffe0', relief=tkinter.SOLID,
                               borderwidth=1, font=('TkFixedFont', 8),
                               wraplength=ToolTip.SCREEN_WIDTH_80_CHARS)
         label.pack(ipadx=1)
 
     def hidetip(self, event):
-        tw = self.window
+        if self.window:
+            self.window.destroy()
         self.window = None
-        if tw:
-            tw.destroy()
 
 
 class Utils:
