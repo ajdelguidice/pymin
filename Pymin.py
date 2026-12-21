@@ -6991,14 +6991,81 @@ class OptionsWindow(PyminWindow):
 
     def _set_backgroundColor(self, value: str):
         self.window._children['display'].background = value
-        self.window.configureChildren(('options', 'SOLMode', 'FixedRes', 'Theme', 'FontColor', 'SaveLocation', 'if', 'ScrolledTextBorders', 'newgameoriginalsize', 'doLevelUPStaticButtons', 'NiminTheme', 'UseExpandedSaveDialog', 'UseNewStash', 'helpToWiki', 'doShopsReturn', 'gs', 'showBalls', 'femmeboytofemboy', 'shemaletofuta', 'ngrammar', 'replacefemmiemale', 'femboyishtogirly', 'snuggleball', 'grammarMisc', 'gt', 'StatusTweaks', 'SuccubusLeavesOne', 'UseIsBottomOpen', 'LizanDontShowBalls', 'HermGetsBoth', 'IntBallsEffectBelly', 'DirectPathToSanc', 'CorrectBeastRaceFeet', 'MiscChanges'), background=value)
+        self.notebook.background = value
+        self.optionsPage.background = value
+        self.solModeCheckbox.background = value
+        self.fixedResCheckbox.background = value
+        self.themeCheckboxWithEntry.background = value
+        self.fontColorCheckboxWithEntry.background = value
+        self.saveLocationEntry.background = value
+        self.interfacePage.background = value
+        self.niminThemeCheckbox.background = value
+        self.scrolledTextBordersCheckbox.background = value
+        self.originalNewGameButtonSizeCheckbox.background = value
+        self.doLevelUPStaticButtonsCheckbox.background = value
+        self.useExpandedSaveDialogCheckbox.background = value
+        self.useNewStashCheckbox.background = value
+        self.helpToWikiCheckbox.background = value
+        self.doShpsReturnCheckbox.background = value
+        self.grammarPage.background = value
+        self.showBallsCheckbox.background = value
+        self.femmeboyToFemboyCheckbox.background = value
+        self.shemaleToFutaCheckbox.background = value
+        self.nGrammarCheckbox.background = value
+        self.replaceFemmieMaleCheckboxCombo.background = value
+        self.femboyishToGirlyCheckbox.background = value
+        self.snuggleBallCheckbox.background = value
+        self.grammarMiscCheckbox.background = value
+        self.gameTweaksPage.background = value
+        self.statusTweaksCheckbox.background = value
+        self.succubusLeavesOneCheckbox.background = value
+        self.useIsBottomOpenCheckbox.background = value
+        self.lizanDontShowBallsCheckbox.background = value
+        self.hermGetsBothCheckbox.background = value
+        self.internalBallsEffectBellyCheckbox.background = value
+        self.directPathToSanctuaryCheckbox.background = value
+        self.correctBeastRaceFeetCheckbox.background = value
+        self.gameTweaksMiscCheckbox.background = value
         if mainobject.isDebugger:
-            self.window.configureChildren(('dt', 'ChooseSenario', 'NoDamage'), background=value)
+            self.debugOptionsPage.background = value
+            self.debugChooseSenarioCheckbox.background = value
+            self.debugNoDamageCheckbox.background = value
 
     def _set_textColor(self, value: str):
-        self.window.configureChildren(('SOLMode', 'FixedRes', 'Theme', 'FontColor', 'SaveLocation', 'ScrolledTextBorders', 'newgameoriginalsize', 'doLevelUPStaticButtons', 'NiminTheme', 'UseExpandedSaveDialog', 'UseNewStash', 'helpToWiki', 'doShopsReturn', 'showBalls', 'femmeboytofemboy', 'shemaletofuta', 'ngrammar', 'replacefemmiemale', 'femboyishtogirly', 'snuggleball', 'grammarMisc', 'StatusTweaks', 'SuccubusLeavesOne', 'UseIsBottomOpen', 'LizanDontShowBalls', 'HermGetsBoth', 'IntBallsEffectBelly', 'DirectPathToSanc', 'CorrectBeastRaceFeet', 'MiscChanges'), foreground=value)
+        self.solModeCheckbox.foreground = value
+        self.fixedResCheckbox.foreground = value
+        self.themeCheckboxWithEntry.foreground = value
+        self.fontColorCheckboxWithEntry.foreground = value
+        self.saveLocationEntry.foreground = value
+        self.interfacePage.foreground = value
+        self.niminThemeCheckbox.foreground = value
+        self.scrolledTextBordersCheckbox.foreground = value
+        self.originalNewGameButtonSizeCheckbox.foreground = value
+        self.doLevelUPStaticButtonsCheckbox.foreground = value
+        self.useExpandedSaveDialogCheckbox.foreground = value
+        self.useNewStashCheckbox.foreground = value
+        self.helpToWikiCheckbox.foreground = value
+        self.doShpsReturnCheckbox.foreground = value
+        self.showBallsCheckbox.foreground = value
+        self.femmeboyToFemboyCheckbox.foreground = value
+        self.shemaleToFutaCheckbox.foreground = value
+        self.nGrammarCheckbox.foreground = value
+        self.replaceFemmieMaleCheckboxCombo.foreground = value
+        self.femboyishToGirlyCheckbox.foreground = value
+        self.snuggleBallCheckbox.foreground = value
+        self.grammarMiscCheckbox.foreground = value
+        self.statusTweaksCheckbox.foreground = value
+        self.succubusLeavesOneCheckbox.foreground = value
+        self.useIsBottomOpenCheckbox.foreground = value
+        self.lizanDontShowBallsCheckbox.foreground = value
+        self.hermGetsBothCheckbox.foreground = value
+        self.internalBallsEffectBellyCheckbox.foreground = value
+        self.directPathToSanctuaryCheckbox.foreground = value
+        self.correctBeastRaceFeetCheckbox.foreground = value
+        self.gameTweaksMiscCheckbox.foreground = value
         if mainobject.isDebugger:
-            self.window.configureChildren(('ChooseSenario', 'NoDamage'), foreground=value)
+            self.debugChooseSenarioCheckbox.foreground = value
+            self.debugNoDamageCheckbox.foreground = value
 
     def updateFemmeboyToFemboy(self):
         if self.isOpen:
@@ -7492,7 +7559,7 @@ class OptionsWindow(PyminWindow):
 
 
 class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
-    # TODO: Make str, ment, lib, and sen read-only properties because they should only be changed by statDisplay (which calculates these values and then displays them)
+    # TODO: Make str, ment, lib, and sen read-only properties because they should only be changed by statDisplay (which calculates these values and then displays them). Check to see if this causes any regressions first.
     '''
     Main class
     '''
@@ -9510,11 +9577,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.ment = self.mentality + self.mentMod
         self.lib = self.libido + self.libMod
         self.sen = self.sensitivity + self.senMod
-        self.setCStats()
-        self.setHPStat()
-        self.setLustStat()
+
+        self.statsPaneStrengthValue.text = self.str
+        self.statsPaneMentalityValue.text = self.ment
+        self.statsPaneLibidoValue.text = self.lib
+        self.statsPaneSensitivityValue.text = self.sen
+        self.statsPaneHungerValue.text = self.hunger
+        self.statsPaneHPValue.text = self.HP
+        if isinstance(self.lust, float):
+            self.lust = int(self.lust)
+        self.statsPaneLustValue.text = self.lust
         if lsc:
-            self.setLevelStat()
+            self.levelPaneLevelValue.text = self.level
             self.setSCStats()
 
     def doSexP(self, changes: int):
@@ -30306,13 +30380,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.hideRegionPane()
         self.hideTimePane()
 
-    def setCStats(self):
-        self.statsPaneStrengthValue.text = self.str
-        self.statsPaneMentalityValue.text = self.ment
-        self.statsPaneLibidoValue.text = self.lib
-        self.statsPaneSensitivityValue.text = self.sen
-        self.statsPaneHungerValue.text = self.hunger
-
     def setSCStats(self):
         self.levelPaneSexPValue.text = int(self.SexP)
         self.levelPaneCoinValue.text = int(self.coin)
@@ -30320,17 +30387,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def setDHStats(self):
         self.timePaneDayValue.text = self.day
         self.timePaneHourValue.text = f"{self.hour}:00"
-
-    def setHPStat(self):
-        self.statsPaneHPValue.text = self.HP
-
-    def setLustStat(self):
-        if isinstance(self.lust, float):
-            self.lust = int(self.lust)
-        self.statsPaneLustValue.text = self.lust
-
-    def setLevelStat(self):
-        self.levelPaneLevelValue.text = self.level
 
     def showStatPane(self):
         # Pane Title
