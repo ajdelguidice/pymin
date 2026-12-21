@@ -25,6 +25,7 @@ import os
 import random
 import platform
 import sys
+import typing
 
 from tkhtmlview import html_parser
 if hasattr(html_parser, 'HLinkSlot_Command'):
@@ -1808,11 +1809,11 @@ class ClothesStatsItem(GenericStatsItem):
         return self.get('isBottomOpen', False)
 
     @property
-    def pullUDTop(self) -> str:
+    def pullUDTop(self) -> str | None:
         return self.get('pullUDTop')
 
     @property
-    def pullUDBottom(self) -> str:
+    def pullUDBottom(self) -> str | None:
         return self.get('pullUDBottom')
 
 
@@ -3302,16 +3303,16 @@ class PyminButton(itk.itkFrame):
 
 class Math:
     # Temporary class to use until this entire program uses as3lib types
-    def ceil(val):
+    def ceil(val: int | float):
         return math.ceil(val)
 
-    def floor(val):
+    def floor(val: int | float):
         return math.floor(val)
 
     def random():
         return random.random()
 
-    def round(val):
+    def round(val: int | float):
         return round(val)
 
     def max(*values):
@@ -3416,7 +3417,7 @@ class Utils:
             return True
         return False
 
-    def hexColorFromThemeNumber(theme) -> str:
+    def hexColorFromThemeNumber(theme: int) -> str:
         return ('#FFFFFF', '#000000', '#EF7DB6', '#29705C', '#4248A6', '#721717')[theme]
 
     def getChoiceListIndex(buttonNum: int, page: int):
@@ -3469,20 +3470,26 @@ class Grammar:
                 return "Femboy" if mainobject.femmeboyToFemboy else "Femme Boy"
             return "femboy" if mainobject.femmeboyToFemboy else "femme boy"
 
+        return f"PTWEAKS ERROR {topic} {capital}"
+
     def creatureNeutralGender(topic: int, capital: bool = False) -> str:
         # Replaces "it" with "they" for living creatures
         if topic == 1:
             if capital:
                 return 'They' if mainobject.useTheyForLivingCreatures else 'It'
             return 'they' if mainobject.useTheyForLivingCreatures else 'it'
+
         if topic == 2:
             if capital:
                 return 'Their' if mainobject.useTheyForLivingCreatures else 'Its'
             return 'their' if mainobject.useTheyForLivingCreatures else 'its'
+
         if topic == 3:
             if capital:
                 return 'Them' if mainobject.useTheyForLivingCreatures else 'It'
             return 'them' if mainobject.useTheyForLivingCreatures else 'it'
+
+        return f"CREATURE NEUTRAL GENDER ERROR {topic} {capital}"
 
     def raceName(ID: int) -> str:
         if ID == Race.HUMAN:
@@ -3539,7 +3546,7 @@ class Grammar:
             return 'Sanctuary'
         return f'REGION ERROR {region}'
 
-    def regionName(region: int) -> str:
+    def regionName(region: int) -> str | None:
         if region == Zone.SOFTLIK:
             return 'Softlik'
         if region == Zone.FIRMSHAFT:
@@ -4736,6 +4743,9 @@ class PyminWindow:
     def _key_release_handler(self, keyCode):
         ...
 
+    def open(self, *e):
+        ...
+
     def _close(self, *e):
         self._isOpen = False
 
@@ -4830,6 +4840,8 @@ class WikiPages:
             trace('WARNING: [PyminWiki] Changelog could not be loaded.')
             return 'ERROR: Failed to load changelog.'
 
+        return f"WIKI BASIC PAGE ERROR {Num}"
+
     def MenuBar(Num: int) -> str:
         # File->Options
         if Num == 1:
@@ -4867,12 +4879,14 @@ class WikiPages:
         if Num == 6:
             return "<h4><u>Help</u></h4>This menu contains things that you might want to know about the game.\n\n\n<b><u>Wiki</u></b>\nOpens the wiki.\n\n<b><u>About Game</u></b>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window.\n"
 
+        return f"WIKI MENU BAR PAGE ERROR {Num}"
+
     def Configuration(option: str) -> str:
         cfgItem = CONFIG_DOCS[option]
 
         return f'<u>{cfgItem.name}</u>\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}'
 
-    def _ItemPage_GetRecipe(ID: int) -> bool:
+    def _ItemPage_GetRecipe(ID: int) -> bool | None:
         for recipeID, recipe in RECIPE_STATS.items():
             if recipe.creates == ID:
                 return recipeID
@@ -5189,6 +5203,8 @@ class WikiPages:
         if ID == Item.WORKER_EGG:
             return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
 
+        return f"WIKI ITEM PAGE ERROR {Num}"
+
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
         recipeItem = RECIPE_STATS[ID]
@@ -5276,6 +5292,8 @@ class WikiPages:
         if ID == Clothes.BOUNCY_BRA:
             return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
 
+        return f"WIKI CLOTHES PAGE ERROR {ID}"
+
     def Hairstyle(ID: int) -> str:
         HairstyleItem = HAIRSTYLE_STATS[ID]
         return f"<u>{HairstyleItem.name}</u>\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
@@ -5344,6 +5362,8 @@ class WikiPages:
         if ID == Enemy.SUCCUBUS:
             return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\n<i>Old Cave Descent</i>\n<i>Sanctuary</i> \u25CE\n\n<u>Encounter Conditions</u>\nDefeat the Freaky Little Girl (defeatedFreakyGirl == True)"
 
+        return f"WIKI ENEMY PAGE ERROR {ID}"
+
     def Race(ID: int) -> str:
         if ID == Race.HUMAN:
             return f"<u>Human</u>\nRace ID: 1\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SKIN_BALM)}"
@@ -5370,6 +5390,8 @@ class WikiPages:
         if ID == Race.BUG:
             return f"<u>Bug</u>\nRace ID: 12\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.NECTAR_CANDY)}"
 
+        return f"WIKI RACE PAGE ERROR {ID}"
+
     def Town(Num: int) -> str:
         if Num == -10:
             return "<u>Town Name</u>\nZone ID: #\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\nConnectedLocations"
@@ -5388,6 +5410,8 @@ class WikiPages:
             return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2191\n<a href=\"call_args://Location&11\"><i>Den</i></a> \u2197 \u25CE"
         if Num == Zone.SANCTUARY:
             return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nThis area has no encounters.\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&10\"><i>Old Cave Descent</i></a> \u2190"
+
+        return f"WIKI TOWN PAGE ERROR {Num}"
 
     def Location(Num: int) -> str:
         if Num == -10:
@@ -5418,6 +5442,8 @@ class WikiPages:
             return "<u>Valley</u>\n\n<u>Description</u>\nDescription\n\n<u>Discovery</u>\n\nYou have a small random chance of discovering the valley when going into the jungle from hours 10 to 15 (inclusive) as long as it isn't your first time exploring.\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Town&1\"><i>Softlik</i></a> (Zone ID 1)\n<a href=\"call_args://Town&2\"><i>Firmshaft</i></a> (Zone ID 2)\n<a href=\"call_args://Town&3\"><i>Tieden</i></a> (Zone ID 3)\n<a href=\"call_args://Town&4\"><i>Siz'Calit</i></a> (Zone ID 4)\n<a href=\"call_args://Location&2\"><i>Jungle</i></a> \u29BF"
         if Num == 13:
             return "<u>Knothole</u>\n\n<u>Description</u>\nWhile technically a sub-location of Tieden, its senarios are defined in a seperate function internally so I thought it deserved its own page. Description\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Town&3\"><i>Tieden</i></a> (Zone ID 3) \u29BF"
+
+        return f"WIKI LOCATION PAGE ERROR {Num}"
 
     def Shop(Num: int) -> str:
         if Num == 1:
@@ -5487,6 +5513,8 @@ class WikiPages:
                         tempStr += f'\n<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
             return tempStr
 
+        return f"WIKI SHOP PAGE ERROR {Num}"
+
     def NPC(Num: int) -> str:
         if Num == -10:
             return "<u>Name</u>\n\n<u>Character Description</u>\nCharacterDescription\n\n<u>Encounter Details and Senarios</u>\nGeneralInformation"
@@ -5500,6 +5528,8 @@ class WikiPages:
             return "<u>Malon</u>\n\n<b><i>Fetish Content:</i></b> Cow, Udders, Milking\n\n<u>Character Description</u>\nMalon is the \"Cow girl on the farm\" (the space between cow and girl is intentional). She lives on the Softlik Dairy Farm and became a humanoid cow by eating too many DairE Pills.\n\n<u>Encounter Details and Senarios</u>\nGeneralInformation"
         if Num == 5:
             return "<u>Silandrias</u>\n\n<b><i>Fetish Content:</i></b> Egg laying\n\n<u>Character Description</u>\nSilandrias is a 7 foot tall hermaphrodite from a lost race of hybrids (and is presumably the only one left of her race considering the final title you get for being with her is \"The Progenitor of an Extinct Race\"). She lives in a location called 'Den' with her caretakers Naeru and Daeru. She frequently visits Oviasis to go shopping and look for magical items of which she absolutely loves.\n\n<u>Encounter Details and Senarios</u>\nSilandrias can be met in Oviasis from hour 15 to 19 if you have either a magic item or have the effect of pheromones applied, or in the Desert from hour 4 to 7. Both a magic item and the pheromones are needed to actually 'finish' the encounter and progress to the next. DO NOT reject her when she asks if you want to go home with her, it makes her feel bad and ruins your chances with her. After the first encounter with her in either Oviasis or the Desert, you must go to the Den to make more progress.\n\n<u>Characteristics of Her Race</u>\nFur covering most of the body, head and ears of a fennec fox, bird wings with 3 tallons instead of arms and hands, a long lizard-like tail, scale plates that go from the neck to the tip of the tail with a slightly enlongated neck and spikes down the back like a nordic dragon, a long tongue, foot paws"
+
+        return f"WIKI NPC PAGE ERROR {Num}"
 
 
 WIKI_MENUS = frozendict({
@@ -6643,7 +6673,7 @@ class SE_ValueWidget(SE_WidgetContainer):
         self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH, expand=True)
         SE_BindWidgetScroll(self.entry)
 
-    def getValue(self):
+    def getValue(self) -> bool:
         if self._varIsBoolean:
             return True if self.entry.get() == 'True' else False
         return self.var.get()
@@ -6653,7 +6683,7 @@ class SE_ArrayWidget(SE_SectionWidget):
     def __init__(self, parent, name, values, *args, **kwargs):
         super().__init__(parent, name, values, *args, **kwargs)
 
-    def _doValues(self, values):
+    def _doValues(self, values: list | tuple):
         for index, item in enumerate(values):
             self[index] = SE_ValueWidget(self, index, item)
             self[index].pack(side=tkinter.TOP, fill=tkinter.X)
@@ -7462,6 +7492,7 @@ class OptionsWindow(PyminWindow):
 
 
 class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
+    # TODO: Make str, ment, lib, and sen read-only properties because they should only be changed by statDisplay (which calculates these values and then displays them)
     '''
     Main class
     '''
@@ -10107,6 +10138,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if plural == 4:
             return ""
 
+        return f"COCK PLURAL ERROR {typeCock} {plural}"
+
     def doBigSidePanelButtons(self, current: int):
         self.showButtons(ButtonList(1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1))
         self.button12.text = "Return"
@@ -10995,6 +11028,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if mainobject.newSaveLoadDialog_SortOrder == 4:
             return DirUtils.listFiles(mainobject.saveLocation, VALID_SAVE_FORMATS)
 
+        return []  # ERROR
+
     def nsldDisplay(self):
         '''
         Displays the save file list in nsld
@@ -11126,7 +11161,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             "stash": list(each(self.stash.items)),
             "stashStack": list(each(self.stash.stack))
         })
-        temp = []
+        temp: list = []
         for item in each(self.pregArray):
             temp.extend((item.hasPregnancy, item.type, item.totalTime, item.timeElapsed, item.extraBirthCount))
         data['preg'] = temp
@@ -14511,7 +14546,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.exhaustion -= 6
             self.doEnd()
 
-    def doButtonDiscard(self, returnFunc: callable, passiveRemove: bool = False):
+    def doButtonDiscard(self, returnFunc: typing.Callable, passiveRemove: bool = False):
         '''
         Discard button action
         '''
@@ -18205,6 +18240,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                             def doListen():
                                 if (self.buttonChoice == 6):
                                     self.outputMainText("You take a moment to focus, channeling the experience you have gained to achieve a state of balance within your body. You feel several sensations begin to whirl around you; your strength, your mind, your naughtiness, your nerves, all shifting and swaying with the ebb and flow of the energies melting together.\n\nOnce they finally settle, you relax with a sense of equilibrium.", True)
+                                    # TODO: str, ment, lib, and sen are calculated by statDisplay. I don't think this is correct
                                     tempInt = Math.ceil((self.str + self.ment + self.lib + self.sen) / 4)
                                     self.str = 0
                                     self.ment = 0
@@ -18447,7 +18483,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.doSanctuary()
             self.doListen = doListen
 
-    def debugSenarioChooser(self, numbers: tuple) -> int:
+    def debugSenarioChooser(self, numbers: tuple) -> int | None:
         # TODO: Rewrite this to use the button pannel instead of the terminal
         if numbers[0] == numbers[1]:
             return numbers[0]
@@ -31077,7 +31113,7 @@ class PyminMain:
         self.savePreferences()
 
     def getPrefs_TOML(self, file: str | PurePath) -> dict:
-        prefs = {'game': {}, 'options': {}, 'interface': {}, 'grammar': {}, 'gameTweaks': {}, 'debugTweaks': {}}
+        prefs: dict = {'game': {}, 'options': {}, 'interface': {}, 'grammar': {}, 'gameTweaks': {}, 'debugTweaks': {}}
 
         with file.open('rb') as f:
             temp = TOML.readFile(f)
@@ -31136,7 +31172,7 @@ class PyminMain:
         return prefs
 
     def getPrefs_XML(self, file: str | PurePath) -> dict:
-        def strtolistbools(a: str):
+        def strtolistbools(a: str) -> list:
             if a.startswith(('[', '(')):
                 a = a[1:-1]
             b = a.split(', ')
@@ -31144,7 +31180,7 @@ class PyminMain:
                 return []
             return [Utils.strtobool(i) for i in b]
 
-        prefs = {'game': {}, 'options': {}, 'interface': {}, 'grammar': {}, 'gameTweaks': {}, 'debugTweaks': {}}
+        prefs: dict = {'game': {}, 'options': {}, 'interface': {}, 'grammar': {}, 'gameTweaks': {}, 'debugTweaks': {}}
 
         prefsXML = xmletree.parse(file.resolve()).getroot()
         prefs['game']['fontSize'] = int(prefsXML.find('fontSize').text)
