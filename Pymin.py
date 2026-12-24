@@ -5565,6 +5565,7 @@ WIKI_MENUS = frozendict({
         'Changelog': ('Basic', 6)
     }),
     'Menu Bar': frozendict({
+        # TODO: Make this better
         'File': frozendict({
             'Options': ('MenuBar', 1),
             'Quit': ('MenuBar', 2)
@@ -7583,7 +7584,6 @@ class OptionsWindow(PyminWindow):
 
 
 class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
-    # TODO: Make str, ment, lib, and sen read-only properties because they should only be changed by statDisplay (which calculates these values and then displays them). Check to see if this causes any regressions first.
     '''
     Main class
     '''
@@ -8056,6 +8056,115 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def sideViewButton(self):
         return self.window._children['themebutton7']
 
+    # Game Properties
+    @property
+    def str(self) -> int:
+        return self._str
+
+    @str.setter
+    def str(self, value: int):
+        self._str = value
+        self.statsPaneStrengthValue.text = value
+
+    @property
+    def ment(self) -> int:
+        return self._ment
+
+    @ment.setter
+    def ment(self, value: int):
+        self._ment = value
+        self.statsPaneMentalityValue.text = value
+
+    @property
+    def lib(self) -> int:
+        return self._lib
+
+    @lib.setter
+    def lib(self, value: int):
+        self._lib = value
+        self.statsPaneLibidoValue.text = value
+
+    @property
+    def sen(self) -> int:
+        return self._sen
+
+    @sen.setter
+    def sen(self, value: int):
+        self._sen = value
+        self.statsPaneSensitivityValue.text = value
+
+    @property
+    def hunger(self) -> int:
+        return self._hunger
+
+    @hunger.setter
+    def hunger(self, value: int):
+        self._hunger = value
+        self.statsPaneHungerValue.text = value
+
+    @property
+    def HP(self) -> int:
+        return self._hp
+
+    @HP.setter
+    def HP(self, value: int):
+        self._hp = value
+        self.statsPaneHPValue.text = value
+
+    @property
+    def lust(self) -> int:
+        return self._lust
+
+    @lust.setter
+    def lust(self, value: int):
+        self._lust = int(value)
+        self.statsPaneLustValue.text = self._lust
+
+    @property
+    def level(self) -> int:
+        return self._level
+
+    @level.setter
+    def level(self, value: int):
+        self._level = value
+        self.levelPaneLevelValue.text = value
+
+    @property
+    def SexP(self) -> int:
+        return self._SexP
+
+    @SexP.setter
+    def SexP(self, value: int):
+        self._SexP = int(value)
+        self.levelPaneSexPValue.text = self._SexP
+
+    @property
+    def coin(self) -> int:
+        return self._coin
+
+    @coin.setter
+    def coin(self, value: int):
+        self._coin = int(value)
+        self.levelPaneCoinValue.text = self._coin
+
+    @property
+    def day(self) -> int:
+        return self._day
+
+    @day.setter
+    def day(self, value: int):
+        self._day = value
+        self.timePaneDayValue.text = value
+
+    @property
+    def hour(self) -> int:
+        return self._hour
+
+    @hour.setter
+    def hour(self, value: int):
+        self._hour = value
+        self.timePaneHourValue.text = f"{value}:00"
+
     def __init__(self):
         super().__init__()
 
@@ -8097,8 +8206,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.inStash = False  # Like inBag but for stash
         self.inShop = False
         # self.currentZone = Zone.NONE
-        # self.day = 0
-        # self.hour = 8
+        self._day = 0
+        self._hour = 8
         # self.inDungeon = False
         # self.currentDungeon = 0
         self.skipExhaustion = False
@@ -8109,22 +8218,22 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.rndArray = Array()
 
         # Stats variables
-        # self.str = 0
-        # self.ment = 0
-        # self.lib = 0
-        # self.sen = 0
-        # self.HP = 0
-        # self.lust = 0
-        # self.coin = 0
+        self._str = 0
+        self._ment = 0
+        self._lib = 0
+        self._sen = 0
+        self._hunger = 0
+        self._hp = 0
+        self._lust = 0
+        self._level = 0
+        self._SexP = 0
+        self._coin = 0
         # self.strength = 0
         # self.mentality = 0
         # self.libido = 0
         # self.sensitivity = 0
-        # self.hunger = 0
         self.hrs = 0
-        # self.SexP = 0
         # self.levelUP = 0
-        # self.level = 0
 
         # Stat modifier variables
         # self.strMod = 0
@@ -9593,7 +9702,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doStatsUpDownImages(stre, menta, libi, sens)
         self.statDisplay()
 
-    def statDisplay(self, lsc: bool = True):
+    def statDisplay(self):
         '''
         Updates the displayed player's stats values
         '''
@@ -9601,19 +9710,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.ment = self.mentality + self.mentMod
         self.lib = self.libido + self.libMod
         self.sen = self.sensitivity + self.senMod
-
-        self.statsPaneStrengthValue.text = self.str
-        self.statsPaneMentalityValue.text = self.ment
-        self.statsPaneLibidoValue.text = self.lib
-        self.statsPaneSensitivityValue.text = self.sen
-        self.statsPaneHungerValue.text = self.hunger
-        self.statsPaneHPValue.text = self.HP
-        if isinstance(self.lust, float):
-            self.lust = int(self.lust)
-        self.statsPaneLustValue.text = self.lust
-        if lsc:
-            self.levelPaneLevelValue.text = self.level
-            self.setSCStats()
 
     def doSexP(self, changes: int):
         '''
@@ -9627,8 +9723,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.doSexP(changes)
         else:
             self.SexP += changes * self.SexPMod
-        self.SexP = int(self.SexP)
-        self.setSCStats()
+        self.SexP = self.SexP
 
     def regionChange(self, changes: int):
         '''
@@ -9649,12 +9744,11 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         addTime = int(Time) + self.hour
         self.day += Math.floor(addTime / 24)
         self.hour = addTime % 24
-        self.setDHStats()
         self.doStatus(Time)
 
     def doCoin(self, changes: int):
         '''
-        Adds "changes" to player's coins and then calls setSCStats
+        Adds "changes" to player's coins
         '''
         if (self.coin + changes < 0):
             self.coin = 0
@@ -9662,8 +9756,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         if (changes > 0):
             changes += self.coinMod
         self.coin += changes
-        self.coin = int(self.coin)
-        self.setSCStats()
 
     def doHP(self, changes: int):
         '''
@@ -9837,7 +9929,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.lust = self.minLust
             changes = 0
         self.lust += changes
-        self.statDisplay()
+        #self.statDisplay()
 
     def doLustForcedMasturbate(self):
         '''
@@ -9892,23 +9984,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 self.inShop = False
                 self.inDungeon = False
                 self.currentDungeon = 0
-                self.str = 0
-                self.ment = 0
-                self.lib = 0
-                self.sen = 0
-                self.HP = 0
-                self.lust = 0
-                self.coin = 0
+                self._str = 0
+                self._ment = 0
+                self._lib = 0
+                self._sen = 0
+                self._hp = 0
+                self._lust = 0
+                self._coin = 0
                 self.strMod = 0
                 self.mentMod = 0
                 self.libMod = 0
                 self.senMod = 0
-                self.hunger = 0
-                self.day = 0
-                self.hour = 8
-                self.SexP = 0
+                self._hunger = 0
+                self._day = 0
+                self._hour = 8
+                self._SexP = 0
                 self.levelUP = 0
-                self.level = 0
+                self._level = 0
                 self.runMod = 0
                 self.rapeMod = 0
                 self.cumMod = 1.0
@@ -11634,8 +11726,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showStatsPane()
         self.regionChange(self.currentZone)
         self.stats(0, 0, 0, 0)
-        self.setDHStats()
-        self.setSCStats()
         self.showOption7()
         self.updateShowSide()
         if (mainobject.showSide):
@@ -11764,8 +11854,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         New game sex selection dialog
         '''
+        # Update HP, lust, and hunger
+        self.HP = self.HP
+        self.lust = self.lust
+        self.hunger = self.hunger
+
         self.currentDayCare = self.dominant
-        self.statDisplay(False)
+        self.statDisplay()
         self.outputMainText("Choose which gender you want to be:\n\nMale - You has painus!\n\nFemale - You has vagoo!\n\nHerm - You has painus and vagoo!", True)
         self.showButtons(ButtonList(0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0))
         self.button5.text = "Male"
@@ -11832,7 +11927,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         New game body type selection dialog
         '''
-        self.statDisplay(False)
+        self.statDisplay()
         if self.gender == Gender.MALE:
             self.showButtons(ButtonList(1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0))
             self.button1.text = "Bodybuilder"
@@ -12010,10 +12105,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         New game dialog after character creation
         '''
         self.showRegionPane()
-        self.setDHStats()
+
+        # Update time
+        self.day = self.day
+        self.hour = self.hour
+
+        # Update SexP, coin, and level
+        self.SexP = self.SexP
+        self.coin = self.coin
+        self.level = self.level
+
         self.doHP(10000)
         self.statsPaneHPImage.image_name = ''
-        self.setSCStats()
         self.outputMainText("\n\"...Hello?\"", True)
         self.doNext()
 
@@ -30403,14 +30506,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.hideLevelPane()
         self.hideRegionPane()
         self.hideTimePane()
-
-    def setSCStats(self):
-        self.levelPaneSexPValue.text = int(self.SexP)
-        self.levelPaneCoinValue.text = int(self.coin)
-
-    def setDHStats(self):
-        self.timePaneDayValue.text = self.day
-        self.timePaneHourValue.text = f"{self.hour}:00"
 
     def showStatPane(self):
         # Pane Title
