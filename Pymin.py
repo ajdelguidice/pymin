@@ -2689,8 +2689,22 @@ class ConfigDocsItem(frozendict):
         return self.get('menuName', self.name)
 
     @property
+    def implementationIncomplete(self):
+        return self.get('implementationIncomplete', False)
+
+    @property
+    def backwardsIncompatible(self):
+        return self.get('backwardsIncompatible', False)
+
+    @property
     def description(self):
-        return self['description']
+        description = ''
+        if self.implementationIncomplete:
+            description += '(Partially Implemented) '
+        description += self['description']
+        if self.backwardsIncompatible:
+            description += ' (Incompatible with the original game)'
+        return description
 
     @property
     def storageVariable(self):
@@ -2700,7 +2714,6 @@ class ConfigDocsItem(frozendict):
 # TODO: Add more information about what these values can be set to
 # TODO: Better menu names. Some are still too long
 # TODO: Arrange these options better
-# TODO: Add backwards incompatible label where necessary
 CONFIG_DOCS = frozendict({
     'game.theme': ConfigDocsItem(
         name='Theme Color',
@@ -2741,7 +2754,8 @@ CONFIG_DOCS = frozendict({
         name='Strict Save Compatibility',
         menuName='Strict Save Compat',
         variable='saveCompatMode',
-        description='(Partially Implemented) Forces the use of save files compatible with the original game and disables any configuration options that interfere with that (marked in their descriptions and tooltips). Even without this active, the game can still save and load the original formats, they just aren\'t the default.'
+        implementationIncomplete=True,
+        description='Forces the use of save files compatible with the original game and disables any configuration options that interfere with that (marked in their descriptions and tooltips). Even without this active, the game can still save and load the original formats, they just aren\'t the default.'
     ),
     'options.fixedResMode': ConfigDocsItem(
         name='Enforce Window Size',
@@ -2872,20 +2886,23 @@ CONFIG_DOCS = frozendict({
     'gameTweaks.lizanDontShowBalls': ConfigDocsItem(
         name='Lizan Don\'t Show Balls',
         variable='lizanDontShowBalls',
-        description='(Partially Implemented) (Most) Lizards don\'t come with external nuts, why should Lizan. This option hides your balls if you only have lizardCocks and does the same for npcs.'
+        implementationIncomplete=True,
+        description='(Most) Lizards don\'t come with external nuts, why should Lizan. This option hides your balls if you only have lizardCocks and does the same for npcs.'
     ),
     'gameTweaks.hermGetsBoth': ConfigDocsItem(
         name='Herm Can Has Both',
         variable='hermGetsBoth',
+        implementationIncomplete=True,
         # TODO
         # 'Hermaphrodites have both male and female genitals so they should be able to\nexperience both male and female senarios or have their own. This\ntoggle makes that happen where it didn\'t before and it makes sense. (Incomplete)'
-        description='(Not implemented) Makes herms able to experience both male and female senarios where it makes sense.'
+        description='Makes herms able to experience both male and female senarios where it makes sense.'
     ),
     'gameTweaks.intBallsEffectBelly': ConfigDocsItem(
         name='Internal Balls Effect Belly Size',
         menuName='Int. Balls Effect Belly',
         variable='internalBallsEffectBelly',
-        description='(Partially Implemented) When your balls are internal, makes their size affect your belly size instead of going into a magical space where they weigh nothing.'
+        implementationIncomplete=True,
+        description='When your balls are internal, makes their size affect your belly size instead of going into a magical space where they weigh nothing.'
     ),
     'gameTweaks.directPathToSanc': ConfigDocsItem(
         name='Direct Path to Sanctuary',
@@ -2894,11 +2911,12 @@ CONFIG_DOCS = frozendict({
         description='Adds an explore option that appears once you defeat the final boss in "Old Cave Descent" which allows you to travel directly between Firmshaft and Sanctuary without having to go through the dungeon. The path must first be opened from Sanctuary before it can be used from Firmsaft.'
     ),
     'gameTweaks.correctBeastRaceFeet': ConfigDocsItem(
-        # NOTE: Backwards incompatible
         name='Correct Feet for Some Races',
         menuName='Correct Race Feet',
         variable='correctBeastRaceFeet',
-        description='(Mostly Implemented) Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
+        implementationIncomplete=True,
+        backwardsIncompatible=True,
+        description='Gives some races (felin, lupan, equan, bovine) the correct feet based on the information present in the game. Felin and lupan get digipaws (I\'m not entirely sure about this one), equan and bovine get hooves.'
     ),
     'gameTweaks.miscChanges': ConfigDocsItem(
         name='Misc. Game Tweaks',
@@ -2914,7 +2932,8 @@ CONFIG_DOCS = frozendict({
     'debugTweaks.noDamage': ConfigDocsItem(
         name='(Debug) Take No Damage',
         variable='debugNoDamage',
-        description='(Partially Implemented) Makes the player take no damage. (currently only applies to eDmg)'
+        implementationIncomplete=True,
+        description='Makes the player take no damage. (currently only applies to eDmg)'
     )
 })
 
@@ -7372,7 +7391,7 @@ class OptionsWindow(PyminWindow):
 
         # -Digi beast feet
         self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName, background=self.backgroundColor, foreground=self.textColor)
-        ToolTip(self.correctBeastRaceFeetCheckbox.frame, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].description + ' (Incompatible with the original game)')
+        ToolTip(self.correctBeastRaceFeetCheckbox.frame, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].description)
 
         # -Misc Changes
         self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=tkFont.measure(CONFIG_DOCS['gameTweaks.miscChanges'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.miscChanges'].menuName, background=self.backgroundColor, foreground=self.textColor)
