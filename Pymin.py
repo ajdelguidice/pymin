@@ -6211,7 +6211,7 @@ class PyminWiki(PyminWindow):
 
 
 class SaveConverter(PyminWindow):
-    # TODO: Color message text based on ouput
+    # TODO: Persist messageBox foreground colour when changing the global foreground color
     def _set_enforceSize(self, value: bool):
         if value:
             self.window.geometry('500x334')
@@ -6325,10 +6325,12 @@ class SaveConverter(PyminWindow):
         self.convertSave(self.inputFileEntry.get(), self.inputFileCombobox.get(), self.outputFileEntry.get(), self.outputFileCombobox.get())
 
     def doFailure(self, message: str):
+        self.messageBox.foreground = '#FF3333'
         self.messageBox.text = f'Error: {message}'
         raise Error(message)
 
     def doSuccess(self, message: str):
+        self.messageBox.foreground = '#33FF33'
         self.messageBox.text = 'Success'
 
     def convertSave(self, inputfile, inputfiletype, outputfile, outputfiletype):
