@@ -4876,39 +4876,27 @@ class WikiPages:
     def MenuBar(Num: int) -> str:
         # File->Options
         if Num == 1:
-            # TODO: Rewrite this
-            return "<h4><u>File->Options</u></h4>Opens up a separate window that holds the configuration options for the game. These options are organised in a ttk notebook widget to make it easier to display them."
-            '''
-            \n\n\n<b><u>Options Tab</u></b>\nThis tab contains basic configuration options.
-
-            \n\n\n<b><u>Interface Tab</u></b>\nThis tab contains toggles that alter the game's interface.
-
-            \n\n\n<b><u>Grammar Tab</u></b>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.
-
-            \n\n\n<b><u>Game Tweaks Tab</u></b>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.
-
-            \n\n\n<b><u>Debug Options Tab</u></b>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active.
-            '''
+            return "<b><u>File->Options</u></b>\nOpens up a separate window that holds the configuration options for the game.\n\n<u>Options Tab</u>\nThis tab contains basic configuration options.\n\n<u>Interface Tab</u>\nThis tab contains toggles that alter the game's interface.\n\n<u>Grammar Tab</u>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Game Tweaks Tab</u>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Debug Options Tab</u>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active."
 
         # File->Quit
         if Num == 2:
-            return "<h4><u>File->Quit</u></h4>Close the game. This is only here because sometimes windows don't have close buttons (ex: tilling window managers on linux). This button is to ensure that the application can be closed from the game window if you have a mouse."
+            return "<b><u>File->Quit</u></b>\nClose the game."
 
         # View
         if Num == 3:
-            return "<h4><u>View Menu</u></h4>This menu contains things related to the window mode.\n\n\n<b><u>Full Screen</u></b>\nMaximizes the window.\n\n<b><u>View->Reset Size</u></b>\nResets the main window's size.\n"
+            return "<b><u>View Menu</u></b>\nThis menu contains things related to the window mode.\n\n<u>Full Screen</u>\nMaximizes and unmaximizes the window.\n\n<u>Reset Size</u>\nResets the main window's size."
 
         # Save Utils
         if Num == 4:
-            return "<h4><u>Save Utils</u></h4>This menu contains utilities for interacting with save files.\n\n\n<b><u>Converter</u></b>\nOpens a window containing a simple save file converter.\n\n<b><u>Editor</u></b> (WIP)\nOpens a window containing a simple graphical save file editor.\n"
+            return "<b><u>Save Utils</u></b>\nThis menu contains utilities for interacting with save files.\n\n<u>Converter</u>\nOpens a window containing a simple save file converter.\n\n<u>Editor</u>\nOpens a window containing a simple graphical save file editor."
 
         # Debug Utils
         if Num == 5:
-            return "<h4><u>Debug Utils</u></h4>This menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n\n<b><u>Variable Display</u></b>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<b><u>Give Item</u></b>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<b><u>Affinity</u></b>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity\n"
+            return "<b><u>Debug Utils</u></b>\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
 
         # Help
         if Num == 6:
-            return "<h4><u>Help</u></h4>This menu contains things that you might want to know about the game.\n\n\n<b><u>Wiki</u></b>\nOpens the wiki.\n\n<b><u>About Game</u></b>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window.\n"
+            return "<b><u>Help</u></b>\nThis menu contains things that you might want to know about the game.\n\n<u>Wiki</u>\nOpens the wiki.\n\n<u>About Game</u>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window."
 
         return f"WIKI MENU BAR PAGE ERROR {Num}"
 
