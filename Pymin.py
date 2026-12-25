@@ -75,6 +75,20 @@ TK_EXTERNAL_FILE_FILTER_COMPAT = (("Nimin Saves", "*.nim"))
 VALID_SAVE_FORMATS = ('.xml', '.toml', '.sol', '.nim')
 
 
+TOOLTIP_FONT = tkinter.font.Font(family='TkFixedFont', size=8)
+MENU_FONT = tkinter.font.Font(family='Terminal', size=8)
+NORMAL_FONT = tkinter.font.Font(family="Times New Roman", size=12)
+TITLE_FONT = tkinter.font.Font(family="Times New Roman", size=20, weight="bold")
+OPTIONS_WINDOW_FONT = tkinter.font.Font(family='Times New Roman', size=11)
+
+# TODO: Remove these once itk has proper tkinter.font.Font support
+WORKAROUND_TOOLTIP_FONT = (TOOLTIP_FONT['family'], TOOLTIP_FONT['size'])
+WORKAROUND_MENU_FONT = (MENU_FONT['family'], MENU_FONT['size'])
+WORKAROUND_NORMAL_FONT = (NORMAL_FONT['family'], NORMAL_FONT['size'])
+WORKAROUND_TITLE_FONT = (TITLE_FONT['family'], TITLE_FONT['size'], TITLE_FONT['weight'])
+WORKAROUND_OPTIONS_WINDOW_FONT = (OPTIONS_WINDOW_FONT['family'], OPTIONS_WINDOW_FONT['size'])
+
+
 RANGE9_BUTTON_MAP = (1, 2, 3, 5, 6, 7, 9, 10, 11)
 REVERSE_RANGE9_BUTTON_MAP = frozendict({
     1: 0,
@@ -3355,7 +3369,7 @@ class Math:
 
 
 class ToolTip(object):
-    SCREEN_WIDTH_80_CHARS = tkinter.font.Font(family='TkFixedFont', size=8).measure('A' * 80)
+    SCREEN_WIDTH_80_CHARS = TOOLTIP_FONT.measure('A' * 80)
     # TODO: Make this appear at the bottom right of the cursor instead of at the widget
     # Create tooltip. Modified example from https://stackoverflow.com/questions/20399243/display-message-when-hovering-over-something-with-mouse-cursor-in-python
 
@@ -3378,7 +3392,7 @@ class ToolTip(object):
         self.window.wm_geometry('+%d+%d' % (x, y))
         label = tkinter.Label(self.window, text=self.text, justify=tkinter.LEFT,
                               background='#ffffe0', relief=tkinter.SOLID,
-                              borderwidth=1, font=('TkFixedFont', 8),
+                              borderwidth=1, font=TOOLTIP_FONT,
                               wraplength=ToolTip.SCREEN_WIDTH_80_CHARS)
         label.pack(ipadx=1)
 
@@ -4817,7 +4831,7 @@ class AboutWindow(PyminWindow):
         self.window.transient(mainobject.main.window)
         self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=7, y=9, font=('TkTextFont', 9), anchor='nw', text=AboutWindow.TEXT, foreground=self.textColor, background=self.backgroundColor)
+        self.window.addnwhLabel('display', 'label', x=7, y=9, font=WORKAROUND_TOOLTIP_FONT, anchor='nw', text=AboutWindow.TEXT, foreground=self.textColor, background=self.backgroundColor)
         self.label.configure(anchor='w', justify='left')
 
         self.window.addWidget(PyminButton, 'display', 'okButton', x=299, y=115, width=29, height=29, text='OK', command=self.close)
@@ -6059,7 +6073,6 @@ class PyminWiki(PyminWindow):
         self.window.resizable = not value
 
     def _set_fontSize(self, value: int):
-        # TODO: This broke
         self.textArea._fontSize = value - 2
         self.textArea.updateText()
 
@@ -6099,8 +6112,8 @@ class PyminWiki(PyminWindow):
             self.window.resizable = False
 
         # Set up widgets
-        self.window.addScrolledListbox('display', 'menu', x=0, y=0, width=153, height=500, font=('TkDefaultFont', 8), sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
-        self.window.addHTMLScrolledText('display', 'text', x=153, y=0, width=547, height=500, font=('TkDefaultFont', self.fontSize - 2), sbwidth=12, background=self.backgroundColor, foreground=self.textColor, border=self.scrolledTextBorders)
+        self.window.addScrolledListbox('display', 'menu', x=0, y=0, width=153, height=500, font=WORKAROUND_MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addHTMLScrolledText('display', 'text', x=153, y=0, width=547, height=500, font=WORKAROUND_NORMAL_FONT, sbwidth=12, background=self.backgroundColor, foreground=self.textColor, border=self.scrolledTextBorders)
         if HAS_CUSTOM_HTML_PARSER:
             self.textArea.html_parser.callobject = self.toPage
         self.menu.bind('<Double-1>', self.selectOption_bind)
@@ -6113,6 +6126,9 @@ class PyminWiki(PyminWindow):
         self.toPage('Basic', 0)
         self.focus = 0
         self._isOpen = True
+
+        # Update font size
+        self._set_fontSize(self.fontSize)
 
     def _close(self, *e):
         self._isOpen = False
@@ -6321,31 +6337,29 @@ class SaveConverter(PyminWindow):
         if not startType:
             self.window.transient(mainobject.main.window)
 
-        labelFont = ('Times New Roman', 12)
-
         self.window._children['display'].background = self.backgroundColor
 
-        self.window.addLabel('display', 'title', x=250, y=50, width=300, height=32, font=('Times New Roman', 20, 'bold'), anchor='n', text='Pymin Savefile Converter', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addLabel('display', 'title', x=250, y=50, width=300, height=32, font=WORKAROUND_TITLE_FONT, anchor='n', text='Pymin Savefile Converter', foreground=self.textColor, background=self.backgroundColor)
 
-        self.window.addLabel('display', 'message', x=250, y=100, width=350, height=25, font=labelFont, anchor='n', text='', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addLabel('display', 'message', x=250, y=100, width=350, height=25, font=WORKAROUND_NORMAL_FONT, anchor='n', text='', foreground=self.textColor, background=self.backgroundColor)
 
-        self.window.addFileEntryBox('display', 'inputfilebox', x=50, y=150, width=320, height=24, font=labelFont, text='Input File', filetype='file', fileaction='open', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
-        self.window.addLabel('display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=labelFont, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addFileEntryBox('display', 'inputfilebox', x=50, y=150, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Input File', filetype='file', fileaction='open', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
+        self.window.addLabel('display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=WORKAROUND_NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self._inputfilecombobox = ttk.Combobox(self.window, font=labelFont)
+        self._inputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
         self.inputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
         self.inputFileCombobox.place(x=390, y=174, width=60, height=24, anchor='nw')
         self.inputFileCombobox.current(0)
 
-        self.window.addFileEntryBox('display', 'outputfilebox', x=50, y=210, width=320, height=24, font=labelFont, text='Output File', filetype='file', fileaction='save', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
-        self.window.addLabel('display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=labelFont, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addFileEntryBox('display', 'outputfilebox', x=50, y=210, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Output File', filetype='file', fileaction='save', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
+        self.window.addLabel('display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=WORKAROUND_NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self._outputfilecombobox = ttk.Combobox(self.window, font=labelFont)
+        self._outputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
         self.outputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
         self.outputFileCombobox.place(x=390, y=234, width=60, height=24, anchor='nw')
         self.outputFileCombobox.current(0)
 
-        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=labelFont, text='Convert', command=self.onConvertButtonPress)
+        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=WORKAROUND_NORMAL_FONT, text='Convert', command=self.onConvertButtonPress)
 
         self._isOpen = True
 
@@ -6572,9 +6586,9 @@ class SE_ChangedOnLoadWarning(tkinter.Toplevel):
         self.geometry('350x120')
         self.resizable(False, False)
         self.transient(mainobject.saveeditor.window)
-        self.label = tkinter.Label(self, font=('TkTextFont', 9), text='Warning:\nThe data loaded and file contents are different. This\nusually happens because of differences between game\nversions but could indicate a problem with the file.')
+        self.label = tkinter.Label(self, font=TOOLTIP_FONT, text='Warning:\nThe data loaded and file contents are different. This\nusually happens because of differences between game\nversions but could indicate a problem with the file.')
         self.label.place(x=175, y=5, anchor='n')
-        self.button = tkinter.Button(self, text='Ok', font=('TkTextFont', 9), command=self.destroy)
+        self.button = tkinter.Button(self, text='Ok', font=TOOLTIP_FONT, command=self.destroy)
         self.button.place(x=345, y=115, width=30, height=30, anchor='se')
 
 
@@ -6742,10 +6756,10 @@ class SaveEditor(PyminWindow):
         self.headerFrame = tkinter.Frame(self.window)
         self.headerFrame.grid(row=0, column=0, padx=5, pady=5, sticky=tkinter.W+tkinter.E)
 
-        self.loadButton = tkinter.Button(self.headerFrame, text='Load', font=('TkTextFont', 9), command=self.loadFile)
+        self.loadButton = tkinter.Button(self.headerFrame, text='Load', font=MENU_FONT, command=self.loadFile)
         self.loadButton.grid(row=0, column=0, padx=(0, 2))
 
-        self.savebutton = tkinter.Button(self.headerFrame, text='Save', font=('TkTextFont', 9), command=self.saveFile)
+        self.savebutton = tkinter.Button(self.headerFrame, text='Save', font=MENU_FONT, command=self.saveFile)
         self.savebutton.grid(row=0, column=1, padx=(0, 2))
         self.savebutton['state'] = 'disabled'
 
@@ -6753,7 +6767,7 @@ class SaveEditor(PyminWindow):
         self.filelabelframe = tkinter.Frame(self.headerFrame)
         self.filelabelframe.grid(row=0, column=2, sticky=tkinter.W+tkinter.E)
 
-        self.filelabel = tkinter.Label(self.filelabelframe, font=('TkTextFont', 9))
+        self.filelabel = tkinter.Label(self.filelabelframe, font=MENU_FONT)
         self.filelabel.pack(fill=tkinter.BOTH, expand=True)
 
         # File contents
@@ -6852,7 +6866,7 @@ class DebugVariableDisplay(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addHTMLScrolledText('display', 'text', x=0, y=0, width=400, height=400, font=('Terminal', 8), sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addHTMLScrolledText('display', 'text', x=0, y=0, width=400, height=400, font=WORKAROUND_MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
 
         self._isOpen = True
 
@@ -6900,9 +6914,9 @@ class DebugAffinityChange(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=85, y=7, anchor='n', font=('TkTextFont', 9), text='Affinity Change')
-        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=160, height=23, font=('TkTextFont', 9), textwidth=65, buttonwidth=30, text=('Type:', 'Amount:'), buttontext='Ok', rows=2, command=self.changeAffinity)
-        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=('TkTextFont', 9))
+        self.window.addnwhLabel('display', 'label', x=85, y=7, anchor='n', font=WORKAROUND_TOOLTIP_FONT, text='Affinity Change')
+        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=160, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=65, buttonwidth=30, text=('Type:', 'Amount:'), buttontext='Ok', rows=2, command=self.changeAffinity)
+        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=WORKAROUND_TOOLTIP_FONT)
 
         self._isOpen = True
 
@@ -6977,9 +6991,9 @@ class DebugGiveItem(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=75, y=7, anchor='n', font=('TkTextFont', 9), text='Give Item')
-        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=140, height=23, font=('TkTextFont', 9), textwidth=55, buttonwidth=30, text=('ID:', 'Quantity:'), buttontext='Ok', rows=2, command=self.giveItem)
-        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=('TkTextFont', 9))
+        self.window.addnwhLabel('display', 'label', x=75, y=7, anchor='n', font=WORKAROUND_TOOLTIP_FONT, text='Give Item')
+        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=140, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=55, buttonwidth=30, text=('ID:', 'Quantity:'), buttontext='Ok', rows=2, command=self.giveItem)
+        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=WORKAROUND_TOOLTIP_FONT)
 
         self._isOpen = True
 
@@ -7278,35 +7292,32 @@ class OptionsWindow(PyminWindow):
 
         self.window.addNotebook('display', 'nb')
 
-        labelFont = ('Times New Roman', 11)
-        tkFont = tkinter.font.Font(family='Times New Roman', size=11)
-
         # Options page
         self.window.addNBFrame('nb', 'options', width=420, height=207, text='Options', background=self.backgroundColor)
 
         # -Sol Mode
-        self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['options.solMode'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['options.solMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('options', 'SOLMode', x=10, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['options.solMode'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['options.solMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.solModeCheckbox.frame, text=CONFIG_DOCS['options.solMode'].tooltip)
 
         # -Fixed Resolution
-        self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['options.fixedResMode'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['options.fixedResMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('options', 'FixedRes', x=10, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['options.fixedResMode'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['options.fixedResMode'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.fixedResCheckbox.frame, text=CONFIG_DOCS['options.fixedResMode'].tooltip)
 
         # -Custom Theme color
         #  The perfect size for the input field of the entryboxes is 65
-        self.window.addCheckboxWithEntry('options', 'Theme', x=210, y=10, width=156, height=20, font=labelFont, text=CONFIG_DOCS['options.customThemeColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithEntry('options', 'Theme', x=210, y=10, width=156, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['options.customThemeColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
 
         # -Custom Font color
-        self.window.addCheckboxWithEntry('options', 'FontColor', x=210, y=54, width=156, height=20, font=labelFont, text=CONFIG_DOCS['options.customFontColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithEntry('options', 'FontColor', x=210, y=54, width=156, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['options.customFontColor'].menuName, entrytext=(40, 'Color:'), indent=38, background=self.backgroundColor, foreground=self.textColor)
 
         # -Save Location
-        self.window.addFileEntryBox('options', 'SaveLocation', x=10, y=98, width=400, height=20, font=labelFont, text=CONFIG_DOCS['options.saveLocation'].menuName, indent=0, filetype='dir', fileaction='open', initdir=str(mainobject.saveLocation.resolve()), background=self.backgroundColor, foreground=self.textColor)
+        self.window.addFileEntryBox('options', 'SaveLocation', x=10, y=98, width=400, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['options.saveLocation'].menuName, indent=0, filetype='dir', fileaction='open', initdir=str(mainobject.saveLocation.resolve()), background=self.backgroundColor, foreground=self.textColor)
 
         # Interface page
         self.window.addNBFrame('nb', 'if', width=420, height=207, text='Interface', background=self.backgroundColor)
 
         # -Nimin Theme
-        self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['interface.useNiminTheme'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useNiminTheme'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'NiminTheme', x=10, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.useNiminTheme'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.useNiminTheme'].menuName, background=self.backgroundColor, foreground=self.textColor)
         if THEME_DIR.is_dir():
             ToolTip(self.niminThemeCheckbox.frame, text=CONFIG_DOCS['interface.useNiminTheme'].tooltip)
         else:
@@ -7314,97 +7325,97 @@ class OptionsWindow(PyminWindow):
             self.niminThemeCheckbox.state = 'disabled'
 
         # -Show scrolledText Borders
-        self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['interface.scrolledTextBorders'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.scrolledTextBorders'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'ScrolledTextBorders', x=10, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.scrolledTextBorders'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.scrolledTextBorders'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.scrolledTextBordersCheckbox.frame, text=CONFIG_DOCS['interface.scrolledTextBorders'].tooltip)
 
         # -Original new game button size
-        self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'newgameoriginalsize', x=10, y=54, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.originalNewGameButtonSizeCheckbox.frame, text=CONFIG_DOCS['interface.originalNewGameButtonSize'].tooltip)
 
         # -Static buttons in doLevelUP
-        self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'doLevelUPStaticButtons', x=10, y=76, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.doLevelUPStaticButtonsCheckbox.frame, text=CONFIG_DOCS['interface.staticDoLevelUPButtons'].tooltip)
 
         # -new save dialogue
-        self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'UseExpandedSaveDialog', x=200, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useExpandedSaveDialogCheckbox.frame, text=CONFIG_DOCS['interface.useExpandedSaveDialog'].tooltip)
 
         # -New stash
-        self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['interface.useNewStash'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.useNewStash'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'UseNewStash', x=200, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.useNewStash'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.useNewStash'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useNewStashCheckbox.frame, text=CONFIG_DOCS['interface.useNewStash'].tooltip)
 
         # -Help opens wiki
-        self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=tkFont.measure(CONFIG_DOCS['interface.helpToWiki'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.helpToWiki'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'helpToWiki', x=200, y=54, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.helpToWiki'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.helpToWiki'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.helpToWikiCheckbox.frame, text=CONFIG_DOCS['interface.helpToWiki'].tooltip)
 
         # -Shops Return To doShops
-        self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=tkFont.measure(CONFIG_DOCS['interface.doShopsReturn'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['interface.doShopsReturn'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('if', 'doShopsReturn', x=200, y=76, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['interface.doShopsReturn'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['interface.doShopsReturn'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.doShpsReturnCheckbox.frame, text=CONFIG_DOCS['interface.doShopsReturn'].tooltip)
 
         # Grammar page
         self.window.addNBFrame('nb', 'gs', width=420, height=207, text='Grammar', background=self.backgroundColor)
 
-        self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['grammar.respectShowBalls'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.respectShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'showBalls', x=10, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.respectShowBalls'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.respectShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.showBallsCheckbox.frame, text=CONFIG_DOCS['grammar.respectShowBalls'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'femmeboytofemboy', x=10, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.femmeboyToFemboyCheckbox.frame, text=CONFIG_DOCS['grammar.femmeboyToFemboy'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['grammar.shemaleToFuta'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.shemaleToFuta'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'shemaletofuta', x=10, y=54, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.shemaleToFuta'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.shemaleToFuta'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.shemaleToFutaCheckbox.frame, text=CONFIG_DOCS['grammar.shemaleToFuta'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['grammar.ngrammar'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.ngrammar'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'ngrammar', x=10, y=76, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.ngrammar'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.ngrammar'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.nGrammarCheckbox.frame, text=CONFIG_DOCS['grammar.ngrammar'].tooltip)
 
-        self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=tkFont.measure(CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName, indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithCombobox('gs', 'replacefemmiemale', x=10, y=98, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].menuName, indent=70, values=('feminine male', Grammar.ptweaks(3)), exportselection=0, readonly=True, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.replaceFemmieMaleCheckboxCombo.frame, text=CONFIG_DOCS['grammar.femmieMaleReplacement'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=tkFont.measure(CONFIG_DOCS['grammar.femboyishToGirly'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.femboyishToGirly'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'femboyishtogirly', x=10, y=142, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.femboyishToGirly'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.femboyishToGirly'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.femboyishToGirlyCheckbox.frame, text=CONFIG_DOCS['grammar.femboyishToGirly'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['grammar.snuggleBallTweak'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.snuggleBallTweak'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'snuggleball', x=200, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.snuggleBallTweak'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.snuggleBallTweak'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.snuggleBallCheckbox.frame, text=CONFIG_DOCS['grammar.snuggleBallTweak'].tooltip)
 
-        self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['grammar.grammarFixes'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['grammar.grammarFixes'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gs', 'grammarMisc', x=200, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['grammar.grammarFixes'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['grammar.grammarFixes'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.grammarMiscCheckbox.frame, text=CONFIG_DOCS['grammar.grammarFixes'].tooltip)
 
         # Game Tweaks page
         self.window.addNBFrame('nb', 'gt', width=420, height=207, text='Game Tweaks', background=self.backgroundColor)
 
         # -Status Tweaks
-        self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['gameTweaks.statusTweaks'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.statusTweaks'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'StatusTweaks', x=10, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.statusTweaks'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.statusTweaks'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.statusTweaksCheckbox.frame, text=CONFIG_DOCS['gameTweaks.statusTweaks'].tooltip)
 
         # -Succubus Leaves One
-        self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'SuccubusLeavesOne', x=10, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.succubusLeavesOneCheckbox.frame, text=CONFIG_DOCS['gameTweaks.succubusLeavesOne'].tooltip)
 
         # -Use isBottomOpen
-        self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=tkFont.measure(CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'UseIsBottomOpen', x=10, y=54, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.useIsBottomOpenCheckbox.frame, text=CONFIG_DOCS['gameTweaks.useIsBottomOpen'].tooltip)
 
         # -Lizan Don't Show Balls
-        self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=tkFont.measure(CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'LizanDontShowBalls', x=10, y=76, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.lizanDontShowBallsCheckbox.frame, text=CONFIG_DOCS['gameTweaks.lizanDontShowBalls'].tooltip)
 
         # -Herm Can Has Both
-        self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=tkFont.measure(CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'HermGetsBoth', x=10, y=98, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.hermGetsBothCheckbox.frame, text=CONFIG_DOCS['gameTweaks.hermGetsBoth'].tooltip)
 
         # -Internal ball size affects belly size
-        self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=tkFont.measure(CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'IntBallsEffectBelly', x=10, y=120, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.internalBallsEffectBellyCheckbox.frame, text=CONFIG_DOCS['gameTweaks.intBallsEffectBelly'].tooltip)
 
         # -Add direct path to sanctuary
-        self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=tkFont.measure(CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'DirectPathToSanc', x=200, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.directPathToSanctuaryCheckbox.frame, text=CONFIG_DOCS['gameTweaks.directPathToSanc'].tooltip)
 
         # -Digi beast feet
-        self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=tkFont.measure(CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'CorrectBeastRaceFeet', x=200, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.correctBeastRaceFeetCheckbox.frame, text=CONFIG_DOCS['gameTweaks.correctBeastRaceFeet'].tooltip)
 
         # -Misc Changes
-        self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=tkFont.measure(CONFIG_DOCS['gameTweaks.miscChanges'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['gameTweaks.miscChanges'].menuName, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addCheckboxWithLabel('gt', 'MiscChanges', x=200, y=54, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['gameTweaks.miscChanges'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['gameTweaks.miscChanges'].menuName, background=self.backgroundColor, foreground=self.textColor)
         ToolTip(self.gameTweaksMiscCheckbox.frame, text=CONFIG_DOCS['gameTweaks.miscChanges'].tooltip)
 
         # Debug Options page
@@ -7412,15 +7423,15 @@ class OptionsWindow(PyminWindow):
             self.window.addNBFrame('nb', 'dt', width=420, height=207, text='Debug Options', background=self.backgroundColor)
 
             # -Always Choose Senario
-            self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=tkFont.measure(CONFIG_DOCS['debugTweaks.chooseSenario'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['debugTweaks.chooseSenario'].menuName, background=self.backgroundColor, foreground=self.textColor)
+            self.window.addCheckboxWithLabel('dt', 'ChooseSenario', x=10, y=10, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['debugTweaks.chooseSenario'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['debugTweaks.chooseSenario'].menuName, background=self.backgroundColor, foreground=self.textColor)
             ToolTip(self.debugChooseSenarioCheckbox.frame, text=CONFIG_DOCS['debugTweaks.chooseSenario'].tooltip)
 
             # -Always Choose Senario
-            self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=tkFont.measure(CONFIG_DOCS['debugTweaks.noDamage'].menuName) + 22, height=20, font=labelFont, text=CONFIG_DOCS['debugTweaks.noDamage'].menuName, background=self.backgroundColor, foreground=self.textColor)
+            self.window.addCheckboxWithLabel('dt', 'NoDamage', x=10, y=32, width=OPTIONS_WINDOW_FONT.measure(CONFIG_DOCS['debugTweaks.noDamage'].menuName) + 22, height=20, font=WORKAROUND_OPTIONS_WINDOW_FONT, text=CONFIG_DOCS['debugTweaks.noDamage'].menuName, background=self.backgroundColor, foreground=self.textColor)
             ToolTip(self.debugNoDamageCheckbox.frame, text=CONFIG_DOCS['debugTweaks.noDamage'].tooltip)
 
         # Apply button
-        self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=('Times New Roman', 12), text='Apply', command=self.save)
+        self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=WORKAROUND_NORMAL_FONT, text='Apply', command=self.save)
 
         self._isOpen = True
 
@@ -8178,7 +8189,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.currentText = textObject()
         self.sideText = textObject()
         self.sideFocus = 1
-        self.font = ("Times New Roman", 12)
 
         # Temp variables
         self.buyID = 0
@@ -8575,188 +8585,186 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.bind('<KeyPress>', self.keyPress)
         self.window.bind('<KeyRelease>', self.keyRelease)
 
-        menuFont = ('Terminal', 8)
-
         # Menubar
         self.window.option_add('*tearOff', False)
 
         # File Menu
         self.window.menubar['filemenu'] = tkinter.Menu(self.window.menubar['root'], tearoff=0)
-        self.window.menubar['filemenu'].add_command(label='Options', font=menuFont, command=mainobject.options.open)
+        self.window.menubar['filemenu'].add_command(label='Options', font=MENU_FONT, command=mainobject.options.open)
         self.window.menubar['filemenu'].add_separator()
-        self.window.menubar['filemenu'].add_command(label='Quit', font=menuFont, command=self.window.close)  # TODO: Using this crashes for some reason.
-        self.window.menubar['root'].add_cascade(label='File', font=menuFont, menu=self.window.menubar['filemenu'])
+        self.window.menubar['filemenu'].add_command(label='Quit', font=MENU_FONT, command=self.window.close)  # TODO: Using this crashes for some reason.
+        self.window.menubar['root'].add_cascade(label='File', font=MENU_FONT, menu=self.window.menubar['filemenu'])
 
         # View Menu
         self.window.menubar['viewmenu'] = tkinter.Menu(self.window.menubar['root'], tearoff=0)
-        self.window.menubar['viewmenu'].add_command(label='Full Screen', font=menuFont, command=self.window.togglefullscreen)
-        self.window.menubar['viewmenu'].add_command(label='Reset Size', font=menuFont, command=self.window.resetSize)
-        self.window.menubar['root'].add_cascade(label='View', font=menuFont, menu=self.window.menubar['viewmenu'])
+        self.window.menubar['viewmenu'].add_command(label='Full Screen', font=MENU_FONT, command=self.window.togglefullscreen)
+        self.window.menubar['viewmenu'].add_command(label='Reset Size', font=MENU_FONT, command=self.window.resetSize)
+        self.window.menubar['root'].add_cascade(label='View', font=MENU_FONT, menu=self.window.menubar['viewmenu'])
 
         # Save Utilities Menu
         self.window.menubar['saveutils'] = tkinter.Menu(self.window.menubar['root'], tearoff=0)
-        self.window.menubar['saveutils'].add_command(label='Converter', font=menuFont, command=mainobject.saveconverter.open)
-        self.window.menubar['saveutils'].add_command(label='Editor', font=menuFont, command=mainobject.saveeditor.open)
-        self.window.menubar['root'].add_cascade(label='Save Utils', font=menuFont, menu=self.window.menubar['saveutils'])
+        self.window.menubar['saveutils'].add_command(label='Converter', font=MENU_FONT, command=mainobject.saveconverter.open)
+        self.window.menubar['saveutils'].add_command(label='Editor', font=MENU_FONT, command=mainobject.saveeditor.open)
+        self.window.menubar['root'].add_cascade(label='Save Utils', font=MENU_FONT, menu=self.window.menubar['saveutils'])
 
         # Debug Menu
         if mainobject.isDebugger:
             self.window.menubar['debugutils'] = tkinter.Menu(self.window.menubar['root'], tearoff=0)
-            self.window.menubar['debugutils'].add_command(label='Variable Display', font=menuFont, command=mainobject.debugvarwindow.open)
-            self.window.menubar['debugutils'].add_command(label='Give Item', font=menuFont, command=mainobject.debuggiveitemwindow.open)
-            self.window.menubar['debugutils'].add_command(label='Affinity', font=menuFont, command=mainobject.debugaffwindow.open)
-            self.window.menubar['root'].add_cascade(label='Debug Utils', font=menuFont, menu=self.window.menubar['debugutils'])
+            self.window.menubar['debugutils'].add_command(label='Variable Display', font=MENU_FONT, command=mainobject.debugvarwindow.open)
+            self.window.menubar['debugutils'].add_command(label='Give Item', font=MENU_FONT, command=mainobject.debuggiveitemwindow.open)
+            self.window.menubar['debugutils'].add_command(label='Affinity', font=MENU_FONT, command=mainobject.debugaffwindow.open)
+            self.window.menubar['root'].add_cascade(label='Debug Utils', font=MENU_FONT, menu=self.window.menubar['debugutils'])
 
         # Help Menu
         self.window.menubar['helpmenu'] = tkinter.Menu(self.window.menubar['root'], tearoff=0)
-        self.window.menubar['helpmenu'].add_command(label='Wiki', font=menuFont, command=mainobject.wiki.open)
-        self.window.menubar['helpmenu'].add_command(label='About Game', font=menuFont, command=mainobject.aboutwindow.open)
-        self.window.menubar['root'].add_cascade(label='Help', font=menuFont, menu=self.window.menubar['helpmenu'])
+        self.window.menubar['helpmenu'].add_command(label='Wiki', font=MENU_FONT, command=mainobject.wiki.open)
+        self.window.menubar['helpmenu'].add_command(label='About Game', font=MENU_FONT, command=mainobject.aboutwindow.open)
+        self.window.menubar['root'].add_cascade(label='Help', font=MENU_FONT, menu=self.window.menubar['helpmenu'])
 
         self.window.addImage('up', UP_IMAGE, (14, 14))
         self.window.addImage('down', DOWN_IMAGE, (14, 14))
 
         # Stats Pane
-        self.window.addWidget(PyminNWHLabel, "display", "label1", x=20, y=30, font=self.font, text="Base Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label1", x=20, y=30, font=WORKAROUND_NORMAL_FONT, text="Base Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=self.font, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=WORKAROUND_NORMAL_FONT, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=self.font, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=WORKAROUND_NORMAL_FONT, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=self.font, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=WORKAROUND_NORMAL_FONT, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=self.font, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=WORKAROUND_NORMAL_FONT, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=self.font, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=WORKAROUND_NORMAL_FONT, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=self.font, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=WORKAROUND_NORMAL_FONT, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=self.font, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=WORKAROUND_NORMAL_FONT, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=self.font, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hungervallabel", x=130, y=230, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=WORKAROUND_NORMAL_FONT, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungervallabel", x=130, y=230, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Region Pane
-        self.window.addWidget(PyminNWHLabel, "display", "label10", x=110, y=280, font=self.font, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label10", x=110, y=280, font=WORKAROUND_NORMAL_FONT, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "currentregionlabel", x=110, y=300, font=("Times New Roman", 20, "bold"), anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "currentregionlabel", x=110, y=300, font=WORKAROUND_TITLE_FONT, anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Level Pane
-        self.window.addWidget(PyminNWHLabel, "display", "levellabel", x=20, y=370, font=self.font, text="Level", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "levelcolonlabel", x=110, y=369, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "levelvallabel", x=130, y=370, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levellabel", x=20, y=370, font=WORKAROUND_NORMAL_FONT, text="Level", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelcolonlabel", x=110, y=369, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelvallabel", x=130, y=370, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "sexplabel", x=20, y=390, font=self.font, text="SexP", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sexpcolonlabel", x=110, y=389, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sexpvallabel", x=130, y=390, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexplabel", x=20, y=390, font=WORKAROUND_NORMAL_FONT, text="SexP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpcolonlabel", x=110, y=389, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpvallabel", x=130, y=390, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "coinlabel", x=20, y=410, font=self.font, text="Coin", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "coincolonlabel", x=110, y=409, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "coinvallabel", x=130, y=410, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coinlabel", x=20, y=410, font=WORKAROUND_NORMAL_FONT, text="Coin", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coincolonlabel", x=110, y=409, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coinvallabel", x=130, y=410, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Time Pane
-        self.window.addWidget(PyminNWHLabel, "display", "daylabel", x=20, y=450, font=self.font, text="Day", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "daycolonlabel", x=110, y=449, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "dayvallabel", x=130, y=450, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "daylabel", x=20, y=450, font=WORKAROUND_NORMAL_FONT, text="Day", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "daycolonlabel", x=110, y=449, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "dayvallabel", x=130, y=450, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hourlabel", x=20, y=470, font=self.font, text="Hour", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hourcolonlabel", x=110, y=469, font=self.font, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hourvallabel", x=130, y=470, font=self.font, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourlabel", x=20, y=470, font=WORKAROUND_NORMAL_FONT, text="Hour", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourcolonlabel", x=110, y=469, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourvallabel", x=130, y=470, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Save file buttons
-        self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=self.font, anchor='n', text='Save Game', command=self.saveG, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=self.font, anchor='n', text='Load Game', command=self.loadG)
+        self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='Save Game', command=self.saveG, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='Load Game', command=self.loadG)
         tempcalc = self._getNewGameButtonSize()
-        self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=self.font, anchor='n', text='New Game', command=self.newGameStart)
+        self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='New Game', command=self.newGameStart)
 
         # Button Panel
-        self.window.addWidget(PyminButton, 'display', 'button1', x=200, y=30, width=140, height=46, font=self.font, command=self.buttonEvent1, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel1', x=310, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button1', x=200, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent1, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel1', x=310, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button2', x=360, y=30, width=140, height=46, font=self.font, command=self.buttonEvent2, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel2', x=470, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button2', x=360, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent2, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel2', x=470, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button3', x=520, y=30, width=140, height=46, font=self.font, command=self.buttonEvent3, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel3', x=630, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button3', x=520, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent3, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel3', x=630, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button4', x=680, y=30, width=140, height=46, font=self.font, command=self.buttonEvent4, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel4', x=790, y=63, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button4', x=680, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent4, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel4', x=790, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button5', x=200, y=96, width=140, height=46, font=self.font, command=self.buttonEvent5, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel5', x=310, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button5', x=200, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent5, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel5', x=310, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button6', x=360, y=96, width=140, height=46, font=self.font, command=self.buttonEvent6, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel6', x=470, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button6', x=360, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent6, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel6', x=470, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button7', x=520, y=96, width=140, height=46, font=self.font, command=self.buttonEvent7, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel7', x=630, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button7', x=520, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent7, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel7', x=630, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button8', x=680, y=96, width=140, height=46, font=self.font, command=self.buttonEvent8, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel8', x=790, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button8', x=680, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent8, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel8', x=790, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button9', x=200, y=162, width=140, height=46, font=self.font, command=self.buttonEvent9, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel9', x=310, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button9', x=200, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent9, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel9', x=310, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button10', x=360, y=162, width=140, height=46, font=self.font, command=self.buttonEvent10, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel10', x=470, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button10', x=360, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent10, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel10', x=470, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button11', x=520, y=162, width=140, height=46, font=self.font, command=self.buttonEvent11, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel11', x=630, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button11', x=520, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent11, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel11', x=630, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button12', x=680, y=162, width=140, height=46, font=self.font, command=self.buttonEvent12, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel12', x=790, y=195, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button12', x=680, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent12, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel12', x=790, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=self.font, text='Discard', command=self.buttonEventDiscard, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, text='Discard', command=self.buttonEventDiscard, visible=False)
 
         # New Save/Load Dialog
-        self.window.addWidget(PyminScrolledListbox, "display", "savefileselect", x=200, y=30, width=460, height=154, font=self.font, sbwidth=12, background="#FFFFFF", foreground="#000000", visible=False)
-        self.window.addWidget(PyminLabel, "display", "savefilelabel", x=200, y=184, width=75, height=24, font=("Times New Roman", 12), background=self.backgroundColor, foreground=self.textColor, text="File Name:", visible=False)
-        self.window.addWidget(PyminEntry, "display", "savefileentry", x=275, y=184, width=385, height=24, font=("Times New Roman", 12), background="#FFFFFF", foreground="#000000", visible=False)
+        self.window.addWidget(PyminScrolledListbox, "display", "savefileselect", x=200, y=30, width=460, height=154, font=WORKAROUND_NORMAL_FONT, sbwidth=12, background="#FFFFFF", foreground="#000000", visible=False)
+        self.window.addWidget(PyminLabel, "display", "savefilelabel", x=200, y=184, width=75, height=24, font=WORKAROUND_NORMAL_FONT, background=self.backgroundColor, foreground=self.textColor, text="File Name:", visible=False)
+        self.window.addWidget(PyminEntry, "display", "savefileentry", x=275, y=184, width=385, height=24, font=WORKAROUND_NORMAL_FONT, background="#FFFFFF", foreground="#000000", visible=False)
 
-        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textmain', x=200, y=210, width=622, height=430, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
-        self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=self.font, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=self.font, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=self.font, text='000', visible=False)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textmain', x=200, y=210, width=622, height=430, font=WORKAROUND_NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=WORKAROUND_NORMAL_FONT, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=self.font, text='Look', command=self.side1Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=self.font, text='Stats', command=self.side2Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'effectsbutton', x=989, y=210, width=80, height=30, font=self.font, text='Effects', command=self.side3Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'helpbutton', x=1072, y=210, width=80, height=30, font=self.font, text='Help', command=self.side4Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'levelsbutton', x=823, y=242, width=80, height=30, font=self.font, text='Levels', command=self.side5Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'gearbutton', x=906, y=242, width=80, height=30, font=self.font, text='Gear', command=self.side6Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'titlesbutton', x=989, y=242, width=80, height=30, font=self.font, text='Titles', command=self.side7Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'creditsbutton', x=1072, y=242, width=80, height=30, font=self.font, text='Credits', command=self.side8Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Look', command=self.side1Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Stats', command=self.side2Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'effectsbutton', x=989, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Effects', command=self.side3Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'helpbutton', x=1072, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Help', command=self.side4Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'levelsbutton', x=823, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Levels', command=self.side5Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'gearbutton', x=906, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Gear', command=self.side6Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'titlesbutton', x=989, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Titles', command=self.side7Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'creditsbutton', x=1072, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Credits', command=self.side8Event, visible=False)
 
-        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=self.font, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=WORKAROUND_NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=self.font, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
-        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=('Times New Roman', 10), text='A', command=self.option2Event)
-        self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=('Times New Roman', 12), text='A', command=self.option3Event)
-        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=('Times New Roman', 14), text='A', command=self.option4Event)
-        self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=self.font, text='B', command=self.option5Event)
-        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=self.font, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
-        self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=self.font, text='O', command=self.option7Event)
+        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=WORKAROUND_NORMAL_FONT, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
+        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=(WORKAROUND_NORMAL_FONT[0], WORKAROUND_NORMAL_FONT[1]-2), text='A', command=self.option2Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='A', command=self.option3Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=(WORKAROUND_NORMAL_FONT[0], WORKAROUND_NORMAL_FONT[1]+2), text='A', command=self.option4Event)
+        self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='B', command=self.option5Event)
+        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
+        self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='O', command=self.option7Event)
 
-        self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=self.font, anchor='center', text='Appearance', command=self.appearance, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=WORKAROUND_NORMAL_FONT, anchor='center', text='Appearance', command=self.appearance, visible=False)
 
         self.frame1()
 
@@ -31252,8 +31260,8 @@ class PyminMain:
 
     def debugVariableDisplayText(self) -> str:
         if self.game.currentState == GameState.GAME_UNLOADED:
-            return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuy: {self.game.buy}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nstashPage: {self.game.stash.page}\ntempBagPage: {self.game.tempBagPage}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
-        return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuy: {self.game.buy}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nbagArray = {self.game.bag.items}\nbagStackArray = {self.game.bag.stack}\nstashPage: {self.game.stash.page}\nstashArray = {self.game.stash.items}\nstashStackArray = {self.game.stash.stack}\nmoveItemID: {self.game.moveItemID}\nmoveItemStack: {self.game.moveItemStack}\nmts: {self.game.mts}\nmtb: {self.game.mtb}\ntempBagPage: {self.game.tempBagPage}\nitemGainArray = {self.game.itemGainArray}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\ninBag: {self.game.inBag}\ninStash: {self.game.inStash}\ninShop: {self.game.inShop}\ncurrentZone: {self.game.currentZone}\nday: {self.game.day}\nhour: {self.game.hour}\nhrs: {self.game.hrs}\ninDungeon: {self.game.inDungeon}\ncurrentDungeon: {self.game.currentDungeon}\nskipExhaustion: {self.game.skipExhaustion}\ncurrentDayCare: {self.game.currentDayCare}\ngoToInDoProcess: {self.game.goToInDoProcess}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Player Stats|\nstr: {self.game.str}\nment: {self.game.ment}\nlib: {self.game.lib}\nsen: {self.game.sen}\nHP: {self.game.HP}\nlust: {self.game.lust}\ncoin: {self.game.coin}\nstrength: {self.game.strength}\nmentality: {self.game.mentality}\nlibido: {self.game.libido}\nsensitivity: {self.game.sensitivity}\nhunger: {self.game.hunger}\nSexP: {self.game.SexP}\nlevelUP: {self.game.levelUP}\nlevel: {self.game.level}\n\n|Player Stat Multipliers|\nstrMod: {self.game.strMod}\nmentMod: {self.game.mentMod}\nlibMod: {self.game.libMod}\nsenMod: {self.game.senMod}\nHPMod: {self.game.HPMod}\nSexPMod: {self.game.SexPMod}\ncoinMod: {self.game.coinMod}\n\n|Other Modifiers|\nrunMod: {self.game.runMod}\nrapeMod: {self.game.rapeMod}\ncarryMod: {self.game.carryMod}\npregChanceMod: {self.game.pregChanceMod}\nextraPregChance: {self.game.extraPregChance}\npregTimeMod: {self.game.pregTimeMod}\nenticeMod: {self.game.enticeMod}\nmilkHPMod: {self.game.milkMod}\nchangeMod: {self.game.changeMod}\nminLust: {self.game.minLust}\n\n|Player Affinities|\nhumanAffinity: {self.game.humanAffinity}\nhorseAffinity: {self.game.horseAffinity}\nwolfAffinity: {self.game.wolfAffinity}\ncatAffinity: {self.game.catAffinity}\ncowAffinity: {self.game.cowAffinity}\nlizardAffinity: {self.game.lizardAffinity}\nrabbitAffinity: {self.game.rabbitAffinity}\nmouseAffinity: {self.game.mouseAffinity}\nbirdAffinity: {self.game.birdAffinity}\npigAffinity: {self.game.pigAffinity}\nskunkAffinity: {self.game.skunkAffinity}\nbugAffinity: {self.game.bugAffinity}\nhumanTaurAffinity: {self.game.humanTaurAffinity}\ncowTaurAffinity: {self.game.cowTaurAffinity}\ntwoBoobAffinity: {self.game.twoBoobAffinity}\nfourBoobAffinity: {self.game.fourBoobAffinity}\nsixBoobAffinity: {self.game.sixBoobAffinity}\neightBoobAffinity: {self.game.eightBoobAffinity}\ntenBoobAffinity: {self.game.tenBoobAffinity}\n\n|Player Affinities (Add)|\nhuman: {self.game.human}\nhorse: {self.game.horse}\nwolf: {self.game.wolf}\ncat: {self.game.cat}\ncow: {self.game.cow}\nlizard: {self.game.lizard}\nrabbit: {self.game.rabbit}\nmouse: {self.game.mouse}\nbird: {self.game.bird}\npig: {self.game.pig}\nskunk: {self.game.skunk}\nbug: {self.game.bug}\n\n|Player Body Features|\ngender: {self.game.gender}\nrace: {self.game.race}\nbody: {self.game.body}\ndominant: {self.game.dominant}\nhips: {self.game.hips}\nbutt: {self.game.butt}\ntallness: {self.game.tallness}\nskinType: {self.game.skinType}\ntail: {self.game.tail}\nears: {self.game.ears}\nhair: {self.game.hair}\nhairLength: {self.game.hairLength}\nhairColor: {self.game.hairColor}\nlegType: {self.game.legType}\nwings: {self.game.wings}\nfaceType: {self.game.faceType}\nskinColor: {self.game.skinColor}\nnipType: {self.game.nipType}\n\n|Player Body Modifiers|\ncumMod: {self.game.cumMod}\ncockSizeMod: {self.game.cockSizeMod}\nvagSizeMod: {self.game.vagSizeMod}\nvagElastic: {self.game.vagElastic}\nmilkMod: {self.game.milkMod}\nvagBellyMod: {self.game.vagBellyMod}\nmilkCap: {self.game.milkCap}\nhipMod: {self.game.hipMod}\nbuttMod: {self.game.buttMod}\nbellyMod: {self.game.bellyMod}\ncockMoistMod: {self.game.cockMoistMod}\nvagMoistMod: {self.game.vagMoistMod}\n\n|Player Body Statuses|\nexhaustion: {self.game.exhaustion}\nexhaustionPenalty: {self.game.exhaustionPenalty}\nmilkEngorgement: {self.game.milkEngorgement}\nmilkEngorgementLevel: {self.game.milkEngorgementLevel}\nudderEngorgement: {self.game.udderEngorgement}\nudderEngorgementLevel: {self.game.udderEngorgementLevel}\nheat: {self.game.heat}\nheatTime: {self.game.heatTime}\nheatMaxTime: {self.game.heatMaxTime}\nlactation: {self.game.lactation}\nudderLactation: {self.game.udderLactation}\nlustPenalty: {self.game.lustPenalty}\nnipplePlay: {self.game.nipplePlay}\nudderPlay: {self.game.udderPlay}\nblueBalls: {self.game.blueBalls}\n\n|Player \"Male\" Parts|\ncockTotal: {self.game.cockTotal}\nhumanCocks: {self.game.humanCocks}\nhorseCocks: {self.game.horseCocks}\nwolfCocks: {self.game.wolfCocks}\ncatCocks: {self.game.catCocks}\nlizardCocks: {self.game.lizardCocks}\nrabbitCocks: {self.game.rabbitCocks}\nbugCocks: {self.game.bugCocks}\ncockSize: {self.game.cockSize}\ncockMoist: {self.game.cockMoist}\nballs: {self.game.balls}\nballSize: {self.game.ballSize}\nshowBalls: {self.game.showBalls}\nknot: {self.game.knot}\nneuterizerHideBalls: {self.game.neuterizerHideBalls}\n\n|Player \"Female\" Parts|\nbreastSize: {self.game.breastSize}\nboobTotal: {self.game.boobTotal}\nnippleSize: {self.game.nippleSize}\nclitSize: {self.game.clitSize}\nvagTotal: {self.game.vagTotal}\nvagSize: {self.game.vagSize}\nvagMoist: {self.game.vagMoist}\nvulvaSize: {self.game.vulvaSize}\n\n|Player Udders|\nudders: {self.game.udders}\nudderSize: {self.game.udderSize}\nteatSize: {self.game.teatSize}\n\n|Player Pregnancy|\npregArray = {self.game.pregArray}\npregStatus: {self.game.pregStatus}\npregnancyTime: {self.game.pregnancyTime}\npregRate: {self.game.pregRate}\neggLaying: {self.game.eggLaying}\neggMaxTime: {self.game.eggMaxTime}\neggTime: {self.game.eggTime}\neggRate: {self.game.eggRate}\neggType: {self.game.eggType}\n\n|Player Equiped Items|\nattireTop: {self.game.attireTop}\nattireBot: {self.game.attireBot}\nweapon: {self.game.weapon}\nsnuggleBall: {self.game.snuggleBall}\nsuppHarness: {self.game.suppHarness}\n\n|Player Active Effects|\nmasoPot: {self.game.masoPot}\nsMasoPot: {self.game.sMasoPot}\nbabyFree: {self.game.babyFree}\ncharmTime: {self.game.charmTime}\npheromone: {self.game.pheromone}\neggceleratorTime: {self.game.eggceleratorTime}\neggceleratorDose: {self.game.eggceleratorDose}\nbodyOil: {self.game.bodyOil}\nfertileGel: {self.game.fertileGel}\nmilkSuppressant: {self.game.milkSuppressant}\nmilkSuppressantLact: {self.game.milkSuppressantLact}\nmilkSuppressantUdder: {self.game.milkSuppressantUdder}\nplumpQuats: {self.game.plumpQuats}\ncockSnakePreg: {self.game.cockSnakePreg}\nmilkCPoisonNip: {self.game.milkCPoisonNip}\nmilkCPoisonUdd: {self.game.milkCPoisonUdd}\ncockSnakeVenom: {self.game.cockSnakeVenom}\nteatPump: {self.game.teatPump}\nnipPump: {self.game.nipPump}\ncockPump: {self.game.cockPump}\nclitPump: {self.game.clitPump}\nvulvaPump: {self.game.vulvaPump}\nfertilityStatueCurse: {self.game.fertilityStatueCurse}\ndairyFarmBrand: {self.game.dairyFarmBrand}\n\n|Player Levels|\nbabyFactLevel: {self.game.babyFactLevel}\nbodyBuildLevel: {self.game.bodyBuildLevel}\nhyperHappyLevel: {self.game.hyperHappyLevel}\nalchemistLevel: {self.game.alchemistLevel}\nmilkMaidLevel: {self.game.milkMaidLevel}\nshapeshiftyLevel: {self.game.shapeshiftyLevel}\nshapeshiftyFirst: \"{self.game.shapeshiftyFirst}\"\nshapeshiftySecond: \"{self.game.shapeshiftySecond}\"\n\n|Player Frozen Features|\nlockTail: {self.game.lockTail}\nlockFace: {self.game.lockFace}\nlockSkin: {self.game.lockSkin}\nlockBreasts: {self.game.lockBreasts}\nlockEars: {self.game.lockEars}\nlockLegs: {self.game.lockLegs}\nlockNipples: {self.game.lockNipples}\nlockCock: {self.game.lockCock}\n\n|Player Learned Alchemy Recipies|\nknowLustDraft: {self.game.knowLustDraft}\nknowRejuvPot: {self.game.knowRejuvPot}\nknowExpPreg: {self.game.knowExpPreg}\nknowBallSwell: {self.game.knowBallSwell}\nknowMaleEnhance: {self.game.knowMaleEnhance}\nknowSLustDraft: {self.game.knowSLustDraft}\nknowSRejuvPot: {self.game.knowSRejuvPot}\nknowSExpPreg: {self.game.knowSExpPreg}\nknowSBallSwell: {self.game.knowSBallSwell}\nknowBabyFree: {self.game.knowBabyFree}\nknowPotPot: {self.game.knowPotPot}\nknowGenSwap: {self.game.knowGenSwap}\nknowMasoPot: {self.game.knowMasoPot}\nknowMilkSuppress: {self.game.knowMilkSuppress}\nknowSGenSwap: {self.game.knowSGenSwap}\nknowSMasoPot: {self.game.knowSMasoPot}\nknowSBabyFree: {self.game.knowSBabyFree}\nknowSPotPot: {self.game.knowSPotPot}\nknowPussJuice: {self.game.knowPussJuice}\nknowPheromone: {self.game.knowPheromone}\nknowBazoomba: {self.game.knowBazoomba}\n\n|Player Explored Locations|\nfirstExplore: {self.game.firstExplore}\nfoundSoftlik: {self.game.foundSoftlik}\nfoundFirmshaft: {self.game.foundFirmshaft}\nfoundTieden: {self.game.foundTieden}\nfoundSizCalit: {self.game.foundSizCalit}\nfoundOviasis: {self.game.foundOviasis}\nfoundValley: {self.game.foundValley}\nfoundSanctuary: {self.game.foundSanctuary}\n\n|Bosses|\ndefeatedMinotaur: {self.game.defeatedMinotaur}\ndefeatedFreakyGirl: {self.game.defeatedFreakyGirl}\ndefeatedSuccubus: {self.game.defeatedSuccubus}\n\n|Player Children|\nhumanChildren: {self.game.humanChildren}\nequanChildren: {self.game.equanChildren}\nlupanChildren: {self.game.lupanChildren}\nfelinChildren: {self.game.felinChildren}\ncowChildren: {self.game.cowChildren}\nlizanEggs: {self.game.lizanEggs}\nlizanChildren: {self.game.lizanChildren}\nbunnionChildren: {self.game.bunnionChildren}\nwolfPupChildren: {self.game.wolfPupChildren}\nmiceChildren: {self.game.miceChildren}\nbirdEggs: {self.game.birdEggs}\nbirdChildren: {self.game.birdChildren}\npigChildren: {self.game.pigChildren}\ncalfChildren: {self.game.calfChildren}\nbugEggs: {self.game.bugEggs}\nbugChildren: {self.game.bugChildren}\nskunkChildren: {self.game.skunkChildren}\nminotaurChildren: {self.game.minotaurChildren}\nfreakyGirlChildren: {self.game.freakyGirlChildren}\n\n|Enemy Stats|\nenemyID: {self.game.enemy.ID}\neHP: {self.game.enemy.HP}\neMaxHP: {self.game.enemy.maxHP}\neStr: {self.game.enemy.strength}\neMenta: {self.game.enemy.mentality}\neSen: {self.game.enemy.sensitivity}\neLib: {self.game.enemy.libido}\neLust: {self.game.enemy.lust}\neGen: {self.game.enemy.gender}\nePref: {self.game.enemy.preference}\neCoin: {self.game.enemy.coin}\neSexP: {self.game.enemy.SexP}\neItem: {self.game.enemy.item}\n\n|Tieden NPC Encounter State (Lila)|\nlilaRep: {self.game.lilaRep}\nlilaVulva: {self.game.lilaVulva}\nlilaMilk: {self.game.lilaMilk}\nlilaPreg: {self.game.lilaPreg}\nlilaUB: {self.game.lilaUB}\nlilaWetness: {self.game.lilaWetness}\nlilaWetStatus: {self.game.lilaWetStatus}\n\n|Dairy Farm NPC Encounter State (Malon)|\nmalonRep: {self.game.malonRep}\nmalonPreg: {self.game.malonPreg}\nmalonChildren: {self.game.malonChildren}\n\n|Siz\'Calit NPC Encounter State (Mistress)|\nmistressRep: {self.game.mistressRep}\n\n|Firmshaft NPC Encounter State (Jamie)|\njamieRep: {self.game.jamieRep}\njamieSize: {self.game.jamieSize}\njamieChildren: {self.game.jamieChildren}\njamieRep1: {self.game.jamieRep1}\njamieRep2: {self.game.jamieRep2}\njamieRep3: {self.game.jamieRep3}\njamieButt: {self.game.jamieButt}\njamieBreasts: {self.game.jamieBreasts}\njamieHair: {self.game.jamieHair}\n\n|Oviasis NPC Encounter State (Silandrias)|\nsilRep: {self.game.silRep}\nsilPreg: {self.game.silPreg}\nsilRate: {self.game.silRate}\nsilLay: {self.game.silLay}\nsilTied: {self.game.silTied}\nsilGrowthTime: {self.game.silGrowthTime}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
+            return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nstashPage: {self.game.stash.page}\ntempBagPage: {self.game.tempBagPage}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
+        return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nbagArray = {self.game.bag.items}\nbagStackArray = {self.game.bag.stack}\nstashPage: {self.game.stash.page}\nstashArray = {self.game.stash.items}\nstashStackArray = {self.game.stash.stack}\nmoveItemID: {self.game.moveItemID}\nmoveItemStack: {self.game.moveItemStack}\nmts: {self.game.mts}\nmtb: {self.game.mtb}\ntempBagPage: {self.game.tempBagPage}\nitemGainArray = {self.game.itemGainArray}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\ninBag: {self.game.inBag}\ninStash: {self.game.inStash}\ninShop: {self.game.inShop}\ncurrentZone: {self.game.currentZone}\nday: {self.game.day}\nhour: {self.game.hour}\nhrs: {self.game.hrs}\ninDungeon: {self.game.inDungeon}\ncurrentDungeon: {self.game.currentDungeon}\nskipExhaustion: {self.game.skipExhaustion}\ncurrentDayCare: {self.game.currentDayCare}\ngoToInDoProcess: {self.game.goToInDoProcess}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Player Stats|\nstr: {self.game.str}\nment: {self.game.ment}\nlib: {self.game.lib}\nsen: {self.game.sen}\nHP: {self.game.HP}\nlust: {self.game.lust}\ncoin: {self.game.coin}\nstrength: {self.game.strength}\nmentality: {self.game.mentality}\nlibido: {self.game.libido}\nsensitivity: {self.game.sensitivity}\nhunger: {self.game.hunger}\nSexP: {self.game.SexP}\nlevelUP: {self.game.levelUP}\nlevel: {self.game.level}\n\n|Player Stat Multipliers|\nstrMod: {self.game.strMod}\nmentMod: {self.game.mentMod}\nlibMod: {self.game.libMod}\nsenMod: {self.game.senMod}\nHPMod: {self.game.HPMod}\nSexPMod: {self.game.SexPMod}\ncoinMod: {self.game.coinMod}\n\n|Other Modifiers|\nrunMod: {self.game.runMod}\nrapeMod: {self.game.rapeMod}\ncarryMod: {self.game.carryMod}\npregChanceMod: {self.game.pregChanceMod}\nextraPregChance: {self.game.extraPregChance}\npregTimeMod: {self.game.pregTimeMod}\nenticeMod: {self.game.enticeMod}\nmilkHPMod: {self.game.milkMod}\nchangeMod: {self.game.changeMod}\nminLust: {self.game.minLust}\n\n|Player Affinities|\nhumanAffinity: {self.game.humanAffinity}\nhorseAffinity: {self.game.horseAffinity}\nwolfAffinity: {self.game.wolfAffinity}\ncatAffinity: {self.game.catAffinity}\ncowAffinity: {self.game.cowAffinity}\nlizardAffinity: {self.game.lizardAffinity}\nrabbitAffinity: {self.game.rabbitAffinity}\nmouseAffinity: {self.game.mouseAffinity}\nbirdAffinity: {self.game.birdAffinity}\npigAffinity: {self.game.pigAffinity}\nskunkAffinity: {self.game.skunkAffinity}\nbugAffinity: {self.game.bugAffinity}\nhumanTaurAffinity: {self.game.humanTaurAffinity}\ncowTaurAffinity: {self.game.cowTaurAffinity}\ntwoBoobAffinity: {self.game.twoBoobAffinity}\nfourBoobAffinity: {self.game.fourBoobAffinity}\nsixBoobAffinity: {self.game.sixBoobAffinity}\neightBoobAffinity: {self.game.eightBoobAffinity}\ntenBoobAffinity: {self.game.tenBoobAffinity}\n\n|Player Affinities (Add)|\nhuman: {self.game.human}\nhorse: {self.game.horse}\nwolf: {self.game.wolf}\ncat: {self.game.cat}\ncow: {self.game.cow}\nlizard: {self.game.lizard}\nrabbit: {self.game.rabbit}\nmouse: {self.game.mouse}\nbird: {self.game.bird}\npig: {self.game.pig}\nskunk: {self.game.skunk}\nbug: {self.game.bug}\n\n|Player Body Features|\ngender: {self.game.gender}\nrace: {self.game.race}\nbody: {self.game.body}\ndominant: {self.game.dominant}\nhips: {self.game.hips}\nbutt: {self.game.butt}\ntallness: {self.game.tallness}\nskinType: {self.game.skinType}\ntail: {self.game.tail}\nears: {self.game.ears}\nhair: {self.game.hair}\nhairLength: {self.game.hairLength}\nhairColor: {self.game.hairColor}\nlegType: {self.game.legType}\nwings: {self.game.wings}\nfaceType: {self.game.faceType}\nskinColor: {self.game.skinColor}\nnipType: {self.game.nipType}\n\n|Player Body Modifiers|\ncumMod: {self.game.cumMod}\ncockSizeMod: {self.game.cockSizeMod}\nvagSizeMod: {self.game.vagSizeMod}\nvagElastic: {self.game.vagElastic}\nmilkMod: {self.game.milkMod}\nvagBellyMod: {self.game.vagBellyMod}\nmilkCap: {self.game.milkCap}\nhipMod: {self.game.hipMod}\nbuttMod: {self.game.buttMod}\nbellyMod: {self.game.bellyMod}\ncockMoistMod: {self.game.cockMoistMod}\nvagMoistMod: {self.game.vagMoistMod}\n\n|Player Body Statuses|\nexhaustion: {self.game.exhaustion}\nexhaustionPenalty: {self.game.exhaustionPenalty}\nmilkEngorgement: {self.game.milkEngorgement}\nmilkEngorgementLevel: {self.game.milkEngorgementLevel}\nudderEngorgement: {self.game.udderEngorgement}\nudderEngorgementLevel: {self.game.udderEngorgementLevel}\nheat: {self.game.heat}\nheatTime: {self.game.heatTime}\nheatMaxTime: {self.game.heatMaxTime}\nlactation: {self.game.lactation}\nudderLactation: {self.game.udderLactation}\nlustPenalty: {self.game.lustPenalty}\nnipplePlay: {self.game.nipplePlay}\nudderPlay: {self.game.udderPlay}\nblueBalls: {self.game.blueBalls}\n\n|Player \"Male\" Parts|\ncockTotal: {self.game.cockTotal}\nhumanCocks: {self.game.humanCocks}\nhorseCocks: {self.game.horseCocks}\nwolfCocks: {self.game.wolfCocks}\ncatCocks: {self.game.catCocks}\nlizardCocks: {self.game.lizardCocks}\nrabbitCocks: {self.game.rabbitCocks}\nbugCocks: {self.game.bugCocks}\ncockSize: {self.game.cockSize}\ncockMoist: {self.game.cockMoist}\nballs: {self.game.balls}\nballSize: {self.game.ballSize}\nshowBalls: {self.game.showBalls}\nknot: {self.game.knot}\nneuterizerHideBalls: {self.game.neuterizerHideBalls}\n\n|Player \"Female\" Parts|\nbreastSize: {self.game.breastSize}\nboobTotal: {self.game.boobTotal}\nnippleSize: {self.game.nippleSize}\nclitSize: {self.game.clitSize}\nvagTotal: {self.game.vagTotal}\nvagSize: {self.game.vagSize}\nvagMoist: {self.game.vagMoist}\nvulvaSize: {self.game.vulvaSize}\n\n|Player Udders|\nudders: {self.game.udders}\nudderSize: {self.game.udderSize}\nteatSize: {self.game.teatSize}\n\n|Player Pregnancy|\npregArray = {self.game.pregArray}\npregStatus: {self.game.pregStatus}\npregnancyTime: {self.game.pregnancyTime}\npregRate: {self.game.pregRate}\neggLaying: {self.game.eggLaying}\neggMaxTime: {self.game.eggMaxTime}\neggTime: {self.game.eggTime}\neggRate: {self.game.eggRate}\neggType: {self.game.eggType}\n\n|Player Equiped Items|\nattireTop: {self.game.attireTop}\nattireBot: {self.game.attireBot}\nweapon: {self.game.weapon}\nsnuggleBall: {self.game.snuggleBall}\nsuppHarness: {self.game.suppHarness}\n\n|Player Active Effects|\nmasoPot: {self.game.masoPot}\nsMasoPot: {self.game.sMasoPot}\nbabyFree: {self.game.babyFree}\ncharmTime: {self.game.charmTime}\npheromone: {self.game.pheromone}\neggceleratorTime: {self.game.eggceleratorTime}\neggceleratorDose: {self.game.eggceleratorDose}\nbodyOil: {self.game.bodyOil}\nfertileGel: {self.game.fertileGel}\nmilkSuppressant: {self.game.milkSuppressant}\nmilkSuppressantLact: {self.game.milkSuppressantLact}\nmilkSuppressantUdder: {self.game.milkSuppressantUdder}\nplumpQuats: {self.game.plumpQuats}\ncockSnakePreg: {self.game.cockSnakePreg}\nmilkCPoisonNip: {self.game.milkCPoisonNip}\nmilkCPoisonUdd: {self.game.milkCPoisonUdd}\ncockSnakeVenom: {self.game.cockSnakeVenom}\nteatPump: {self.game.teatPump}\nnipPump: {self.game.nipPump}\ncockPump: {self.game.cockPump}\nclitPump: {self.game.clitPump}\nvulvaPump: {self.game.vulvaPump}\nfertilityStatueCurse: {self.game.fertilityStatueCurse}\ndairyFarmBrand: {self.game.dairyFarmBrand}\n\n|Player Levels|\nbabyFactLevel: {self.game.babyFactLevel}\nbodyBuildLevel: {self.game.bodyBuildLevel}\nhyperHappyLevel: {self.game.hyperHappyLevel}\nalchemistLevel: {self.game.alchemistLevel}\nmilkMaidLevel: {self.game.milkMaidLevel}\nshapeshiftyLevel: {self.game.shapeshiftyLevel}\nshapeshiftyFirst: \"{self.game.shapeshiftyFirst}\"\nshapeshiftySecond: \"{self.game.shapeshiftySecond}\"\n\n|Player Frozen Features|\nlockTail: {self.game.lockTail}\nlockFace: {self.game.lockFace}\nlockSkin: {self.game.lockSkin}\nlockBreasts: {self.game.lockBreasts}\nlockEars: {self.game.lockEars}\nlockLegs: {self.game.lockLegs}\nlockNipples: {self.game.lockNipples}\nlockCock: {self.game.lockCock}\n\n|Player Learned Alchemy Recipies|\nknowLustDraft: {self.game.knowLustDraft}\nknowRejuvPot: {self.game.knowRejuvPot}\nknowExpPreg: {self.game.knowExpPreg}\nknowBallSwell: {self.game.knowBallSwell}\nknowMaleEnhance: {self.game.knowMaleEnhance}\nknowSLustDraft: {self.game.knowSLustDraft}\nknowSRejuvPot: {self.game.knowSRejuvPot}\nknowSExpPreg: {self.game.knowSExpPreg}\nknowSBallSwell: {self.game.knowSBallSwell}\nknowBabyFree: {self.game.knowBabyFree}\nknowPotPot: {self.game.knowPotPot}\nknowGenSwap: {self.game.knowGenSwap}\nknowMasoPot: {self.game.knowMasoPot}\nknowMilkSuppress: {self.game.knowMilkSuppress}\nknowSGenSwap: {self.game.knowSGenSwap}\nknowSMasoPot: {self.game.knowSMasoPot}\nknowSBabyFree: {self.game.knowSBabyFree}\nknowSPotPot: {self.game.knowSPotPot}\nknowPussJuice: {self.game.knowPussJuice}\nknowPheromone: {self.game.knowPheromone}\nknowBazoomba: {self.game.knowBazoomba}\n\n|Player Explored Locations|\nfirstExplore: {self.game.firstExplore}\nfoundSoftlik: {self.game.foundSoftlik}\nfoundFirmshaft: {self.game.foundFirmshaft}\nfoundTieden: {self.game.foundTieden}\nfoundSizCalit: {self.game.foundSizCalit}\nfoundOviasis: {self.game.foundOviasis}\nfoundValley: {self.game.foundValley}\nfoundSanctuary: {self.game.foundSanctuary}\n\n|Bosses|\ndefeatedMinotaur: {self.game.defeatedMinotaur}\ndefeatedFreakyGirl: {self.game.defeatedFreakyGirl}\ndefeatedSuccubus: {self.game.defeatedSuccubus}\n\n|Player Children|\nhumanChildren: {self.game.humanChildren}\nequanChildren: {self.game.equanChildren}\nlupanChildren: {self.game.lupanChildren}\nfelinChildren: {self.game.felinChildren}\ncowChildren: {self.game.cowChildren}\nlizanEggs: {self.game.lizanEggs}\nlizanChildren: {self.game.lizanChildren}\nbunnionChildren: {self.game.bunnionChildren}\nwolfPupChildren: {self.game.wolfPupChildren}\nmiceChildren: {self.game.miceChildren}\nbirdEggs: {self.game.birdEggs}\nbirdChildren: {self.game.birdChildren}\npigChildren: {self.game.pigChildren}\ncalfChildren: {self.game.calfChildren}\nbugEggs: {self.game.bugEggs}\nbugChildren: {self.game.bugChildren}\nskunkChildren: {self.game.skunkChildren}\nminotaurChildren: {self.game.minotaurChildren}\nfreakyGirlChildren: {self.game.freakyGirlChildren}\n\n|Enemy Stats|\nenemyID: {self.game.enemy.ID}\neHP: {self.game.enemy.HP}\neMaxHP: {self.game.enemy.maxHP}\neStr: {self.game.enemy.strength}\neMenta: {self.game.enemy.mentality}\neSen: {self.game.enemy.sensitivity}\neLib: {self.game.enemy.libido}\neLust: {self.game.enemy.lust}\neGen: {self.game.enemy.gender}\nePref: {self.game.enemy.preference}\neCoin: {self.game.enemy.coin}\neSexP: {self.game.enemy.SexP}\neItem: {self.game.enemy.item}\n\n|Tieden NPC Encounter State (Lila)|\nlilaRep: {self.game.lilaRep}\nlilaVulva: {self.game.lilaVulva}\nlilaMilk: {self.game.lilaMilk}\nlilaPreg: {self.game.lilaPreg}\nlilaUB: {self.game.lilaUB}\nlilaWetness: {self.game.lilaWetness}\nlilaWetStatus: {self.game.lilaWetStatus}\n\n|Dairy Farm NPC Encounter State (Malon)|\nmalonRep: {self.game.malonRep}\nmalonPreg: {self.game.malonPreg}\nmalonChildren: {self.game.malonChildren}\n\n|Siz\'Calit NPC Encounter State (Mistress)|\nmistressRep: {self.game.mistressRep}\n\n|Firmshaft NPC Encounter State (Jamie)|\njamieRep: {self.game.jamieRep}\njamieSize: {self.game.jamieSize}\njamieChildren: {self.game.jamieChildren}\njamieRep1: {self.game.jamieRep1}\njamieRep2: {self.game.jamieRep2}\njamieRep3: {self.game.jamieRep3}\njamieButt: {self.game.jamieButt}\njamieBreasts: {self.game.jamieBreasts}\njamieHair: {self.game.jamieHair}\n\n|Oviasis NPC Encounter State (Silandrias)|\nsilRep: {self.game.silRep}\nsilPreg: {self.game.silPreg}\nsilRate: {self.game.silRate}\nsilLay: {self.game.silLay}\nsilTied: {self.game.silTied}\nsilGrowthTime: {self.game.silGrowthTime}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
 
     def nextBackgroundColor(self):  # toggleTheme
         if self.backgroundColor == '#FFFFFF':
