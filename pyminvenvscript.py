@@ -559,6 +559,149 @@ class VenvRunner:
             rmtree(tempdir)
             config['pyInstalledVersion'] = platform.python_version()
 
+    def executeCommand(self, command, arguments):
+        if command in {'cfg-game', 'update', 'run', 'conv', 'recreate', 'uv', 'pip'} and not self.path.exists():
+            raise Exception(f'"{command}" requires a valid virtual environment.')
+
+        if command in {'help', '-h', '--help'}:
+            self.command_help(arguments)
+        elif command == 'docs':
+            self.command_docs(arguments)
+        elif command == 'migrate-config':
+            self.command_migrateConfig(arguments)
+        elif command == 'cfg':
+            self.command_modifyConfig(arguments)
+        elif command == 'cfg-game' and hasVenv:
+            self.command_modifyGameConfig(arguments)
+        elif command == 'install':
+            self.command_create(arguments)
+        elif command == 'update':
+            self.command_update(arguments)
+        elif command == 'run':
+            self.command_runGame(arguments)
+        elif command == 'conv':
+            self.command_runConverter(arguments)
+        elif command == 'recreate':
+            self.command_recreate(arguments)
+        elif command == 'uv':
+            self.command_uv(arguments)
+        elif command == 'pip':
+            self.command_pip(arguments)
+        else:
+            raise Exception(f'Invalid command "{command}"')
+
+    def command_help(self, args):
+        print('Usage: <venvscript> [command] [args]\nCommands:\n\thelp\t\t\tDisplays this message.\n\tdocs\t\t\tAdvanced help information. Put a command after this one to display its docs.\n\tinstall\t\t\tCreates and sets up the virtual environment for the game.\n\tupdate\t\t\tUpdates the game and all of it\'s dependencies.\n\tcfg\t\t\tDisplay and modify the config. Arguments should be in the form "key=value". If no arguments are given, displays config.\n\tcfg-game\t\tDisplay and modify the game\'s config. Same as cfg arguments are formatted as "section.key=value". Only for pymin 12+.\n\tmigrate-config\t\tExplicitly migrate old config versions. Done automatically this script is updated.\n\trun\t\t\tRuns the game. Forwards all arguments.\n\tconv\t\t\tRuns the savefile converter built into the game. Takes no arguments.\n\trecreate\t\tDeletes everything and starts again.\n\tuv\t\t\tExecutes uv inside of the environment. Forwards all arguments.\n\tpip\t\t\tExecutes pip inside of the environment. Forwards all arguments.\n\ncfg/cfg-game parsing rules:\n\tMake sure to escape any special characters recognised by your terminal (ex: curly brackets in bash).\n\tDo not use brackets [ ] or curly brackets { } in keys. They are not parsed correctly.\n\tTables use the python format {key:value,} even though they are used as TOML.\n\nArguements {install, update, recreate}:\n\t--unverified\t\tTemporarily disables ssl verification.\n\t--nohtmlparser\t\tSkips installing the custom html parser once.\n\t--version\t\tThe release tag for pymin to install. ex: "--version <tag>" [default: latest]\n\nOther Command Specific Arguements:\n\t{install}\t--overwrite\t\tBypasses the overwrite restriction. Use at your own risk.\n\t{recreate}\t--with-config\t\tPreserves the config for this script (if stored in the venv)\n\t{recreate}\t--with-saves\t\tPreserves the nimin_saves directory.\n\t{recreate}\t--with-game-config\tPreserves the game\'s config.')
+
+    def command_docs(self, args):
+        print(getDocumentationPage(args[0] if len(args) else None))
+
+    def command_migrateConfig(self, args):
+        tempConf = ConfigUtils.getOldConfigValues()
+        if not tempConf:
+            print('Nothing to do.')
+        config.update(tempConf)
+
+    def command_modifyConfig(self, args):
+        if not len(args):
+            with StringIO() as text:
+                for k, v in config.items():
+                    text.write(f'{k}: {v}\n')
+                print(text.getvalue())
+            exit()
+        CONFIG_TYPES = {
+            'cfgVersion': int,
+            'path': str,
+            'pyInstalledVersion': str,
+            'uvGlobal': bool,
+            'uvLocal': bool,
+            'defaultToRun': bool,
+            'noSSLVerify': bool,
+            'noCustomHTMLParser': bool,
+            'isDevEnv': bool
+        }
+        for key, raw_value in (i.split('=') for i in args):
+            if key in {'cfgVersion', 'pyInstalledVersion'} and not config['isDevEnv']:
+                print(f'Warning: {key} is restricted and should not be changed. Skipping.')
+                continue
+            if key not in config:
+                print(f'Warning: Key {key} does not exist.')
+                continue
+            try:
+                value = Args.Parse(raw_value, CONFIG_TYPES[key])
+            except Exception:
+                print(f'Warning: Could not parse {key}. Skipping')
+                continue
+            config[key] = value
+
+    def command_modifyGameConfig(self, args):
+        game_config_path = self.getLocalPath('Pymin/Nimin_Prefs.toml')
+        if not game_config_path.exists():
+            raise Exception('Game config does not exist.')
+        with open(game_config_path, 'rb') as f:
+            gameconf = TOML.readFile(f)
+        if len(args):
+            for variable, raw_value in (i.split('=') for i in args):
+                section, key = variable.split('.')
+                if section not in gameconf or key not in gameconf[section]:
+                    print(f'Warning: {section}.{key} does not exist.')
+                    continue
+                try:
+                    value = Args.Parse(raw_value, type(gameconf[section][key]))
+                except Exception:
+                    print(f'Warning: Could not parse {section}.{key}. Skipping')
+                    continue
+                gameconf[section][key] = value
+            TOML.write(game_config_path, gameconf)
+        else:
+            with StringIO() as text:
+                for k1, v1 in gameconf.items():
+                    text.write(f'[{k1}]\n')
+                    for k2, v2 in v1.items():
+                        text.write(f'{k2}: {v2}\n')
+                    text.write('\n')
+                print(text.getvalue())
+        exit()
+
+    def command_create(self, args):
+        if self.path.exists() and '--overwrite' not in args:
+            raise Exception('"install" can not be used in an existing directory. Did you mean "update"?')
+        self.create()
+
+    def command_update(self, args):
+        doPythonUpdate = False
+        # TODO: Remove config['isDevEnv'] check once this is no longer experimental
+        if config['isDevEnv'] and platform.python_version().split('.')[:2] != config['pyInstalledVersion'].split('.')[:2] and platform.system() != 'Windows':
+            answer = input('(Experimental) Python major version has changed. Would you like to switch this virtual environment to the new one? (y/N)')
+            doPythonUpdate = answer.lower() == 'y'
+        if doPythonUpdate:
+            self.updatePythonVersion()
+        else:
+            self.downloadAndInstallGameZip()
+
+    def command_runGame(self, args):
+        self.runWithPython(self.getLocalPath('Pymin/Pymin.py'), *args)
+
+    def command_runConverter(self, args):
+        self.runWithPython(self.getLocalPath('Pymin/Pymin.py'), '--converter')
+
+    def command_recreate(self, args):
+        self.recreate('--with-config' in args, '--with-saves' in args, '--with-game-config' in args)
+
+    def command_uv(self, args):
+        if not (config['uvGlobal'] or config['uvLocal']):
+            raise Exception('uv is not enabled.')
+        if len(args):
+            self.runWithEnv(*self.pipCommand[:-1], *args)
+        else:
+            self.runWithEnv(*self.pipCommand[:-1], 'help')
+
+    def command_pip(self, args):
+        if len(args):
+            self.pip(*args)
+        else:
+            self.pip('--help')
+
 
 class ConfigUtils:
     def getV1Values(venvpath):
@@ -583,11 +726,11 @@ class ConfigUtils:
         if cfgpath.exists():
             c = configparser.ConfigParser()
             c.optionxform = str
-            with open(temploc, 'r') as f:
+            with open(cfgpath, 'r') as f:
                 c.read_file(f)
             conf.update({key: c['Options'][key] for key in ConfigUtils._V2_STRING_KEYS if key in c['Options']})
             conf.update({key: c.getboolean('Options', key) for key in ConfigUtils._V2_BOOLEAN_KEYS if key in c['Options']})
-            temploc.unlink(missing_ok=True)
+            cfgpath.unlink(missing_ok=True)
             del c
         return conf
 
@@ -716,112 +859,7 @@ if len(sys.argv) < 2:
     else:
         sys.argv.append('help')
 
-command = sys.argv[1]
-arguments = sys.argv[2:]
-if command in {'help', '-h', '--help'}:
-    print('Usage: <venvscript> [command] [args]\nCommands:\n\thelp\t\t\tDisplays this message.\n\tdocs\t\t\tAdvanced help information. Put a command after this one to display its docs.\n\tinstall\t\t\tCreates and sets up the virtual environment for the game.\n\tupdate\t\t\tUpdates the game and all of it\'s dependencies.\n\tcfg\t\t\tDisplay and modify the config. Arguments should be in the form "key=value". If no arguments are given, displays config.\n\tcfg-game\t\tDisplay and modify the game\'s config. Same as cfg arguments are formatted as "section.key=value". Only for pymin 12+.\n\tmigrate-config\t\tExplicitly migrate old config versions. Done automatically this script is updated.\n\trun\t\t\tRuns the game. Forwards all arguments.\n\tconv\t\t\tRuns the savefile converter built into the game. Takes no arguments.\n\trecreate\t\tDeletes everything and starts again.\n\tuv\t\t\tExecutes uv inside of the environment. Forwards all arguments.\n\tpip\t\t\tExecutes pip inside of the environment. Forwards all arguments.\n\ncfg/cfg-game parsing rules:\n\tMake sure to escape any special characters recognised by your terminal (ex: curly brackets in bash).\n\tDo not use brackets [ ] or curly brackets { } in keys. They are not parsed correctly.\n\tTables use the python format {key:value,} even though they are used as TOML.\n\nArguements {install, update, recreate}:\n\t--unverified\t\tTemporarily disables ssl verification.\n\t--nohtmlparser\t\tSkips installing the custom html parser once.\n\t--version\t\tThe release tag for pymin to install. ex: "--version <tag>" [default: latest]\n\nOther Command Specific Arguements:\n\t{install}\t--overwrite\t\tBypasses the overwrite restriction. Use at your own risk.\n\t{recreate}\t--with-config\t\tPreserves the config for this script (if stored in the venv)\n\t{recreate}\t--with-saves\t\tPreserves the nimin_saves directory.\n\t{recreate}\t--with-game-config\tPreserves the game\'s config.')
-elif command == 'docs':
-    print(getDocumentationPage(arguments[0] if len(arguments) else None))
-elif command == 'migrate-config':
-    tempConf = ConfigUtils.getOldConfigValues()
-    if not tempConf:
-        print('Nothing to do.')
-    config.update(tempConf)
-elif command == 'cfg':
-    if not len(arguments):
-        with StringIO() as text:
-            for k, v in config.items():
-                text.write(f'{k}: {v}\n')
-            print(text.getvalue())
-        exit()
-    CONFIG_TYPES = {
-        'cfgVersion': int,
-        'path': str,
-        'pyInstalledVersion': str,
-        'uvGlobal': bool,
-        'uvLocal': bool,
-        'defaultToRun': bool,
-        'noSSLVerify': bool,
-        'noCustomHTMLParser': bool,
-        'isDevEnv': bool
-    }
-    for key, raw_value in (i.split('=') for i in arguments):
-        if key in {'cfgVersion', 'pyInstalledVersion'} and not config['isDevEnv']:
-            print(f'Warning: {key} is restricted and should not be changed. Skipping.')
-            continue
-        if key not in config:
-            print(f'Warning: Key {key} does not exist.')
-            continue
-        try:
-            value = Args.Parse(raw_value, CONFIG_TYPES[key])
-        except:
-            print(f'Warning: Could not parse {key}. Skipping')
-            continue
-        config[key] = value
-elif command == 'cfg-game' and hasVenv:
-    game_config_path = venv.getLocalPath('Pymin/Nimin_Prefs.toml')
-    if not game_config_path.exists():
-        raise Exception('Game config does not exist.')
-    with open(game_config_path, 'rb') as f:
-        gameconf = TOML.readFile(f)
-    if len(arguments):
-        for variable, raw_value in (i.split('=') for i in arguments):
-            section, key = variable.split('.')
-            if section not in gameconf or key not in gameconf[section]:
-                print(f'Warning: {section}.{key} does not exist.')
-                continue
-            try:
-                value = Args.Parse(raw_value, type(gameconf[section][key]))
-            except:
-                print(f'Warning: Could not parse {section}.{key}. Skipping')
-                continue
-            gameconf[section][key] = value
-        TOML.write(game_config_path, gameconf)
-    else:
-        with StringIO() as text:
-            for k1, v1 in gameconf.items():
-                text.write(f'[{k1}]\n')
-                for k2, v2 in v1.items():
-                    text.write(f'{k2}: {v2}\n')
-                text.write('\n')
-            print(text.getvalue())
-    exit()
-elif command == 'install':
-    if hasVenv and '--overwrite' not in arguments:
-        raise Exception('"install" can not be used in an existing directory. Did you mean "update"?')
-    venv.create()
-elif command == 'update' and hasVenv:
-    doPythonUpdate = False
-    # TODO: Remove config['isDevEnv'] check once this is no longer experimental
-    if config['isDevEnv'] and platform.python_version().split('.')[:2] != config['pyInstalledVersion'].split('.')[:2] and platform.system() != 'Windows':
-        answer = input('(Experimental) Python major version has changed. Would you like to switch this virtual environment to the new one? (y/N)')
-        doPythonUpdate = answer.lower() == 'y'
-    if doPythonUpdate:
-        venv.updatePythonVersion()
-    else:
-        venv.downloadAndInstallGameZip()
-elif command == 'run' and hasVenv:
-    venv.runWithPython(venv.getLocalPath('Pymin/Pymin.py'), *arguments)
-elif command == 'conv' and hasVenv:
-    venv.runWithPython(venv.getLocalPath('Pymin/Pymin.py'), '--converter')
-elif command == 'recreate' and hasVenv:
-    venv.recreate('--with-config' in arguments, '--with-saves' in arguments, '--with-game-config' in arguments)
-elif command == 'uv' and hasVenv:
-    if not (config['uvGlobal'] or config['uvLocal']):
-        raise Exception('uv is not enabled.')
-    if len(arguments):
-        venv.runWithEnv(*venv.pipCommand[:-1], *arguments)
-    else:
-        venv.runWithEnv(*venv.pipCommand[:-1], 'help')
-elif command == 'pip' and hasVenv:
-    if len(arguments):
-        venv.pip(*arguments)
-    else:
-        venv.pip('--help')
-elif command in {'cfg-game', 'update', 'run', 'conv', 'recreate', 'uv', 'pip'}:
-    raise Exception(f'"{command}" requires a valid virtual environment.')
-else:
-    raise Exception(f'Invalid command "{command}"')
+venv.executeCommand(sys.argv[1], sys.argv[2:])
 
 # Check if config was modified
 if config['cfgVersion'] != CURRENT_CONFIG_VERSION or ORIGINAL_CONFIG != config or not cfgloc.exists():
