@@ -14,6 +14,7 @@ else:
 START_DIR = os.path.dirname(os.path.realpath(__file__))
 MAIN_FONT = ('Times New Roman', 12)
 TITLE_FONT = ('Times New Roman', 20, 'bold')
+VALID_SAVE_FORMATS = ('.xml', '.sol', '.nim', '.toml')
 
 FILE_ICON = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x10\x00\x00\x00\x0c\x08\x06\x00\x00\x00k\xe7=\x81\x00\x00\x00\x01sRGB\x01\xd9\xc9,\x7f\x00\x00\x00\x04gAMA\x00\x00\xb1\x8f\x0b\xfca\x05\x00\x00\x00 cHRM\x00\x00z&\x00\x00\x80\x84\x00\x00\xfa\x00\x00\x00\x80\xe8\x00\x00u0\x00\x00\xea`\x00\x00:\x98\x00\x00\x17p\x9c\xbaQ<\x00\x00\x00\x06bKGD\x00\xd3\x00\x9d\x00JT\xd4=\xdb\x00\x00\x00\tpHYs\x00\x00.#\x00\x00.#\x01x\xa5?v\x00\x00\x00JIDAT(\xcfc` \x00^l\xcf\xe1{\xb1=\x87\t\x97<\x0bT\xd1\x7f<fp3000300\xfc\xc3&\xc9H\x84\x018\x81\x84\xe7\x14F\x16B\x8a^?\xbb\x87W\x9e\x85\x18E\xf8\x00\x13\x03\x85`\xd4\x00*\x18@1\x00\x00l\t\x11\xb4\x84N\xcd\xaf\x00\x00\x00\x00IEND\xaeB`\x82'
 
@@ -522,7 +523,7 @@ class Converter:
 class CLI(Converter):
     @staticmethod
     def checkOutputFormat(outformat):
-        if outformat in {'.xml', '.sol', '.nim', '.toml'}:
+        if outformat in VALID_SAVE_FORMATS:
             return outformat
         raise Exception('Invalid output format "%s"' % outformat)
 
@@ -593,17 +594,17 @@ class CLI(Converter):
         print('Done')
 
     def command_dir(self, outputType, directory):
+        outputType = self.checkOutputFormat(outputType)
         dir = os.path.realpath(directory)
         if not os.path.exists(dir):
             raise Exception('Provided path does not exist')
         if not os.path.isdir(dir):
             raise Exception('Provided path must be a directory')
-        outputType = self.checkOutputFormat(outputType)
         files = set()
         for f in os.listdir(dir):
             f = os.path.join(dir, f)
             ext = os.path.splitext(f)[-1]
-            if os.path.isfile(f) and ext in {'.xml', '.sol', '.nim', '.toml'} and ext != outputType:
+            if os.path.isfile(f) and ext in VALID_SAVE_FORMATS and ext != outputType:
                 files.add(f)
 
         self.command_many(outputType, files)
