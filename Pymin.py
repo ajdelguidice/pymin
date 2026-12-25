@@ -83,9 +83,7 @@ OPTIONS_WINDOW_FONT = tkinter.font.Font(family='Times New Roman', size=11)
 
 # TODO: Remove these once itk has proper tkinter.font.Font support
 WORKAROUND_TOOLTIP_FONT = (TOOLTIP_FONT['family'], TOOLTIP_FONT['size'])
-WORKAROUND_MENU_FONT = (MENU_FONT['family'], MENU_FONT['size'])
 WORKAROUND_NORMAL_FONT = (NORMAL_FONT['family'], NORMAL_FONT['size'])
-WORKAROUND_TITLE_FONT = (TITLE_FONT['family'], TITLE_FONT['size'], TITLE_FONT['weight'])
 WORKAROUND_OPTIONS_WINDOW_FONT = (OPTIONS_WINDOW_FONT['family'], OPTIONS_WINDOW_FONT['size'])
 
 
@@ -3110,26 +3108,16 @@ class ButtonList(list):
             super().__setitem__(item, value)
 
 
-class PyminNWHLabel(itk.itknwhLabel):
-    def __init__(self, master, **kwargs):
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
+def _fontObjHelper(font) -> tkinter.font.Font:
+    if isinstance(font, tkinter.font.Font):
+        return font
+    if isinstance(font, tuple):
+        return tkinter.font.Font(family=font[0], size=font[1], weight=font[2] if len(font) == 3 else 'normal')
+    return tkinter.font.Font(family='TkTextFont', size=12)
 
-    def update(self):
-        if self.visible:
-            super().update()
 
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
+def _fontResizeHelper(font, multiplier: float) -> tkinter.font.Font:
+    return (font['family'], round(font['size'] * multiplier), font['weight'])
 
 
 class PyminImageLabel(itk.itkImageLabel):
@@ -3156,12 +3144,25 @@ class PyminImageLabel(itk.itkImageLabel):
 
 class PyminLabel(itk.itkLabel):
     def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
         self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
 
     def update(self):
         if self.visible:
             super().update()
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
 
     @property
     def visible(self) -> bool:
@@ -3176,15 +3177,27 @@ class PyminLabel(itk.itkLabel):
             self.place_forget()
 
 
+class PyminNWHLabel(PyminLabel):
+    def update(self):
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
+
+    width = property(fset=itk._nullFunc, fget=itk._nullFunc)
+    height = property(fset=itk._nullFunc, fget=itk._nullFunc)
+
+
 class PyminBGLabel(PyminLabel):
     def __init__(self, master, **kwargs):
         super().__init__(master, background='#FFFFFF', foreground='#000000', highlightbackground='#000000', highlightthickness=1, **kwargs)
 
 
 class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
+    # TODO: Better font object support
     def __init__(self, master, **kwargs):
+        fontObj = _fontObjHelper(kwargs.pop('font', None))
         self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
+        super().__init__(master, font=(fontObj['family'], fontObj['size'], fontObj['weight']), **kwargs)
 
     def update(self):
         if self.visible:
@@ -3205,12 +3218,25 @@ class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
 
 class PyminEntry(itk.itkEntry):
     def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
         self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
 
     def update(self):
         if self.visible:
             super().update()
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
 
     @property
     def visible(self) -> bool:
@@ -3227,12 +3253,25 @@ class PyminEntry(itk.itkEntry):
 
 class PyminScrolledListbox(itk.itkScrolledListBox):
     def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
         self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
 
     def update(self):
         if self.visible:
             super().update()
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
 
     @property
     def visible(self) -> bool:
@@ -3267,6 +3306,7 @@ class ThemeBindings:
 
 class PyminButton(itk.itkFrame):
     def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
         enabled = kwargs.pop('enabled', True)
         self._command = kwargs.pop('command', _noop)
         self._visible = kwargs.pop('visible', True)
@@ -3309,13 +3349,22 @@ class PyminButton(itk.itkFrame):
             self.label.pack(fill='both', expand=True)
 
     def updateText(self):
-        self.label['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
+        self.label['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
 
     def updateState(self):
         self.label['state'] = self._state
 
     updateBackground = _noop
     updateForeground = _noop
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
 
     @property
     def text(self) -> str:
@@ -3333,6 +3382,61 @@ class PyminButton(itk.itkFrame):
     @enabled.setter
     def enabled(self, value: bool):
         self.state = 'normal' if value else 'disabled'
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminEntryWithLabel(itk.itkFrame):
+    # TODO: Font object support
+    def __init__(self, master, **kwargs):
+        text = kwargs.pop('text', '')
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+        self.label = tkinter.Label(self)
+        self.label.pack(side=tkinter.LEFT, fill=tkinter.Y)
+        self.entry = tkinter.entry(self)
+        self.entry.pack(side=tkinter.RIGHT, fill=tkinter.BOTH)
+
+        self.text = text
+
+    def get(self):
+        return self.entry.get()
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    def _updateLabel(self):
+        self.label['width'] = tkinter.font.Font(family=self._font, size=round(self._fontSize * self._window.mult), weight=self._fontStyle).measure(self.text)
+
+    def update(self):
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
+            self._updateLabel()
+
+    def updateText(self):
+        self.label['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
+        self._updateLabel()
+
+    @property
+    def text(self) -> str:
+        return self._text
+
+    @text.setter
+    def text(self, value: str):
+        self._text = value
+        self.label['text'] = value
 
     @property
     def visible(self) -> bool:
@@ -4831,7 +4935,7 @@ class AboutWindow(PyminWindow):
         self.window.transient(mainobject.main.window)
         self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=7, y=9, font=WORKAROUND_TOOLTIP_FONT, anchor='nw', text=AboutWindow.TEXT, foreground=self.textColor, background=self.backgroundColor)
+        self.window.addWidget(PyminNWHLabel, 'display', 'label', x=7, y=9, font=TOOLTIP_FONT, anchor='nw', text=AboutWindow.TEXT, foreground=self.textColor, background=self.backgroundColor)
         self.label.configure(anchor='w', justify='left')
 
         self.window.addWidget(PyminButton, 'display', 'okButton', x=299, y=115, width=29, height=29, text='OK', command=self.close)
@@ -6112,8 +6216,8 @@ class PyminWiki(PyminWindow):
             self.window.resizable = False
 
         # Set up widgets
-        self.window.addScrolledListbox('display', 'menu', x=0, y=0, width=153, height=500, font=WORKAROUND_MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
-        self.window.addHTMLScrolledText('display', 'text', x=153, y=0, width=547, height=500, font=WORKAROUND_NORMAL_FONT, sbwidth=12, background=self.backgroundColor, foreground=self.textColor, border=self.scrolledTextBorders)
+        self.window.addWidget(PyminScrolledListbox, 'display', 'menu', x=0, y=0, width=153, height=500, font=MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'text', x=153, y=0, width=547, height=500, font=NORMAL_FONT, sbwidth=12, background=self.backgroundColor, foreground=self.textColor, border=self.scrolledTextBorders)
         if HAS_CUSTOM_HTML_PARSER:
             self.textArea.html_parser.callobject = self.toPage
         self.menu.bind('<Double-1>', self.selectOption_bind)
@@ -6339,12 +6443,12 @@ class SaveConverter(PyminWindow):
 
         self.window._children['display'].background = self.backgroundColor
 
-        self.window.addLabel('display', 'title', x=250, y=50, width=300, height=32, font=WORKAROUND_TITLE_FONT, anchor='n', text='Pymin Savefile Converter', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addWidget(PyminLabel, 'display', 'title', x=250, y=50, width=300, height=32, font=TITLE_FONT, anchor='n', text='Pymin Savefile Converter', foreground=self.textColor, background=self.backgroundColor)
 
-        self.window.addLabel('display', 'message', x=250, y=100, width=350, height=25, font=WORKAROUND_NORMAL_FONT, anchor='n', text='', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addWidget(PyminLabel, 'display', 'message', x=250, y=100, width=350, height=25, font=NORMAL_FONT, anchor='n', text='', foreground=self.textColor, background=self.backgroundColor)
 
         self.window.addFileEntryBox('display', 'inputfilebox', x=50, y=150, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Input File', filetype='file', fileaction='open', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
-        self.window.addLabel('display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=WORKAROUND_NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addWidget(PyminLabel, 'display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
         self._inputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
         self.inputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
@@ -6352,14 +6456,14 @@ class SaveConverter(PyminWindow):
         self.inputFileCombobox.current(0)
 
         self.window.addFileEntryBox('display', 'outputfilebox', x=50, y=210, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Output File', filetype='file', fileaction='save', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
-        self.window.addLabel('display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=WORKAROUND_NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
+        self.window.addWidget(PyminLabel, 'display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
         self._outputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
         self.outputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
         self.outputFileCombobox.place(x=390, y=234, width=60, height=24, anchor='nw')
         self.outputFileCombobox.current(0)
 
-        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=WORKAROUND_NORMAL_FONT, text='Convert', command=self.onConvertButtonPress)
+        self.window.addWidget(PyminButton, 'display', 'convertbutton', x=386, y=270, width=64, height=24, font=NORMAL_FONT, text='Convert', command=self.onConvertButtonPress)
 
         self._isOpen = True
 
@@ -6866,7 +6970,7 @@ class DebugVariableDisplay(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addHTMLScrolledText('display', 'text', x=0, y=0, width=400, height=400, font=WORKAROUND_MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'text', x=0, y=0, width=400, height=400, font=MENU_FONT, sbwidth=10, background=self.backgroundColor, foreground=self.textColor)
 
         self._isOpen = True
 
@@ -6914,9 +7018,9 @@ class DebugAffinityChange(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=85, y=7, anchor='n', font=WORKAROUND_TOOLTIP_FONT, text='Affinity Change')
+        self.window.addWidget(PyminNWHLabel, 'display', 'label', x=85, y=7, anchor='n', font=TOOLTIP_FONT, text='Affinity Change')
         self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=160, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=65, buttonwidth=30, text=('Type:', 'Amount:'), buttontext='Ok', rows=2, command=self.changeAffinity)
-        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=WORKAROUND_TOOLTIP_FONT)
+        self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
 
@@ -6991,9 +7095,11 @@ class DebugGiveItem(PyminWindow):
         if self.enforceSize:
             self.window.resizable = False
 
-        self.window.addnwhLabel('display', 'label', x=75, y=7, anchor='n', font=WORKAROUND_TOOLTIP_FONT, text='Give Item')
+        self.window.addWidget(PyminNWHLabel, 'display', 'label', x=75, y=7, anchor='n', font=TOOLTIP_FONT, text='Give Item')
+        #self.window.addWidget(PyminEntryWithLabel, 'display', 'IDCombo', x=..., y=..., width=..., height=..., font=TOOLTIP_FONT)
+        #self.window.addWidget(PyminEntryWithLabel, 'display', 'QualityCombo', x=..., y=..., width=..., height=..., font=TOOLTIP_FONT)
         self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=140, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=55, buttonwidth=30, text=('ID:', 'Quantity:'), buttontext='Ok', rows=2, command=self.giveItem)
-        self.window.addnwhLabel('display', 'errlabel', x=75, y=76, anchor='n', font=WORKAROUND_TOOLTIP_FONT)
+        self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
 
@@ -7431,7 +7537,7 @@ class OptionsWindow(PyminWindow):
             ToolTip(self.debugNoDamageCheckbox.frame, text=CONFIG_DOCS['debugTweaks.noDamage'].tooltip)
 
         # Apply button
-        self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=WORKAROUND_NORMAL_FONT, text='Apply', command=self.save)
+        self.window.addWidget(PyminButton, 'display', 'ApplyButton', x=360, y=172, width=50, height=25, font=NORMAL_FONT, text='Apply', command=self.save)
 
         self._isOpen = True
 
@@ -8625,146 +8731,146 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addImage('down', DOWN_IMAGE, (14, 14))
 
         # Stats Pane
-        self.window.addWidget(PyminNWHLabel, "display", "label1", x=20, y=30, font=WORKAROUND_NORMAL_FONT, text="Base Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label1", x=20, y=30, font=NORMAL_FONT, text="Base Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=WORKAROUND_NORMAL_FONT, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=NORMAL_FONT, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=WORKAROUND_NORMAL_FONT, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=NORMAL_FONT, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=WORKAROUND_NORMAL_FONT, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=NORMAL_FONT, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=WORKAROUND_NORMAL_FONT, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=NORMAL_FONT, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=WORKAROUND_NORMAL_FONT, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=NORMAL_FONT, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=WORKAROUND_NORMAL_FONT, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=NORMAL_FONT, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=WORKAROUND_NORMAL_FONT, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=NORMAL_FONT, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminImageLabel, "display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=WORKAROUND_NORMAL_FONT, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hungervallabel", x=130, y=230, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=NORMAL_FONT, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hungervallabel", x=130, y=230, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Region Pane
-        self.window.addWidget(PyminNWHLabel, "display", "label10", x=110, y=280, font=WORKAROUND_NORMAL_FONT, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "label10", x=110, y=280, font=NORMAL_FONT, anchor="n", text="Current Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "currentregionlabel", x=110, y=300, font=WORKAROUND_TITLE_FONT, anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "currentregionlabel", x=110, y=300, font=TITLE_FONT, anchor="n", text="Region", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Level Pane
-        self.window.addWidget(PyminNWHLabel, "display", "levellabel", x=20, y=370, font=WORKAROUND_NORMAL_FONT, text="Level", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "levelcolonlabel", x=110, y=369, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "levelvallabel", x=130, y=370, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levellabel", x=20, y=370, font=NORMAL_FONT, text="Level", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelcolonlabel", x=110, y=369, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "levelvallabel", x=130, y=370, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "sexplabel", x=20, y=390, font=WORKAROUND_NORMAL_FONT, text="SexP", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sexpcolonlabel", x=110, y=389, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "sexpvallabel", x=130, y=390, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexplabel", x=20, y=390, font=NORMAL_FONT, text="SexP", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpcolonlabel", x=110, y=389, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "sexpvallabel", x=130, y=390, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "coinlabel", x=20, y=410, font=WORKAROUND_NORMAL_FONT, text="Coin", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "coincolonlabel", x=110, y=409, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "coinvallabel", x=130, y=410, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coinlabel", x=20, y=410, font=NORMAL_FONT, text="Coin", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coincolonlabel", x=110, y=409, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "coinvallabel", x=130, y=410, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Time Pane
-        self.window.addWidget(PyminNWHLabel, "display", "daylabel", x=20, y=450, font=WORKAROUND_NORMAL_FONT, text="Day", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "daycolonlabel", x=110, y=449, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "dayvallabel", x=130, y=450, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "daylabel", x=20, y=450, font=NORMAL_FONT, text="Day", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "daycolonlabel", x=110, y=449, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "dayvallabel", x=130, y=450, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminNWHLabel, "display", "hourlabel", x=20, y=470, font=WORKAROUND_NORMAL_FONT, text="Hour", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hourcolonlabel", x=110, y=469, font=WORKAROUND_NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminNWHLabel, "display", "hourvallabel", x=130, y=470, font=WORKAROUND_NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourlabel", x=20, y=470, font=NORMAL_FONT, text="Hour", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourcolonlabel", x=110, y=469, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminNWHLabel, "display", "hourvallabel", x=130, y=470, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         # Save file buttons
-        self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='Save Game', command=self.saveG, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='Load Game', command=self.loadG)
+        self.window.addWidget(PyminButton, 'display', 'savegamebutton', x=110, y=510, width=100, height=30, font=NORMAL_FONT, anchor='n', text='Save Game', command=self.saveG, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'loadgamebutton', x=110, y=545, width=100, height=30, font=NORMAL_FONT, anchor='n', text='Load Game', command=self.loadG)
         tempcalc = self._getNewGameButtonSize()
-        self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=WORKAROUND_NORMAL_FONT, anchor='n', text='New Game', command=self.newGameStart)
+        self.window.addWidget(PyminButton, 'display', 'newgamebutton', x=110, y=tempcalc[0], width=tempcalc[1], height=30, font=NORMAL_FONT, anchor='n', text='New Game', command=self.newGameStart)
 
         # Button Panel
-        self.window.addWidget(PyminButton, 'display', 'button1', x=200, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent1, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel1', x=310, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button1', x=200, y=30, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent1, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel1', x=310, y=63, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button2', x=360, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent2, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel2', x=470, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button2', x=360, y=30, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent2, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel2', x=470, y=63, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button3', x=520, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent3, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel3', x=630, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button3', x=520, y=30, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent3, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel3', x=630, y=63, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button4', x=680, y=30, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent4, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel4', x=790, y=63, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button4', x=680, y=30, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent4, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel4', x=790, y=63, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button5', x=200, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent5, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel5', x=310, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button5', x=200, y=96, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent5, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel5', x=310, y=129, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button6', x=360, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent6, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel6', x=470, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button6', x=360, y=96, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent6, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel6', x=470, y=129, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button7', x=520, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent7, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel7', x=630, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button7', x=520, y=96, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent7, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel7', x=630, y=129, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button8', x=680, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent8, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel8', x=790, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button8', x=680, y=96, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent8, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel8', x=790, y=129, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button9', x=200, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent9, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel9', x=310, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button9', x=200, y=162, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent9, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel9', x=310, y=195, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button10', x=360, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent10, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel10', x=470, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button10', x=360, y=162, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent10, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel10', x=470, y=195, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button11', x=520, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent11, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel11', x=630, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button11', x=520, y=162, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent11, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel11', x=630, y=195, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'button12', x=680, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, command=self.buttonEvent12, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel12', x=790, y=195, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminButton, 'display', 'button12', x=680, y=162, width=140, height=46, font=NORMAL_FONT, command=self.buttonEvent12, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'amountlabel12', x=790, y=195, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=WORKAROUND_NORMAL_FONT, text='Discard', command=self.buttonEventDiscard, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'discardbutton', x=840, y=162, width=140, height=46, font=NORMAL_FONT, text='Discard', command=self.buttonEventDiscard, visible=False)
 
         # New Save/Load Dialog
-        self.window.addWidget(PyminScrolledListbox, "display", "savefileselect", x=200, y=30, width=460, height=154, font=WORKAROUND_NORMAL_FONT, sbwidth=12, background="#FFFFFF", foreground="#000000", visible=False)
-        self.window.addWidget(PyminLabel, "display", "savefilelabel", x=200, y=184, width=75, height=24, font=WORKAROUND_NORMAL_FONT, background=self.backgroundColor, foreground=self.textColor, text="File Name:", visible=False)
-        self.window.addWidget(PyminEntry, "display", "savefileentry", x=275, y=184, width=385, height=24, font=WORKAROUND_NORMAL_FONT, background="#FFFFFF", foreground="#000000", visible=False)
+        self.window.addWidget(PyminScrolledListbox, "display", "savefileselect", x=200, y=30, width=460, height=154, font=NORMAL_FONT, sbwidth=12, background="#FFFFFF", foreground="#000000", visible=False)
+        self.window.addWidget(PyminLabel, "display", "savefilelabel", x=200, y=184, width=75, height=24, font=NORMAL_FONT, background=self.backgroundColor, foreground=self.textColor, text="File Name:", visible=False)
+        self.window.addWidget(PyminEntry, "display", "savefileentry", x=275, y=184, width=385, height=24, font=NORMAL_FONT, background="#FFFFFF", foreground="#000000", visible=False)
 
-        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textmain', x=200, y=210, width=622, height=430, font=WORKAROUND_NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
-        self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=WORKAROUND_NORMAL_FONT, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=WORKAROUND_NORMAL_FONT, visible=False)
-        self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=WORKAROUND_NORMAL_FONT, text='000', visible=False)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textmain', x=200, y=210, width=622, height=430, font=NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor)
+        self.window.addWidget(PyminBGLabel, 'display', 'pagelabel', x=843, y=30, width=120, height=30, font=NORMAL_FONT, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'moveitembutton', x=920, y=96, width=140, height=46, font=NORMAL_FONT, visible=False)
+        self.window.addWidget(PyminBGLabel, 'display', 'moveitemamount', x=1030, y=129, width=30, height=15, font=NORMAL_FONT, text='000', visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Look', command=self.side1Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Stats', command=self.side2Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'effectsbutton', x=989, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Effects', command=self.side3Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'helpbutton', x=1072, y=210, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Help', command=self.side4Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'levelsbutton', x=823, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Levels', command=self.side5Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'gearbutton', x=906, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Gear', command=self.side6Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'titlesbutton', x=989, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Titles', command=self.side7Event, visible=False)
-        self.window.addWidget(PyminButton, 'display', 'creditsbutton', x=1072, y=242, width=80, height=30, font=WORKAROUND_NORMAL_FONT, text='Credits', command=self.side8Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'looksbutton', x=823, y=210, width=80, height=30, font=NORMAL_FONT, text='Look', command=self.side1Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'statsbutton', x=906, y=210, width=80, height=30, font=NORMAL_FONT, text='Stats', command=self.side2Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'effectsbutton', x=989, y=210, width=80, height=30, font=NORMAL_FONT, text='Effects', command=self.side3Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'helpbutton', x=1072, y=210, width=80, height=30, font=NORMAL_FONT, text='Help', command=self.side4Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'levelsbutton', x=823, y=242, width=80, height=30, font=NORMAL_FONT, text='Levels', command=self.side5Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'gearbutton', x=906, y=242, width=80, height=30, font=NORMAL_FONT, text='Gear', command=self.side6Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'titlesbutton', x=989, y=242, width=80, height=30, font=NORMAL_FONT, text='Titles', command=self.side7Event, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'creditsbutton', x=1072, y=242, width=80, height=30, font=NORMAL_FONT, text='Credits', command=self.side8Event, visible=False)
 
-        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=WORKAROUND_NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
 
-        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=WORKAROUND_NORMAL_FONT, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
-        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=(WORKAROUND_NORMAL_FONT[0], WORKAROUND_NORMAL_FONT[1]-2), text='A', command=self.option2Event)
-        self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='A', command=self.option3Event)
-        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=(WORKAROUND_NORMAL_FONT[0], WORKAROUND_NORMAL_FONT[1]+2), text='A', command=self.option4Event)
-        self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='B', command=self.option5Event)
-        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
-        self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=WORKAROUND_NORMAL_FONT, text='O', command=self.option7Event)
+        self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=NORMAL_FONT, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
+        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size']-2), text='A', command=self.option2Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=NORMAL_FONT, text='A', command=self.option3Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size']+2), text='A', command=self.option4Event)
+        self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=NORMAL_FONT, text='B', command=self.option5Event)
+        self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=NORMAL_FONT, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
+        self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=NORMAL_FONT, text='O', command=self.option7Event)
 
-        self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=WORKAROUND_NORMAL_FONT, anchor='center', text='Appearance', command=self.appearance, visible=False)
+        self.window.addWidget(PyminButton, 'display', 'appearancebutton', x=990, y=426, width=150, height=50, font=NORMAL_FONT, anchor='center', text='Appearance', command=self.appearance, visible=False)
 
         self.frame1()
 
