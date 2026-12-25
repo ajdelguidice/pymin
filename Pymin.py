@@ -3395,6 +3395,19 @@ class PyminButton(itk.itkFrame):
             self.place_forget()
 
 
+class PyminFileEntry(itk.itkFrame):
+    # TODO: Make this work properly
+    # TODO: Replace itk.FileEntryBox with this
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.entry = tkinter.Entry(self)
+        self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH)
+        self.button = tkinter.Button(self)
+        self.button.pack(side=tkinter.RIGHT, fill=tkinter.Y)
+        ...
+    ...
+
+
 class Math:
     # Temporary class to use until this entire program uses as3lib types
     def ceil(val: int | float):
@@ -6394,7 +6407,7 @@ class SaveConverter(PyminWindow):
         self.window.addFileEntryBox('display', 'inputfilebox', x=50, y=150, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Input File', filetype='file', fileaction='open', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
         self.window.addWidget(PyminLabel, 'display', 'inputfilecombotext', x=390, y=150, width=40, height=24, font=NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self._inputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
+        self._inputfilecombobox = ttk.Combobox(self.window, font=NORMAL_FONT)
         self.inputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
         self.inputFileCombobox.place(x=390, y=174, width=60, height=24, anchor='nw')
         self.inputFileCombobox.current(0)
@@ -6402,7 +6415,7 @@ class SaveConverter(PyminWindow):
         self.window.addFileEntryBox('display', 'outputfilebox', x=50, y=210, width=320, height=24, font=WORKAROUND_NORMAL_FONT, text='Output File', filetype='file', fileaction='save', initdir=mainobject.saveLocation, foreground=self.textColor, background=self.backgroundColor)
         self.window.addWidget(PyminLabel, 'display', 'outputfilecombotext', x=390, y=210, width=40, height=24, font=NORMAL_FONT, anchor='nw', text='Type', foreground=self.textColor, background=self.backgroundColor)
 
-        self._outputfilecombobox = ttk.Combobox(self.window, font=WORKAROUND_NORMAL_FONT)
+        self._outputfilecombobox = ttk.Combobox(self.window, font=NORMAL_FONT)
         self.outputFileCombobox['values'] = ('detect', 'xml', 'sol', 'nim', 'toml')
         self.outputFileCombobox.place(x=390, y=234, width=60, height=24, anchor='nw')
         self.outputFileCombobox.current(0)
@@ -6931,6 +6944,28 @@ class DebugVariableDisplay(PyminWindow):
 
 
 class DebugAffinityChange(PyminWindow):
+    AFFINITY_VAR_MAP = {
+            '1': 'human',
+            '2': 'horse',
+            '3': 'wolf',
+            '4': 'cat',
+            '5': 'cow',
+            '6': 'lizard',
+            '7': 'rabbit',
+            '8': 'mouse',
+            '9': 'bird',
+            '10': 'pig',
+            '11': 'skunk',
+            '12': 'bug',
+            'L1001': 'cowTaurAffinity',
+            'L1002': 'humanTaurAffinity',
+            'B2': 'twoBoobAffinity',
+            'B4': 'fourBoobAffinity',
+            'B6': 'sixBoobAffinity',
+            'B8': 'eightBoobAffinity',
+            'B10': 'tenBoobAffinity'
+        }
+
     def _set_enforceSize(self, value: bool):
         if value:
             self.window.geometry('170x100')
@@ -6994,35 +7029,19 @@ class DebugAffinityChange(PyminWindow):
             self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugAffinityChange.changeAffinity] Game not loaded.')
         aff = self.typeEntry.get().upper()
-        validAff = {
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8",
-            "9",
-            "10",
-            "11",
-            "12",
-            "L1001",
-            "L1002",
-            "B2",
-            "B4",
-            "B6",
-            "B8",
-            "B10"
-        }
-        if aff not in validAff:
+        if aff not in DebugAffinityChange.AFFINITY_VAR_MAP.keys():
             self.messageBox.text = f'Type {aff} is invalid.'
-            raise Error(f'[DebugAffinityChange.changeAffinity] Type {aff} is invalid. Valid types are 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, L1001, L1002, B2, B4, B6, B8, B10.')
+            raise Error(f'[DebugAffinityChange.changeAffinity] Type {aff} is invalid. Valid types are {list(DebugAffinityChange.AFFINITY_VAR_MAP.keys()).join(', ')}.')
         amount = parseInt(self.amountEntry.get(), 10)
         if math.isnan(amount):
             self.messageBox.text = 'Amount must be an integer'
             raise Error('[DebugAffinityChange.changeAffinity] Amount must be an integer.')
-        mainobject.game.debugChangeAffinity(aff, int(amount))
+        variable = DebugAffinityChange.AFFINITY_VAR_MAP[aff]
+        setattr(mainobject.game, variable, getattr(mainobject.game, variable) + int(amount))
+        if mainobject.game.currentState == GameState.GENERAL and mainobject.game.saveGameButton.visible and mainobject.game.loadGameButton.visible and mainobject.game.newGameButton.visible:
+            # Should only happen when in doGeneral
+            mainobject.game.doProcess(override='aff')
+        mainobject.detailedDebug()
 
 
 class DebugGiveItem(PyminWindow):
@@ -30837,50 +30856,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.statsPaneSensitivityImage.image_name = ''
         self.statsPaneHPImage.image_name = ''
         self.statsPaneLustImage.image_name = ''
-
-    def debugChangeAffinity(self, affinity, amount):
-        if affinity == '1':
-            self.human += amount
-        elif affinity == '2':
-            self.horse += amount
-        elif affinity == '3':
-            self.wolf += amount
-        elif affinity == '4':
-            self.cat += amount
-        elif affinity == '5':
-            self.cow += amount
-        elif affinity == '6':
-            self.lizard += amount
-        elif affinity == '7':
-            self.rabbit += amount
-        elif affinity == '8':
-            self.mouse += amount
-        elif affinity == '9':
-            self.bird += amount
-        elif affinity == '10':
-            self.pig += amount
-        elif affinity == '11':
-            self.skunk += amount
-        elif affinity == '12':
-            self.bug += amount
-        elif affinity == 'L1001':
-            self.cowTaurAffinity += amount
-        elif affinity == 'L1002':
-            self.humanTaurAffinity += amount
-        elif affinity == 'B2':
-            self.twoBoobAffinity += amount
-        elif affinity == 'B4':
-            self.fourBoobAffinity += amount
-        elif affinity == 'B6':
-            self.sixBoobAffinity += amount
-        elif affinity == 'B8':
-            self.eightBoobAffinity += amount
-        elif affinity == 'B10':
-            self.tenBoobAffinity += amount
-        if self.currentState == GameState.GENERAL and self.saveGameButton.visible and self.loadGameButton.visible and self.newGameButton.visible:
-            # Should only happen when in doGeneral
-            self.doProcess(override='aff')
-        mainobject.detailedDebug()
 
 
 class PyminMain:
