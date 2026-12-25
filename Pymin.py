@@ -7024,8 +7024,7 @@ class DebugAffinityChange(PyminWindow):
         self._isOpen = True
 
     def changeAffinity(self):
-        # TODO: Use enum
-        if mainobject.game.currentState == 0:
+        if mainobject.game.currentState == GameState.GAME_UNLOADED:
             self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugAffinityChange.changeAffinity] Game not loaded.')
         aff = self.typeEntry.get().upper()
@@ -7105,7 +7104,7 @@ class DebugGiveItem(PyminWindow):
         self._isOpen = True
 
     def giveItem(self):
-        if mainobject.game.currentState == 0:
+        if mainobject.game.currentState == GameState.GAME_UNLOADED:
             self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugGiveItem.giveItem] Game not loaded.')
         ID = parseInt(self.IDEntry.get(), 10)
