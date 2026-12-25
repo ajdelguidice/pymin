@@ -517,7 +517,7 @@ class ItemStatsItem(GenericStatsItem):
     _LONGNAME_FALLBACK = "ITEM FULL NAME ERROR"
 
     @property
-    def longName(self):
+    def longName(self) -> str:
         return self.get('longName', self._LONGNAME_FALLBACK)
 
     def description(self, context):
@@ -529,29 +529,30 @@ class ItemStatsItem(GenericStatsItem):
         return desc
 
     @property
-    def longDescription(self):
+    def longDescription(self) -> str:
         return self.longName + '\n\n' + self.description(mainobject.game)
 
     @property
-    def stackMax(self):
+    def stackMax(self) -> int:
         return self.get('stackMax', 0)
 
     @property
-    def foodValue(self):
+    def foodValue(self) -> int:
         return self.get('foodValue', 0) * 2
 
     @property
-    def isMagicItem(self):
+    def isMagicItem(self) -> bool:
         return self.get('isMagicItem', False)
 
     @property
-    def useAction(self):
+    def useAction(self) -> ItemUseAction:
         return self.get('useAction', ItemUseAction.NONE)
 
 
 class DyeItemStatsItem(ItemStatsItem):
     @property
-    def dyeColor(self):
+    def dyeColor(self) -> int | str:
+        # TODO: Better fallback for this
         return self.get('dyeColor', 'ITEM DYE COLOR ERROR')
 
 
@@ -1685,7 +1686,7 @@ class HairstyleStatsItem(GenericStatsItem):
         return self.get('shortDescription', 'HAIR DESC_SHORT ERROR')
 
     @property
-    def hasLengthOptions(self):
+    def hasLengthOptions(self) -> bool:
         return self['hasLengthOptions']
 
 
@@ -2061,23 +2062,23 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
 
 class RecipeStatsItem(GenericStatsItem):
     @property
-    def longName(self):
+    def longName(self) -> str:
         return self.get('longName', '')
 
     @property
-    def longDescription(self):
+    def longDescription(self) -> str:
         return self.longName + '\n\n' + self.description + '\n\n' + self.difficultyDescription
 
     @property
-    def level(self):
+    def level(self) -> AlchemyLevel:
         return self['level']
 
     @property
-    def creates(self):
+    def creates(self) -> Item:
         return self['creates']
 
     @property
-    def difficultyName(self):
+    def difficultyName(self) -> str:
         if self.level == AlchemyLevel.SIMPLE:
             return 'Simple'
         if self.level == AlchemyLevel.COMPLEX:
@@ -2087,7 +2088,7 @@ class RecipeStatsItem(GenericStatsItem):
         return f'DIFFICULTY ERROR {self.level}'
 
     @property
-    def difficultyDescription(self):
+    def difficultyDescription(self) -> str:
         return f'Alchemy difficulty: {self.difficultyName}'
 
     def learn(self, player):
@@ -2606,11 +2607,11 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
 
 class SpecialAbilityStatsItem(frozendict):
     @property
-    def name(self):
+    def name(self) -> str:
         return self.get('name', 'SPECIAL ABILITY NAME ERROR')
 
     @property
-    def description(self):
+    def description(self) -> str:
         return self.get('description', 'SPECIAL ABILITY DESC ERROR')
 
 
@@ -2681,27 +2682,27 @@ FACE_DESCRIPTIONS = frozendict({
 
 class ConfigDocsItem(frozendict):
     @property
-    def name(self):
+    def name(self) -> str:
         return self['name']
 
     @property
-    def menuName(self):
+    def menuName(self) -> str:
         return self.get('menuName', self.name)
 
     @property
-    def implementationIncomplete(self):
+    def implementationIncomplete(self) -> bool:
         return self.get('implementationIncomplete', False)
 
     @property
-    def backwardsIncompatible(self):
+    def backwardsIncompatible(self) -> bool:
         return self.get('backwardsIncompatible', False)
 
     @property
-    def compatibleVersion(self):
+    def compatibleVersion(self) -> int | None:
         return self.get('minCompatVer')
 
     @property
-    def description(self):
+    def description(self) -> str:
         description = ''
         if self.implementationIncomplete:
             description += '(Partially Implemented) '
@@ -2709,14 +2710,14 @@ class ConfigDocsItem(frozendict):
         return description
 
     @property
-    def tooltip(self):
+    def tooltip(self) -> str:
         description = self.description
         if self.backwardsIncompatible:
             description += ' (Incompatible with the original game)'
         return description
 
     @property
-    def storageVariable(self):
+    def storageVariable(self) -> str:
         return self['variable']
 
     def getCompatibleVersionString(self) -> str | None:
@@ -4727,7 +4728,7 @@ class PyminWindow:
             self.open()
 
     @property
-    def window(self):
+    def window(self) -> itk.itkWindow:
         return self._window
 
     @property
@@ -5225,7 +5226,7 @@ class WikiPages:
         if ID == Item.WORKER_EGG:
             return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
 
-        return f"WIKI ITEM PAGE ERROR {Num}"
+        return f"WIKI ITEM PAGE ERROR {ID}"
 
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
@@ -6467,6 +6468,7 @@ class SE_Combobox(tkinter.Entry):
     def _dropDownIndicator_onRelease(self, event):
         self.dropDownIndicator['bg'] = '#FFFFFF'
 
+    # TODO: Type annotation
     @property
     def values(self):
         return self._values.get()
@@ -9638,19 +9640,25 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.rndArray.clear()
         return result
 
-    def doStatsUpDownImages(self, stre: int, menta: int, libi: int, sens: int):
+    def doStrengthUpDownImage(self, stre: int):
         if (stre > 0):
             self.statsPaneStrengthImage.image_name = 'up'
         elif (stre < 0):
             self.statsPaneStrengthImage.image_name = 'down'
+
+    def doMentalityUpDownImage(self, menta: int):
         if (menta > 0):
             self.statsPaneMentalityImage.image_name = 'up'
         elif (menta < 0):
             self.statsPaneMentalityImage.image_name = 'down'
+
+    def doLibidoUpDownImage(self, libi: int):
         if (libi > 0):
             self.statsPaneLibidoImage.image_name = 'up'
         elif (libi < 0):
             self.statsPaneLibidoImage.image_name = 'down'
+
+    def doSensitivityUpDownImage(self, sens: int):
         if (sens > 0):
             self.statsPaneSensitivityImage.image_name = 'up'
         elif (sens < 0):
@@ -9662,6 +9670,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         if self.currentState != GameState.BATTLE:
             self.hideUpDown()
+        # TODO: Handle these with properties
         self.strength += stre
         self.mentality += menta
         self.libido += libi
@@ -9686,7 +9695,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.lust = 100
         elif (self.lust < 0):
             self.lust = 0
-        self.doStatsUpDownImages(stre, menta, libi, sens)
+        self.doStrengthUpDownImage(stre)
+        self.doMentalityUpDownImage(menta)
+        self.doLibidoUpDownImage(libi)
+        self.doSensitivityUpDownImage(sens)
         self.statDisplay()
 
     def statsMod(self, stre: int, menta: int, libi: int, sens: int):
@@ -9695,11 +9707,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         if self.currentState != GameState.BATTLE:
             self.hideUpDown()
+        # TODO: Handle these with properties
         self.strMod += stre
         self.mentMod += menta
         self.libMod += libi
         self.senMod += sens
-        self.doStatsUpDownImages(stre, menta, libi, sens)
+        self.doStrengthUpDownImage(stre)
+        self.doMentalityUpDownImage(menta)
+        self.doLibidoUpDownImage(libi)
+        self.doSensitivityUpDownImage(sens)
         self.statDisplay()
 
     def statDisplay(self):
@@ -9783,7 +9799,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.HP = 30 + Math.floor(self.str / 2) + self.HPMod
         else:
             self.HP += changes
-        self.statDisplay()
 
     def doPassOut(self):
         '''
