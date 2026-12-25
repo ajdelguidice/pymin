@@ -82,7 +82,6 @@ TITLE_FONT = tkinter.font.Font(family="Times New Roman", size=20, weight="bold")
 OPTIONS_WINDOW_FONT = tkinter.font.Font(family='Times New Roman', size=11)
 
 # TODO: Remove these once itk has proper tkinter.font.Font support
-WORKAROUND_TOOLTIP_FONT = (TOOLTIP_FONT['family'], TOOLTIP_FONT['size'])
 WORKAROUND_NORMAL_FONT = (NORMAL_FONT['family'], NORMAL_FONT['size'])
 WORKAROUND_OPTIONS_WINDOW_FONT = (OPTIONS_WINDOW_FONT['family'], OPTIONS_WINDOW_FONT['size'])
 
@@ -3382,61 +3381,6 @@ class PyminButton(itk.itkFrame):
     @enabled.setter
     def enabled(self, value: bool):
         self.state = 'normal' if value else 'disabled'
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminEntryWithLabel(itk.itkFrame):
-    # TODO: Font object support
-    def __init__(self, master, **kwargs):
-        text = kwargs.pop('text', '')
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-        self.label = tkinter.Label(self)
-        self.label.pack(side=tkinter.LEFT, fill=tkinter.Y)
-        self.entry = tkinter.entry(self)
-        self.entry.pack(side=tkinter.RIGHT, fill=tkinter.BOTH)
-
-        self.text = text
-
-    def get(self):
-        return self.entry.get()
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    def _updateLabel(self):
-        self.label['width'] = tkinter.font.Font(family=self._font, size=round(self._fontSize * self._window.mult), weight=self._fontStyle).measure(self.text)
-
-    def update(self):
-        if self.visible:
-            nm = self._window.mult
-            self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
-            self._updateLabel()
-
-    def updateText(self):
-        self.label['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
-        self._updateLabel()
-
-    @property
-    def text(self) -> str:
-        return self._text
-
-    @text.setter
-    def text(self, value: str):
-        self._text = value
-        self.label['text'] = value
 
     @property
     def visible(self) -> bool:
@@ -6997,8 +6941,24 @@ class DebugAffinityChange(PyminWindow):
         return self.window._children['label']
 
     @property
-    def entryCombo(self):
-        return self.window._children['combo']
+    def typeLabel(self):
+        return self.window._children['TypeLabel']
+
+    @property
+    def typeEntry(self):
+        return self.window._children['TypeEntry']
+
+    @property
+    def amountLabel(self):
+        return self.window._children['AmountLabel']
+
+    @property
+    def amountEntry(self):
+        return self.window._children['AmountEntry']
+
+    @property
+    def okButton(self):
+        return self.window._children['okButton']
 
     @property
     def messageBox(self):
@@ -7019,17 +6979,21 @@ class DebugAffinityChange(PyminWindow):
             self.window.resizable = False
 
         self.window.addWidget(PyminNWHLabel, 'display', 'label', x=85, y=7, anchor='n', font=TOOLTIP_FONT, text='Affinity Change')
-        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=160, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=65, buttonwidth=30, text=('Type:', 'Amount:'), buttontext='Ok', rows=2, command=self.changeAffinity)
+        self.window.addWidget(PyminLabel, 'display', 'TypeLabel', x=5, y=30, width=65, height=23, font=TOOLTIP_FONT, text='Type:')
+        self.window.addWidget(PyminEntry, 'display', 'TypeEntry', x=70, y=30, width=65, height=23, font=TOOLTIP_FONT)
+        self.window.addWidget(PyminLabel, 'display', 'AmountLabel', x=5, y=53, width=65, height=23, font=TOOLTIP_FONT, text='Amount:')
+        self.window.addWidget(PyminEntry, 'display', 'AmountEntry', x=70, y=53, width=65, height=23, font=TOOLTIP_FONT)
+        self.window.addWidget(PyminButton, 'display', 'okButton', x=70+65, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.changeAffinity)
         self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
 
     def changeAffinity(self):
+        # TODO: Use enum
         if mainobject.game.currentState == 0:
             self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugAffinityChange.changeAffinity] Game not loaded.')
-        values = self.entryCombo.getEntries()
-        aff = values[0].upper()
+        aff = self.typeEntry.get().upper()
         validAff = {
             "1",
             "2",
@@ -7054,7 +7018,7 @@ class DebugAffinityChange(PyminWindow):
         if aff not in validAff:
             self.messageBox.text = f'Type {aff} is invalid.'
             raise Error(f'[DebugAffinityChange.changeAffinity] Type {aff} is invalid. Valid types are 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, L1001, L1002, B2, B4, B6, B8, B10.')
-        amount = parseInt(values[1], 10)
+        amount = parseInt(self.amountEntry.get(), 10)
         if math.isnan(amount):
             self.messageBox.text = 'Amount must be an integer'
             raise Error('[DebugAffinityChange.changeAffinity] Amount must be an integer.')
@@ -7074,8 +7038,24 @@ class DebugGiveItem(PyminWindow):
         return self.window._children['label']
 
     @property
-    def entryCombo(self):
-        return self.window._children['combo']
+    def IDLabel(self):
+        return self.window._children['IDLabel']
+
+    @property
+    def IDEntry(self):
+        return self.window._children['IDEntry']
+
+    @property
+    def quantityLabel(self):
+        return self.window._children['QuantityLabel']
+
+    @property
+    def quantityEntry(self):
+        return self.window._children['QuantityEntry']
+
+    @property
+    def okButton(self):
+        return self.window._children['okButton']
 
     @property
     def messageBox(self):
@@ -7096,9 +7076,11 @@ class DebugGiveItem(PyminWindow):
             self.window.resizable = False
 
         self.window.addWidget(PyminNWHLabel, 'display', 'label', x=75, y=7, anchor='n', font=TOOLTIP_FONT, text='Give Item')
-        #self.window.addWidget(PyminEntryWithLabel, 'display', 'IDCombo', x=..., y=..., width=..., height=..., font=TOOLTIP_FONT)
-        #self.window.addWidget(PyminEntryWithLabel, 'display', 'QualityCombo', x=..., y=..., width=..., height=..., font=TOOLTIP_FONT)
-        self.window.addWidget(itk.ComboEntryBox, 'display', 'combo', x=5, y=30, width=140, height=23, font=WORKAROUND_TOOLTIP_FONT, textwidth=55, buttonwidth=30, text=('ID:', 'Quantity:'), buttontext='Ok', rows=2, command=self.giveItem)
+        self.window.addWidget(PyminLabel, 'display', 'IDLabel', x=5, y=30, width=55, height=23, font=TOOLTIP_FONT, text='ID:')
+        self.window.addWidget(PyminEntry, 'display', 'IDEntry', x=60, y=30, width=55, height=23, font=TOOLTIP_FONT)
+        self.window.addWidget(PyminLabel, 'display', 'QuantityLabel', x=5, y=53, width=55, height=23, font=TOOLTIP_FONT, text='Quantity:')
+        self.window.addWidget(PyminEntry, 'display', 'QuantityEntry', x=60, y=53, width=55, height=23, font=TOOLTIP_FONT)
+        self.window.addWidget(PyminButton, 'display', 'okButton', x=60+55, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.giveItem)
         self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
@@ -7107,8 +7089,7 @@ class DebugGiveItem(PyminWindow):
         if mainobject.game.currentState == 0:
             self.messageBox.text = 'Error: Game not loaded'
             raise Error('[DebugGiveItem.giveItem] Game not loaded.')
-        EN = self.entryCombo.getEntries()
-        ID = parseInt(EN[0], 10)
+        ID = parseInt(self.IDEntry.get(), 10)
         if math.isnan(ID):
             self.messageBox.text = 'ID must be an integer'
             raise Error('[DebugGiveItem.giveItem] ID must be an integer.')
@@ -7116,7 +7097,7 @@ class DebugGiveItem(PyminWindow):
         if ID not in ITEM_STATS.keys():
             self.messageBox.text = f'Invalid ItemID: {ID}'
             raise Error('[DebugGiveItem.giveItem] ID must be a valid ItemID.')
-        QUAN = parseInt(EN[1], 10)
+        QUAN = parseInt(self.quantityEntry.get(), 10)
         if math.isnan(QUAN):
             self.messageBox.text = 'Quantity must be an integer'
             raise Error('[DebugGiveItem.giveItem] Quantity must be an integer.')
