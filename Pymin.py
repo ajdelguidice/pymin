@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 import as3lib
 from as3lib import (Array, as3state, each, EnableDebug, Error, Number,
-                    parseInt, RangeError, setHeaderInfo, TOML, trace, Vector)  # Math
+                    parseInt, RangeError, setHeaderInfo, TOML, trace, uint,
+                    Vector)  # Math
 from as3lib.helpers import isValidDirectory, textObject
 from as3lib.flash.desktop import _ToolkitEvent, _TkMouse
 from as3lib.flash.net import SharedObject
@@ -2968,24 +2969,6 @@ CONFIG_DOCS = frozendict({
 
 class KeyStateStorage:
     @property
-    def hotkeysDisabled(self) -> bool:
-        # Used to disable hotkeys when in a text input field
-        return self._hotkeysDisabled
-
-    @hotkeysDisabled.setter
-    def hotkeysDisabled(self, value: bool):
-        self._hotkeysDisabled = value
-
-    @property
-    def disabledKeys(self) -> set:
-        # Set of disabled hotkeys by keycode. If self.hotkeysDisabled is True, this will be used as a whitelist instead.
-        return self._disabledKeys
-
-    @disabledKeys.setter
-    def disabledKeys(self, value: set):
-        self._disabledKeys = value
-
-    @property
     def altHeld(self) -> bool:
         return self._altHeld
 
@@ -3019,8 +3002,6 @@ class KeyStateStorage:
         self._overrideShift = value
 
     def __init__(self):
-        self.hotkeysDisabled = False
-        self.disabledKeys = set()
         self.altHeld = False
         self.ctrlHeld = False
         self.shiftHeld = False
@@ -3051,15 +3032,6 @@ class KeyStateStorage:
             self.ctrlHeld = False
         elif keyCode == Keyboard.ALTERNATE:
             self.altHeld = False
-
-    def disableKeys(self, e, disabledKeys: set = None):
-        self.hotkeysDisabled = True
-        if disabledKeys is not None:
-            self.disabledKeys = disabledKeys
-
-    def enableKeys(self, *e):
-        self.hotkeysDisabled = False
-        self.disabledKeys = set()
 
 
 KeyState = KeyStateStorage()
@@ -4843,14 +4815,48 @@ class PyminWindow:
     def _set_textColor(self, value: str):
         ...
 
+    @property
+    def hotkeysDisabled(self) -> bool:
+        # Used to disable hotkeys when in a text input field
+        return self._hotkeysDisabled
+
+    @hotkeysDisabled.setter
+    def hotkeysDisabled(self, value: bool):
+        self._hotkeysDisabled = value
+
+    @property
+    def disabledKeys(self) -> set:
+        # Set of disabled hotkeys by keycode. If self.hotkeysDisabled is True, this will be used as a whitelist instead.
+        return self._disabledKeys
+
+    @disabledKeys.setter
+    def disabledKeys(self, value: set):
+        self._disabledKeys = value
+
     def __init__(self):
         self._isOpen = False
         self._window = None
+        self.hotkeysDisabled = False
+        self.disabledKeys = set()
+
+    def disableKeyPress(self, e, disabledKeys: set = None):
+        self.hotkeysDisabled = True
+        if disabledKeys is not None:
+            self.disabledKeys = disabledKeys
+
+    def enableKeyPress(self, *e):
+        self.hotkeysDisabled = False
+        self.disabledKeys = set()
+
+    def isHotkeyEnabled(self, keyCode: uint) -> bool:
+        return (self.hotkeysDisabled and keyCode in self.disabledKeys or not self.hotkeysDisabled and keyCode not in self.disabledKeys) or KeyState.altHeld
 
     def keyPress(self, e):
         KeyState.keyPress(e)
         mainobject.detailedDebug()
-        self._key_press_handler(_ToolkitEvent.GetKeyboardEvent(e).keyCode)
+        keyCode = _ToolkitEvent.GetKeyboardEvent(e).keyCode
+        if self.isHotkeyEnabled(keyCode):
+            self._key_press_handler(keyCode)
 
     def _key_press_handler(self, keyCode):
         ...
@@ -6207,7 +6213,7 @@ class PyminWiki(PyminWindow):
     def _close(self, *e):
         self._isOpen = False
 
-    def hotKeys(self, keyCode):
+    def hotKeys(self, keyCode: uint):
         if keyCode in {Keyboard.Q, Keyboard.BACKSPACE, Keyboard.NUMPAD_7} and self.isOpen:
             self.close()
         elif keyCode in {Keyboard.W, 'midKeyW', Keyboard.NUMPAD_8}:
@@ -9002,92 +9008,90 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
     def option7Event(self):
         self.toggleSide()
 
-    def hotKeys(self, keyCode):
+    def hotKeys(self, keyCode: uint):
         '''
         Executes hotkey behaviour from its actionscript keycode
         '''
-        keyEnabled = (KeyState.hotkeysDisabled and keyCode in KeyState.disabledKeys or not KeyState.hotkeysDisabled and keyCode not in KeyState.disabledKeys) or KeyState.altHeld
-
-        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.button1.visible and self.button1.enabled:
+        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and self.button1.visible and self.button1.enabled:
             self.doButtonEvent(1)
 
         elif (keyCode == Keyboard.W or keyCode == Keyboard.NUMPAD_8):
-            if self.nsldFileList.visible and keyEnabled:
+            if self.nsldFileList.visible:
                 self.nsldSelectionUp()
-            elif keyEnabled and self.button2.visible and self.button2.enabled:
+            elif self.button2.visible and self.button2.enabled:
                 self.doButtonEvent(2)
 
-        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.button3.visible and self.button3.enabled:
+        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and self.button3.visible and self.button3.enabled:
             self.doButtonEvent(3)
 
-        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.button4.visible and self.button4.enabled:
+        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and self.button4.visible and self.button4.enabled:
             self.doButtonEvent(4)
 
-        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.button5.visible and self.button5.enabled:
+        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and self.button5.visible and self.button5.enabled:
             self.doButtonEvent(5)
 
         elif (keyCode == Keyboard.S or keyCode == Keyboard.NUMPAD_5):
-            if self.nsldFileList.visible and keyEnabled:
+            if self.nsldFileList.visible:
                 self.nsldSelectionDown()
-            elif keyEnabled and self.button6.visible and self.button6.enabled:
+            elif self.button6.visible and self.button6.enabled:
                 self.doButtonEvent(6)
 
-        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.button7.visible and self.button7.enabled:
+        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and self.button7.visible and self.button7.enabled:
             self.doButtonEvent(7)
 
-        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.button8.visible and self.button8.enabled:
+        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and self.button8.visible and self.button8.enabled:
             self.doButtonEvent(8)
 
-        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.button9.visible and self.button9.enabled:
+        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and self.button9.visible and self.button9.enabled:
             self.doButtonEvent(9)
 
-        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.button10.visible and self.button10.enabled:
+        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and self.button10.visible and self.button10.enabled:
             self.doButtonEvent(10)
 
-        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.button11.visible and self.button11.enabled:
+        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and self.button11.visible and self.button11.enabled:
             self.doButtonEvent(11)
 
-        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.button12.visible and self.button12.enabled:
+        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and self.button12.visible and self.button12.enabled:
             self.doButtonEvent(12)
 
-        elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and keyEnabled and self.discardButton.visible:
+        elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and self.discardButton.visible:
             if self.nsldFileList.visible or self.moveItemID != 0 and (self.inBag or self.inStash):
                 self.doButtonEvent(13)
 
-        elif (keyCode == Keyboard.LEFT) and keyEnabled and not mainobject.customThemeColor:
+        elif (keyCode == Keyboard.LEFT) and not mainobject.customThemeColor:
             mainobject.nextBackgroundColor()
 
-        elif (keyCode == Keyboard.UP) and keyEnabled:
+        elif (keyCode == Keyboard.UP):
             mainobject.fontSizeUp()
 
-        elif (keyCode == Keyboard.RIGHT) and keyEnabled and not mainobject.customFontColor:
+        elif (keyCode == Keyboard.RIGHT) and not mainobject.customFontColor:
             mainobject.nextTextColor()
 
-        elif (keyCode == Keyboard.DOWN) and keyEnabled:
+        elif (keyCode == Keyboard.DOWN):
             mainobject.fontSizeDown()
 
-        elif (keyCode == Keyboard.COMMA) and keyEnabled:
+        elif (keyCode == Keyboard.COMMA):
             mainobject.fontSizeReset()
 
-        elif (keyCode == Keyboard.PERIOD) and keyEnabled and self.sideViewButton.enabled:
+        elif (keyCode == Keyboard.PERIOD) and self.sideViewButton.enabled:
             self.toggleSide()
 
-        elif (keyCode == Keyboard.SLASH) and keyEnabled:
+        elif (keyCode == Keyboard.SLASH):
             mainobject.toggleBold()
 
-        elif (keyCode == Keyboard.F1) and keyEnabled and self.saveGameButton.visible:
+        elif (keyCode == Keyboard.F1) and self.saveGameButton.visible:
             self.saveGo()
 
-        elif (keyCode == Keyboard.F4) and keyEnabled and self.loadGameButton.visible:
+        elif (keyCode == Keyboard.F4) and self.loadGameButton.visible:
             self.loadGo()
 
-        elif (keyCode == Keyboard.BACKSPACE) and keyEnabled and self.newGameButton.visible:
+        elif (keyCode == Keyboard.BACKSPACE) and self.newGameButton.visible:
             self.newGameGo()
 
-        elif (keyCode == Keyboard.BACKQUOTE or keyCode == Keyboard.NUMPAD_DIVIDE) and keyEnabled:
+        elif (keyCode == Keyboard.BACKQUOTE or keyCode == Keyboard.NUMPAD_DIVIDE):
             mainobject.wiki.open()
 
-        elif mainobject.showSide and self.currentState != GameState.GAME_UNLOADED and keyEnabled:
+        elif mainobject.showSide and self.currentState != GameState.GAME_UNLOADED:
             if (keyCode == Keyboard.U):
                 self.sideEvent(1)
 
@@ -11220,10 +11224,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.nsldFileEntry.visible = True
             self.nsldFileList.bind("<<ListboxSelect>>", self.nsldSetEntryFromListbox)
             self.nsldFileList.bind("<Double-Button-1>", self.buttonEvent8)
-            self.nsldFileList.bind("<FocusIn>", partial(KeyState.disableKeys, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
-            self.nsldFileList.bind("<FocusOut>", KeyState.enableKeys)
-            self.nsldFileEntry.bind("<FocusIn>", KeyState.disableKeys)
-            self.nsldFileEntry.bind("<FocusOut>", KeyState.enableKeys)
+            self.nsldFileList.bind("<FocusIn>", partial(self.disableKeyPress, disabledKeys={Keyboard.NUMPAD_SUBTRACT, Keyboard.R, Keyboard.NUMPAD_ADD, Keyboard.F, Keyboard.NUMPAD_ENTER, Keyboard.V, Keyboard.NUMPAD_0, Keyboard.B, Keyboard.NUMPAD_8, Keyboard.W, Keyboard.NUMPAD_5, Keyboard.S, Keyboard.NUMPAD_6, Keyboard.D}))
+            self.nsldFileList.bind("<FocusOut>", self.enableKeyPress)
+            self.nsldFileEntry.bind("<FocusIn>", self.disableKeyPress)
+            self.nsldFileEntry.bind("<FocusOut>", self.enableKeyPress)
             self.nsldDisplay()
             self.nsldFileList.focus_force()
 
@@ -11297,7 +11301,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.nsldFileList.unbind("<FocusOut>")
             self.nsldFileEntry.unbind("<FocusIn>")
             self.nsldFileEntry.unbind("<FocusOut>")
-            KeyState.enableKeys()
+            self.enableKeyPress()
 
     def nsldClearSelection(self, select: int):
         self.nsldFileList.selection_clear(select)
@@ -31187,8 +31191,8 @@ class PyminMain:
 
     def debugVariableDisplayText(self) -> str:
         if self.game.currentState == GameState.GAME_UNLOADED:
-            return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nstashPage: {self.game.stash.page}\ntempBagPage: {self.game.tempBagPage}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
-        return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {KeyState.hotkeysDisabled}\ndisabledKeys: {KeyState.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nbagArray = {self.game.bag.items}\nbagStackArray = {self.game.bag.stack}\nstashPage: {self.game.stash.page}\nstashArray = {self.game.stash.items}\nstashStackArray = {self.game.stash.stack}\nmoveItemID: {self.game.moveItemID}\nmoveItemStack: {self.game.moveItemStack}\nmts: {self.game.mts}\nmtb: {self.game.mtb}\ntempBagPage: {self.game.tempBagPage}\nitemGainArray = {self.game.itemGainArray}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\ninBag: {self.game.inBag}\ninStash: {self.game.inStash}\ninShop: {self.game.inShop}\ncurrentZone: {self.game.currentZone}\nday: {self.game.day}\nhour: {self.game.hour}\nhrs: {self.game.hrs}\ninDungeon: {self.game.inDungeon}\ncurrentDungeon: {self.game.currentDungeon}\nskipExhaustion: {self.game.skipExhaustion}\ncurrentDayCare: {self.game.currentDayCare}\ngoToInDoProcess: {self.game.goToInDoProcess}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Player Stats|\nstr: {self.game.str}\nment: {self.game.ment}\nlib: {self.game.lib}\nsen: {self.game.sen}\nHP: {self.game.HP}\nlust: {self.game.lust}\ncoin: {self.game.coin}\nstrength: {self.game.strength}\nmentality: {self.game.mentality}\nlibido: {self.game.libido}\nsensitivity: {self.game.sensitivity}\nhunger: {self.game.hunger}\nSexP: {self.game.SexP}\nlevelUP: {self.game.levelUP}\nlevel: {self.game.level}\n\n|Player Stat Multipliers|\nstrMod: {self.game.strMod}\nmentMod: {self.game.mentMod}\nlibMod: {self.game.libMod}\nsenMod: {self.game.senMod}\nHPMod: {self.game.HPMod}\nSexPMod: {self.game.SexPMod}\ncoinMod: {self.game.coinMod}\n\n|Other Modifiers|\nrunMod: {self.game.runMod}\nrapeMod: {self.game.rapeMod}\ncarryMod: {self.game.carryMod}\npregChanceMod: {self.game.pregChanceMod}\nextraPregChance: {self.game.extraPregChance}\npregTimeMod: {self.game.pregTimeMod}\nenticeMod: {self.game.enticeMod}\nmilkHPMod: {self.game.milkMod}\nchangeMod: {self.game.changeMod}\nminLust: {self.game.minLust}\n\n|Player Affinities|\nhumanAffinity: {self.game.humanAffinity}\nhorseAffinity: {self.game.horseAffinity}\nwolfAffinity: {self.game.wolfAffinity}\ncatAffinity: {self.game.catAffinity}\ncowAffinity: {self.game.cowAffinity}\nlizardAffinity: {self.game.lizardAffinity}\nrabbitAffinity: {self.game.rabbitAffinity}\nmouseAffinity: {self.game.mouseAffinity}\nbirdAffinity: {self.game.birdAffinity}\npigAffinity: {self.game.pigAffinity}\nskunkAffinity: {self.game.skunkAffinity}\nbugAffinity: {self.game.bugAffinity}\nhumanTaurAffinity: {self.game.humanTaurAffinity}\ncowTaurAffinity: {self.game.cowTaurAffinity}\ntwoBoobAffinity: {self.game.twoBoobAffinity}\nfourBoobAffinity: {self.game.fourBoobAffinity}\nsixBoobAffinity: {self.game.sixBoobAffinity}\neightBoobAffinity: {self.game.eightBoobAffinity}\ntenBoobAffinity: {self.game.tenBoobAffinity}\n\n|Player Affinities (Add)|\nhuman: {self.game.human}\nhorse: {self.game.horse}\nwolf: {self.game.wolf}\ncat: {self.game.cat}\ncow: {self.game.cow}\nlizard: {self.game.lizard}\nrabbit: {self.game.rabbit}\nmouse: {self.game.mouse}\nbird: {self.game.bird}\npig: {self.game.pig}\nskunk: {self.game.skunk}\nbug: {self.game.bug}\n\n|Player Body Features|\ngender: {self.game.gender}\nrace: {self.game.race}\nbody: {self.game.body}\ndominant: {self.game.dominant}\nhips: {self.game.hips}\nbutt: {self.game.butt}\ntallness: {self.game.tallness}\nskinType: {self.game.skinType}\ntail: {self.game.tail}\nears: {self.game.ears}\nhair: {self.game.hair}\nhairLength: {self.game.hairLength}\nhairColor: {self.game.hairColor}\nlegType: {self.game.legType}\nwings: {self.game.wings}\nfaceType: {self.game.faceType}\nskinColor: {self.game.skinColor}\nnipType: {self.game.nipType}\n\n|Player Body Modifiers|\ncumMod: {self.game.cumMod}\ncockSizeMod: {self.game.cockSizeMod}\nvagSizeMod: {self.game.vagSizeMod}\nvagElastic: {self.game.vagElastic}\nmilkMod: {self.game.milkMod}\nvagBellyMod: {self.game.vagBellyMod}\nmilkCap: {self.game.milkCap}\nhipMod: {self.game.hipMod}\nbuttMod: {self.game.buttMod}\nbellyMod: {self.game.bellyMod}\ncockMoistMod: {self.game.cockMoistMod}\nvagMoistMod: {self.game.vagMoistMod}\n\n|Player Body Statuses|\nexhaustion: {self.game.exhaustion}\nexhaustionPenalty: {self.game.exhaustionPenalty}\nmilkEngorgement: {self.game.milkEngorgement}\nmilkEngorgementLevel: {self.game.milkEngorgementLevel}\nudderEngorgement: {self.game.udderEngorgement}\nudderEngorgementLevel: {self.game.udderEngorgementLevel}\nheat: {self.game.heat}\nheatTime: {self.game.heatTime}\nheatMaxTime: {self.game.heatMaxTime}\nlactation: {self.game.lactation}\nudderLactation: {self.game.udderLactation}\nlustPenalty: {self.game.lustPenalty}\nnipplePlay: {self.game.nipplePlay}\nudderPlay: {self.game.udderPlay}\nblueBalls: {self.game.blueBalls}\n\n|Player \"Male\" Parts|\ncockTotal: {self.game.cockTotal}\nhumanCocks: {self.game.humanCocks}\nhorseCocks: {self.game.horseCocks}\nwolfCocks: {self.game.wolfCocks}\ncatCocks: {self.game.catCocks}\nlizardCocks: {self.game.lizardCocks}\nrabbitCocks: {self.game.rabbitCocks}\nbugCocks: {self.game.bugCocks}\ncockSize: {self.game.cockSize}\ncockMoist: {self.game.cockMoist}\nballs: {self.game.balls}\nballSize: {self.game.ballSize}\nshowBalls: {self.game.showBalls}\nknot: {self.game.knot}\nneuterizerHideBalls: {self.game.neuterizerHideBalls}\n\n|Player \"Female\" Parts|\nbreastSize: {self.game.breastSize}\nboobTotal: {self.game.boobTotal}\nnippleSize: {self.game.nippleSize}\nclitSize: {self.game.clitSize}\nvagTotal: {self.game.vagTotal}\nvagSize: {self.game.vagSize}\nvagMoist: {self.game.vagMoist}\nvulvaSize: {self.game.vulvaSize}\n\n|Player Udders|\nudders: {self.game.udders}\nudderSize: {self.game.udderSize}\nteatSize: {self.game.teatSize}\n\n|Player Pregnancy|\npregArray = {self.game.pregArray}\npregStatus: {self.game.pregStatus}\npregnancyTime: {self.game.pregnancyTime}\npregRate: {self.game.pregRate}\neggLaying: {self.game.eggLaying}\neggMaxTime: {self.game.eggMaxTime}\neggTime: {self.game.eggTime}\neggRate: {self.game.eggRate}\neggType: {self.game.eggType}\n\n|Player Equiped Items|\nattireTop: {self.game.attireTop}\nattireBot: {self.game.attireBot}\nweapon: {self.game.weapon}\nsnuggleBall: {self.game.snuggleBall}\nsuppHarness: {self.game.suppHarness}\n\n|Player Active Effects|\nmasoPot: {self.game.masoPot}\nsMasoPot: {self.game.sMasoPot}\nbabyFree: {self.game.babyFree}\ncharmTime: {self.game.charmTime}\npheromone: {self.game.pheromone}\neggceleratorTime: {self.game.eggceleratorTime}\neggceleratorDose: {self.game.eggceleratorDose}\nbodyOil: {self.game.bodyOil}\nfertileGel: {self.game.fertileGel}\nmilkSuppressant: {self.game.milkSuppressant}\nmilkSuppressantLact: {self.game.milkSuppressantLact}\nmilkSuppressantUdder: {self.game.milkSuppressantUdder}\nplumpQuats: {self.game.plumpQuats}\ncockSnakePreg: {self.game.cockSnakePreg}\nmilkCPoisonNip: {self.game.milkCPoisonNip}\nmilkCPoisonUdd: {self.game.milkCPoisonUdd}\ncockSnakeVenom: {self.game.cockSnakeVenom}\nteatPump: {self.game.teatPump}\nnipPump: {self.game.nipPump}\ncockPump: {self.game.cockPump}\nclitPump: {self.game.clitPump}\nvulvaPump: {self.game.vulvaPump}\nfertilityStatueCurse: {self.game.fertilityStatueCurse}\ndairyFarmBrand: {self.game.dairyFarmBrand}\n\n|Player Levels|\nbabyFactLevel: {self.game.babyFactLevel}\nbodyBuildLevel: {self.game.bodyBuildLevel}\nhyperHappyLevel: {self.game.hyperHappyLevel}\nalchemistLevel: {self.game.alchemistLevel}\nmilkMaidLevel: {self.game.milkMaidLevel}\nshapeshiftyLevel: {self.game.shapeshiftyLevel}\nshapeshiftyFirst: \"{self.game.shapeshiftyFirst}\"\nshapeshiftySecond: \"{self.game.shapeshiftySecond}\"\n\n|Player Frozen Features|\nlockTail: {self.game.lockTail}\nlockFace: {self.game.lockFace}\nlockSkin: {self.game.lockSkin}\nlockBreasts: {self.game.lockBreasts}\nlockEars: {self.game.lockEars}\nlockLegs: {self.game.lockLegs}\nlockNipples: {self.game.lockNipples}\nlockCock: {self.game.lockCock}\n\n|Player Learned Alchemy Recipies|\nknowLustDraft: {self.game.knowLustDraft}\nknowRejuvPot: {self.game.knowRejuvPot}\nknowExpPreg: {self.game.knowExpPreg}\nknowBallSwell: {self.game.knowBallSwell}\nknowMaleEnhance: {self.game.knowMaleEnhance}\nknowSLustDraft: {self.game.knowSLustDraft}\nknowSRejuvPot: {self.game.knowSRejuvPot}\nknowSExpPreg: {self.game.knowSExpPreg}\nknowSBallSwell: {self.game.knowSBallSwell}\nknowBabyFree: {self.game.knowBabyFree}\nknowPotPot: {self.game.knowPotPot}\nknowGenSwap: {self.game.knowGenSwap}\nknowMasoPot: {self.game.knowMasoPot}\nknowMilkSuppress: {self.game.knowMilkSuppress}\nknowSGenSwap: {self.game.knowSGenSwap}\nknowSMasoPot: {self.game.knowSMasoPot}\nknowSBabyFree: {self.game.knowSBabyFree}\nknowSPotPot: {self.game.knowSPotPot}\nknowPussJuice: {self.game.knowPussJuice}\nknowPheromone: {self.game.knowPheromone}\nknowBazoomba: {self.game.knowBazoomba}\n\n|Player Explored Locations|\nfirstExplore: {self.game.firstExplore}\nfoundSoftlik: {self.game.foundSoftlik}\nfoundFirmshaft: {self.game.foundFirmshaft}\nfoundTieden: {self.game.foundTieden}\nfoundSizCalit: {self.game.foundSizCalit}\nfoundOviasis: {self.game.foundOviasis}\nfoundValley: {self.game.foundValley}\nfoundSanctuary: {self.game.foundSanctuary}\n\n|Bosses|\ndefeatedMinotaur: {self.game.defeatedMinotaur}\ndefeatedFreakyGirl: {self.game.defeatedFreakyGirl}\ndefeatedSuccubus: {self.game.defeatedSuccubus}\n\n|Player Children|\nhumanChildren: {self.game.humanChildren}\nequanChildren: {self.game.equanChildren}\nlupanChildren: {self.game.lupanChildren}\nfelinChildren: {self.game.felinChildren}\ncowChildren: {self.game.cowChildren}\nlizanEggs: {self.game.lizanEggs}\nlizanChildren: {self.game.lizanChildren}\nbunnionChildren: {self.game.bunnionChildren}\nwolfPupChildren: {self.game.wolfPupChildren}\nmiceChildren: {self.game.miceChildren}\nbirdEggs: {self.game.birdEggs}\nbirdChildren: {self.game.birdChildren}\npigChildren: {self.game.pigChildren}\ncalfChildren: {self.game.calfChildren}\nbugEggs: {self.game.bugEggs}\nbugChildren: {self.game.bugChildren}\nskunkChildren: {self.game.skunkChildren}\nminotaurChildren: {self.game.minotaurChildren}\nfreakyGirlChildren: {self.game.freakyGirlChildren}\n\n|Enemy Stats|\nenemyID: {self.game.enemy.ID}\neHP: {self.game.enemy.HP}\neMaxHP: {self.game.enemy.maxHP}\neStr: {self.game.enemy.strength}\neMenta: {self.game.enemy.mentality}\neSen: {self.game.enemy.sensitivity}\neLib: {self.game.enemy.libido}\neLust: {self.game.enemy.lust}\neGen: {self.game.enemy.gender}\nePref: {self.game.enemy.preference}\neCoin: {self.game.enemy.coin}\neSexP: {self.game.enemy.SexP}\neItem: {self.game.enemy.item}\n\n|Tieden NPC Encounter State (Lila)|\nlilaRep: {self.game.lilaRep}\nlilaVulva: {self.game.lilaVulva}\nlilaMilk: {self.game.lilaMilk}\nlilaPreg: {self.game.lilaPreg}\nlilaUB: {self.game.lilaUB}\nlilaWetness: {self.game.lilaWetness}\nlilaWetStatus: {self.game.lilaWetStatus}\n\n|Dairy Farm NPC Encounter State (Malon)|\nmalonRep: {self.game.malonRep}\nmalonPreg: {self.game.malonPreg}\nmalonChildren: {self.game.malonChildren}\n\n|Siz\'Calit NPC Encounter State (Mistress)|\nmistressRep: {self.game.mistressRep}\n\n|Firmshaft NPC Encounter State (Jamie)|\njamieRep: {self.game.jamieRep}\njamieSize: {self.game.jamieSize}\njamieChildren: {self.game.jamieChildren}\njamieRep1: {self.game.jamieRep1}\njamieRep2: {self.game.jamieRep2}\njamieRep3: {self.game.jamieRep3}\njamieButt: {self.game.jamieButt}\njamieBreasts: {self.game.jamieBreasts}\njamieHair: {self.game.jamieHair}\n\n|Oviasis NPC Encounter State (Silandrias)|\nsilRep: {self.game.silRep}\nsilPreg: {self.game.silPreg}\nsilRate: {self.game.silRate}\nsilLay: {self.game.silLay}\nsilTied: {self.game.silTied}\nsilGrowthTime: {self.game.silGrowthTime}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
+            return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {self.game.hotkeysDisabled}\ndisabledKeys: {self.game.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nstashPage: {self.game.stash.page}\ntempBagPage: {self.game.tempBagPage}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
+        return f'|Game Info|\nGame Version: {NIMIN_VERSION}\nPort Version: {__version__}\nGame Directory: {GAME_DIR}\nTheme Directory: {THEME_DIR}\n\n|Window Open|\ndebugVarOpen: {self.debugvarwindow.isOpen}\ndebugGIWinOpen: {self.debuggiveitemwindow.isOpen}\ndebugAWinOpen: {self.debugaffwindow.isOpen}\noptionsWinOpen: {self.options.isOpen}\nsfcOpen: {self.saveconverter.isOpen}\nseOpen: {self.saveeditor.isOpen}\nwikiOpen: {self.wiki.isOpen}\n\n|Keyboard State|\naltHeld: {KeyState.altHeld}\nctrlHeld: {KeyState.ctrlHeld}\nshiftHeld: {KeyState.shiftHeld}\noverrideShift: {KeyState.overrideShift}\nhotkeysDisabled: {self.game.hotkeysDisabled}\ndisabledKeys: {self.game.disabledKeys}\n\n|Interface State Information|\nnewSaveLoadDialog_SortOrder: {self.newSaveLoadDialog_SortOrder}\n\n|Option Variables|\nsaveLocation: {self.saveLocation}\nsaveCompatMode: {self.saveCompatMode}\nfixedresolutionmode: {self.enforceSize}\ncustomFontColor: {self.customFontColor}\noTextColor: {self.oTextColor}\ncustomThemeColor: {self.customThemeColor}\noBackgroundColor: {self.oBackgroundColor}\n\n||Interface Tab||\nscrolledTextBorders: {self.scrolledTextBorders}\noriginalNewGameButtonSize: {self.originalNewGameButtonSize}\nstaticdoLevelUPButtons: {self.staticdoLevelUPButtons}\nuseNiminTheme: {self.useNiminTheme}\nuseExpandedSaveDialog: {self.useExpandedSaveDialog}\nuseNewStash: {self.useNewStash}\noriginalFrame1Message: {self.originalFrame1Message}\nhelpToWiki: {self.helpToWiki}\n\n||Grammar Tab||\nrespectShowBalls: {self.respectShowBalls}\nfemmeboyToFemboy: {self.femmeboyToFemboy}\nshemaleToFuta: {self.shemaleToFuta}\nngrammar: {self.ngrammar}\nfemmieMaleReplacement: {self.femmieMaleReplacement}\nfemboyishToGirly: {self.femboyishToGirly}\nsnuggleBallTweak: {self.snuggleBallTweak}\ngrammarFixes: {self.grammarFixes}\n\n||Gametweaks Tab||\nstatusTweaks: {self.statusTweaks}\nsuccubusLeavesOne: {self.succubusLeavesOne}\nuseIsBottomOpen: {self.useIsBottomOpen}\nlizanDontShowBalls: {self.lizanDontShowBalls}\nhermGetsBoth: {self.hermGetsBoth}\ninternalBallsEffectBelly: {self.internalBallsEffectBelly}\ndirectPathToSanctuary: {self.directPathToSanctuary}\ncorrectBeastRaceFeet: {self.correctBeastRaceFeet}\ngameTweaksMisc: {self.gameTweaksMisc}\n\n||Debugtweaks Tab||\ndebugChooseSenario = {self.debugChooseSenario}\ndebugNoDamage = {self.debugNoDamage}\n\n|Interface Variables|\ntheme: {self.backgroundColor}\nfontSize: {self.fontSize}\nfontBold: {self.fontBold}\nfontColor: {self.textColor}\nshowSide: {self.showSide}\nbuttonChoice: {self.game.buttonChoice}\nsideFocus: {self.game.sideFocus}\n\n|Temporary Variables|\nbuyID: {self.game.buyID}\nbuyItem: {self.game.buyItem}\n\n|Choicelist|\nchoicePage: {self.game.choicePage}\nchoiceListArray = {self.game.choiceListArray}\nchoiceListResult = {self.game.choiceListResult}\n\n|Bag/Stash|\nbagPage: {self.game.bag.page}\nbagArray = {self.game.bag.items}\nbagStackArray = {self.game.bag.stack}\nstashPage: {self.game.stash.page}\nstashArray = {self.game.stash.items}\nstashStackArray = {self.game.stash.stack}\nmoveItemID: {self.game.moveItemID}\nmoveItemStack: {self.game.moveItemStack}\nmts: {self.game.mts}\nmtb: {self.game.mtb}\ntempBagPage: {self.game.tempBagPage}\nitemGainArray = {self.game.itemGainArray}\n\n|Game State Information|\ncurrentState: {self.game.currentState}\ninBag: {self.game.inBag}\ninStash: {self.game.inStash}\ninShop: {self.game.inShop}\ncurrentZone: {self.game.currentZone}\nday: {self.game.day}\nhour: {self.game.hour}\nhrs: {self.game.hrs}\ninDungeon: {self.game.inDungeon}\ncurrentDungeon: {self.game.currentDungeon}\nskipExhaustion: {self.game.skipExhaustion}\ncurrentDayCare: {self.game.currentDayCare}\ngoToInDoProcess: {self.game.goToInDoProcess}\n\n|RND|\nrndArray = {self.game.rndArray}\n\n|Player Stats|\nstr: {self.game.str}\nment: {self.game.ment}\nlib: {self.game.lib}\nsen: {self.game.sen}\nHP: {self.game.HP}\nlust: {self.game.lust}\ncoin: {self.game.coin}\nstrength: {self.game.strength}\nmentality: {self.game.mentality}\nlibido: {self.game.libido}\nsensitivity: {self.game.sensitivity}\nhunger: {self.game.hunger}\nSexP: {self.game.SexP}\nlevelUP: {self.game.levelUP}\nlevel: {self.game.level}\n\n|Player Stat Multipliers|\nstrMod: {self.game.strMod}\nmentMod: {self.game.mentMod}\nlibMod: {self.game.libMod}\nsenMod: {self.game.senMod}\nHPMod: {self.game.HPMod}\nSexPMod: {self.game.SexPMod}\ncoinMod: {self.game.coinMod}\n\n|Other Modifiers|\nrunMod: {self.game.runMod}\nrapeMod: {self.game.rapeMod}\ncarryMod: {self.game.carryMod}\npregChanceMod: {self.game.pregChanceMod}\nextraPregChance: {self.game.extraPregChance}\npregTimeMod: {self.game.pregTimeMod}\nenticeMod: {self.game.enticeMod}\nmilkHPMod: {self.game.milkMod}\nchangeMod: {self.game.changeMod}\nminLust: {self.game.minLust}\n\n|Player Affinities|\nhumanAffinity: {self.game.humanAffinity}\nhorseAffinity: {self.game.horseAffinity}\nwolfAffinity: {self.game.wolfAffinity}\ncatAffinity: {self.game.catAffinity}\ncowAffinity: {self.game.cowAffinity}\nlizardAffinity: {self.game.lizardAffinity}\nrabbitAffinity: {self.game.rabbitAffinity}\nmouseAffinity: {self.game.mouseAffinity}\nbirdAffinity: {self.game.birdAffinity}\npigAffinity: {self.game.pigAffinity}\nskunkAffinity: {self.game.skunkAffinity}\nbugAffinity: {self.game.bugAffinity}\nhumanTaurAffinity: {self.game.humanTaurAffinity}\ncowTaurAffinity: {self.game.cowTaurAffinity}\ntwoBoobAffinity: {self.game.twoBoobAffinity}\nfourBoobAffinity: {self.game.fourBoobAffinity}\nsixBoobAffinity: {self.game.sixBoobAffinity}\neightBoobAffinity: {self.game.eightBoobAffinity}\ntenBoobAffinity: {self.game.tenBoobAffinity}\n\n|Player Affinities (Add)|\nhuman: {self.game.human}\nhorse: {self.game.horse}\nwolf: {self.game.wolf}\ncat: {self.game.cat}\ncow: {self.game.cow}\nlizard: {self.game.lizard}\nrabbit: {self.game.rabbit}\nmouse: {self.game.mouse}\nbird: {self.game.bird}\npig: {self.game.pig}\nskunk: {self.game.skunk}\nbug: {self.game.bug}\n\n|Player Body Features|\ngender: {self.game.gender}\nrace: {self.game.race}\nbody: {self.game.body}\ndominant: {self.game.dominant}\nhips: {self.game.hips}\nbutt: {self.game.butt}\ntallness: {self.game.tallness}\nskinType: {self.game.skinType}\ntail: {self.game.tail}\nears: {self.game.ears}\nhair: {self.game.hair}\nhairLength: {self.game.hairLength}\nhairColor: {self.game.hairColor}\nlegType: {self.game.legType}\nwings: {self.game.wings}\nfaceType: {self.game.faceType}\nskinColor: {self.game.skinColor}\nnipType: {self.game.nipType}\n\n|Player Body Modifiers|\ncumMod: {self.game.cumMod}\ncockSizeMod: {self.game.cockSizeMod}\nvagSizeMod: {self.game.vagSizeMod}\nvagElastic: {self.game.vagElastic}\nmilkMod: {self.game.milkMod}\nvagBellyMod: {self.game.vagBellyMod}\nmilkCap: {self.game.milkCap}\nhipMod: {self.game.hipMod}\nbuttMod: {self.game.buttMod}\nbellyMod: {self.game.bellyMod}\ncockMoistMod: {self.game.cockMoistMod}\nvagMoistMod: {self.game.vagMoistMod}\n\n|Player Body Statuses|\nexhaustion: {self.game.exhaustion}\nexhaustionPenalty: {self.game.exhaustionPenalty}\nmilkEngorgement: {self.game.milkEngorgement}\nmilkEngorgementLevel: {self.game.milkEngorgementLevel}\nudderEngorgement: {self.game.udderEngorgement}\nudderEngorgementLevel: {self.game.udderEngorgementLevel}\nheat: {self.game.heat}\nheatTime: {self.game.heatTime}\nheatMaxTime: {self.game.heatMaxTime}\nlactation: {self.game.lactation}\nudderLactation: {self.game.udderLactation}\nlustPenalty: {self.game.lustPenalty}\nnipplePlay: {self.game.nipplePlay}\nudderPlay: {self.game.udderPlay}\nblueBalls: {self.game.blueBalls}\n\n|Player \"Male\" Parts|\ncockTotal: {self.game.cockTotal}\nhumanCocks: {self.game.humanCocks}\nhorseCocks: {self.game.horseCocks}\nwolfCocks: {self.game.wolfCocks}\ncatCocks: {self.game.catCocks}\nlizardCocks: {self.game.lizardCocks}\nrabbitCocks: {self.game.rabbitCocks}\nbugCocks: {self.game.bugCocks}\ncockSize: {self.game.cockSize}\ncockMoist: {self.game.cockMoist}\nballs: {self.game.balls}\nballSize: {self.game.ballSize}\nshowBalls: {self.game.showBalls}\nknot: {self.game.knot}\nneuterizerHideBalls: {self.game.neuterizerHideBalls}\n\n|Player \"Female\" Parts|\nbreastSize: {self.game.breastSize}\nboobTotal: {self.game.boobTotal}\nnippleSize: {self.game.nippleSize}\nclitSize: {self.game.clitSize}\nvagTotal: {self.game.vagTotal}\nvagSize: {self.game.vagSize}\nvagMoist: {self.game.vagMoist}\nvulvaSize: {self.game.vulvaSize}\n\n|Player Udders|\nudders: {self.game.udders}\nudderSize: {self.game.udderSize}\nteatSize: {self.game.teatSize}\n\n|Player Pregnancy|\npregArray = {self.game.pregArray}\npregStatus: {self.game.pregStatus}\npregnancyTime: {self.game.pregnancyTime}\npregRate: {self.game.pregRate}\neggLaying: {self.game.eggLaying}\neggMaxTime: {self.game.eggMaxTime}\neggTime: {self.game.eggTime}\neggRate: {self.game.eggRate}\neggType: {self.game.eggType}\n\n|Player Equiped Items|\nattireTop: {self.game.attireTop}\nattireBot: {self.game.attireBot}\nweapon: {self.game.weapon}\nsnuggleBall: {self.game.snuggleBall}\nsuppHarness: {self.game.suppHarness}\n\n|Player Active Effects|\nmasoPot: {self.game.masoPot}\nsMasoPot: {self.game.sMasoPot}\nbabyFree: {self.game.babyFree}\ncharmTime: {self.game.charmTime}\npheromone: {self.game.pheromone}\neggceleratorTime: {self.game.eggceleratorTime}\neggceleratorDose: {self.game.eggceleratorDose}\nbodyOil: {self.game.bodyOil}\nfertileGel: {self.game.fertileGel}\nmilkSuppressant: {self.game.milkSuppressant}\nmilkSuppressantLact: {self.game.milkSuppressantLact}\nmilkSuppressantUdder: {self.game.milkSuppressantUdder}\nplumpQuats: {self.game.plumpQuats}\ncockSnakePreg: {self.game.cockSnakePreg}\nmilkCPoisonNip: {self.game.milkCPoisonNip}\nmilkCPoisonUdd: {self.game.milkCPoisonUdd}\ncockSnakeVenom: {self.game.cockSnakeVenom}\nteatPump: {self.game.teatPump}\nnipPump: {self.game.nipPump}\ncockPump: {self.game.cockPump}\nclitPump: {self.game.clitPump}\nvulvaPump: {self.game.vulvaPump}\nfertilityStatueCurse: {self.game.fertilityStatueCurse}\ndairyFarmBrand: {self.game.dairyFarmBrand}\n\n|Player Levels|\nbabyFactLevel: {self.game.babyFactLevel}\nbodyBuildLevel: {self.game.bodyBuildLevel}\nhyperHappyLevel: {self.game.hyperHappyLevel}\nalchemistLevel: {self.game.alchemistLevel}\nmilkMaidLevel: {self.game.milkMaidLevel}\nshapeshiftyLevel: {self.game.shapeshiftyLevel}\nshapeshiftyFirst: \"{self.game.shapeshiftyFirst}\"\nshapeshiftySecond: \"{self.game.shapeshiftySecond}\"\n\n|Player Frozen Features|\nlockTail: {self.game.lockTail}\nlockFace: {self.game.lockFace}\nlockSkin: {self.game.lockSkin}\nlockBreasts: {self.game.lockBreasts}\nlockEars: {self.game.lockEars}\nlockLegs: {self.game.lockLegs}\nlockNipples: {self.game.lockNipples}\nlockCock: {self.game.lockCock}\n\n|Player Learned Alchemy Recipies|\nknowLustDraft: {self.game.knowLustDraft}\nknowRejuvPot: {self.game.knowRejuvPot}\nknowExpPreg: {self.game.knowExpPreg}\nknowBallSwell: {self.game.knowBallSwell}\nknowMaleEnhance: {self.game.knowMaleEnhance}\nknowSLustDraft: {self.game.knowSLustDraft}\nknowSRejuvPot: {self.game.knowSRejuvPot}\nknowSExpPreg: {self.game.knowSExpPreg}\nknowSBallSwell: {self.game.knowSBallSwell}\nknowBabyFree: {self.game.knowBabyFree}\nknowPotPot: {self.game.knowPotPot}\nknowGenSwap: {self.game.knowGenSwap}\nknowMasoPot: {self.game.knowMasoPot}\nknowMilkSuppress: {self.game.knowMilkSuppress}\nknowSGenSwap: {self.game.knowSGenSwap}\nknowSMasoPot: {self.game.knowSMasoPot}\nknowSBabyFree: {self.game.knowSBabyFree}\nknowSPotPot: {self.game.knowSPotPot}\nknowPussJuice: {self.game.knowPussJuice}\nknowPheromone: {self.game.knowPheromone}\nknowBazoomba: {self.game.knowBazoomba}\n\n|Player Explored Locations|\nfirstExplore: {self.game.firstExplore}\nfoundSoftlik: {self.game.foundSoftlik}\nfoundFirmshaft: {self.game.foundFirmshaft}\nfoundTieden: {self.game.foundTieden}\nfoundSizCalit: {self.game.foundSizCalit}\nfoundOviasis: {self.game.foundOviasis}\nfoundValley: {self.game.foundValley}\nfoundSanctuary: {self.game.foundSanctuary}\n\n|Bosses|\ndefeatedMinotaur: {self.game.defeatedMinotaur}\ndefeatedFreakyGirl: {self.game.defeatedFreakyGirl}\ndefeatedSuccubus: {self.game.defeatedSuccubus}\n\n|Player Children|\nhumanChildren: {self.game.humanChildren}\nequanChildren: {self.game.equanChildren}\nlupanChildren: {self.game.lupanChildren}\nfelinChildren: {self.game.felinChildren}\ncowChildren: {self.game.cowChildren}\nlizanEggs: {self.game.lizanEggs}\nlizanChildren: {self.game.lizanChildren}\nbunnionChildren: {self.game.bunnionChildren}\nwolfPupChildren: {self.game.wolfPupChildren}\nmiceChildren: {self.game.miceChildren}\nbirdEggs: {self.game.birdEggs}\nbirdChildren: {self.game.birdChildren}\npigChildren: {self.game.pigChildren}\ncalfChildren: {self.game.calfChildren}\nbugEggs: {self.game.bugEggs}\nbugChildren: {self.game.bugChildren}\nskunkChildren: {self.game.skunkChildren}\nminotaurChildren: {self.game.minotaurChildren}\nfreakyGirlChildren: {self.game.freakyGirlChildren}\n\n|Enemy Stats|\nenemyID: {self.game.enemy.ID}\neHP: {self.game.enemy.HP}\neMaxHP: {self.game.enemy.maxHP}\neStr: {self.game.enemy.strength}\neMenta: {self.game.enemy.mentality}\neSen: {self.game.enemy.sensitivity}\neLib: {self.game.enemy.libido}\neLust: {self.game.enemy.lust}\neGen: {self.game.enemy.gender}\nePref: {self.game.enemy.preference}\neCoin: {self.game.enemy.coin}\neSexP: {self.game.enemy.SexP}\neItem: {self.game.enemy.item}\n\n|Tieden NPC Encounter State (Lila)|\nlilaRep: {self.game.lilaRep}\nlilaVulva: {self.game.lilaVulva}\nlilaMilk: {self.game.lilaMilk}\nlilaPreg: {self.game.lilaPreg}\nlilaUB: {self.game.lilaUB}\nlilaWetness: {self.game.lilaWetness}\nlilaWetStatus: {self.game.lilaWetStatus}\n\n|Dairy Farm NPC Encounter State (Malon)|\nmalonRep: {self.game.malonRep}\nmalonPreg: {self.game.malonPreg}\nmalonChildren: {self.game.malonChildren}\n\n|Siz\'Calit NPC Encounter State (Mistress)|\nmistressRep: {self.game.mistressRep}\n\n|Firmshaft NPC Encounter State (Jamie)|\njamieRep: {self.game.jamieRep}\njamieSize: {self.game.jamieSize}\njamieChildren: {self.game.jamieChildren}\njamieRep1: {self.game.jamieRep1}\njamieRep2: {self.game.jamieRep2}\njamieRep3: {self.game.jamieRep3}\njamieButt: {self.game.jamieButt}\njamieBreasts: {self.game.jamieBreasts}\njamieHair: {self.game.jamieHair}\n\n|Oviasis NPC Encounter State (Silandrias)|\nsilRep: {self.game.silRep}\nsilPreg: {self.game.silPreg}\nsilRate: {self.game.silRate}\nsilLay: {self.game.silLay}\nsilTied: {self.game.silTied}\nsilGrowthTime: {self.game.silGrowthTime}\n\n|Other Variables|\ntextCheckArray = {self.game.textCheckArray}\nspecialAbilityArray = {self.game.specialAbilityArray}\n\n|Text Variables|\ncurrentText = {self.game.currentText.get()}\nsideText = {self.game.sideText.get()}'
 
     def nextBackgroundColor(self):  # toggleTheme
         if self.backgroundColor == '#FFFFFF':
