@@ -4033,6 +4033,33 @@ class Grammar:
             return "bug"
         return f"RACE NAME ERROR {ID}"
 
+    def raceName_Title(ID: int) -> str:
+        if ID == Race.HUMAN:
+            return "Human"
+        if ID == Race.HORSE:
+            return "Horse"
+        if ID == Race.WOLF:
+            return "Wolf"
+        if ID == Race.CAT:
+            return "Cat"
+        if ID == Race.COW:
+            return "Cow"
+        if ID == Race.LIZARD:
+            return "Lizard"
+        if ID == Race.RABBIT:
+            return "Bunny"
+        if ID == Race.MOUSE:
+            return "Mouse"
+        if ID == Race.BIRD:
+            return "Bird"
+        if ID == Race.PIG:
+            return "Pig"
+        if ID == Race.SKUNK:
+            return "Skunk"
+        if ID == Race.BUG:
+            return "Bug"
+        return f"RACE NAME TITLE ERROR {ID}"
+
     def racePrettyName(ID: int) -> str:
         if ID == Race.HUMAN:
             return "Human"
@@ -5646,15 +5673,15 @@ class WikiPages:
                 tempStr += "\n\n<b>Warning:</b>The custom html parser that I created for this wiki is not present. Links in the wiki will not function correctly without it."
             return tempStr
         if Num == 1:
-            return "<b><u>Stats</u></b>\n\n<u>Strength</u>\nAdds to damage, rape chance, carry capacity, and HP. Reduces SexP gain from sex and masturbation.\n\n<u>Mentality</u>\nFights hostile lust gain, improves helpful lust loss.\n\n<u>Libido</u>\nIncreases lust gain, can hinder mentality in events.\n\n<u>Sensitivity</u>\nIncreases damage taken and increases lust loss.\n\n<u>HP</u>\nYour Hit Points. Lose too much and you'll pass out.\n\n<u>Lust</u>\nCan overwhelm your actions, resulting in getting raped in battle, but large pleasant losses of lust grant SexP."
+            return WikiPage.stylePageHeader('Stats') + "\n\n<u>Strength</u>\nAdds to damage, rape chance, carry capacity, and HP. Reduces SexP gain from sex and masturbation.\n\n<u>Mentality</u>\nFights hostile lust gain, improves helpful lust loss.\n\n<u>Libido</u>\nIncreases lust gain, can hinder mentality in events.\n\n<u>Sensitivity</u>\nIncreases damage taken and increases lust loss.\n\n<u>HP</u>\nYour Hit Points. Lose too much and you'll pass out.\n\n<u>Lust</u>\nCan overwhelm your actions, resulting in getting raped in battle, but large pleasant losses of lust grant SexP."
         if Num == 2:
-            return "<b><u>Actions</u></b>\n\n<u>Stash</u>\nExtra inventory space that you cannot carry, but moves with you from town to town.\n\n<u>Prostitute</u>\nWhen desparate for money, you can resort to prostitution. Remember, beggars can't be choosers and you may not like the company.\n\n<u>Alchemy</u>\nMix items together to get other items. Learn recipes around the world.\n\n<u>Bag</u>\nWhere you hold all your items. Shift+Click will allow you to select an item to move, Shift+Click a slot to move it to.\n\n<u>Rape</u>\nA combat action to attempt to overpower your opponent and sex their brains out. An aroused opponent is easier to rape.\n\n<u>Entice</u>\nA combat action to raise opponent's lust (if they find you attractive).\n\n<u>Run</u>\nA combat action to flee from battle. Running in a dungeon will leave the dungeon.\n\n<u>Submit</u>\nBecause some people can't wait to be king- I mean raped."
+            return WikiPage.stylePageHeader('Actions') + "\n\n<u>Stash</u>\nExtra inventory space that you cannot carry, but moves with you from town to town.\n\n<u>Prostitute</u>\nWhen desparate for money, you can resort to prostitution. Remember, beggars can't be choosers and you may not like the company.\n\n<u>Alchemy</u>\nMix items together to get other items. Learn recipes around the world.\n\n<u>Bag</u>\nWhere you hold all your items. Shift+Click will allow you to select an item to move, Shift+Click a slot to move it to.\n\n<u>Rape</u>\nA combat action to attempt to overpower your opponent and sex their brains out. An aroused opponent is easier to rape.\n\n<u>Entice</u>\nA combat action to raise opponent's lust (if they find you attractive).\n\n<u>Run</u>\nA combat action to flee from battle. Running in a dungeon will leave the dungeon.\n\n<u>Submit</u>\nBecause some people can't wait to be king- I mean raped."
         if Num == 3:
-            return "<b><u>Tips</u></b>\n\n<u>Carry Capacity</u>\nDetermined by strength, height, body type, and modifiers. Determines how much of yourself you can carry.\n\n<u>Shops</u>\nEach town has unique wares in many of their shops, so it's good to look around.\n\n<u>Race</u>\nSome racial features are based on whatever blood is most dominant. Some features can be shared.\n\n<u>Bust Size</u>\n1 inch of bust circumference = 1 cup in real life. 1 inch = A-cup, 4 inches = D-cup, 4.5 inches = DD-cup, 26 inches = Z-cup.\n\n<u>Breasts</u>\nEverybody has breasts. Yes, even males. How many is determined by your race.\n\n<u>Empty Button</u>\nOutside of inventories, these mean you have access to something, but do not currently have the correct item/requirements."
+            return WikiPage.stylePageHeader('Tips') + "\n\n<u>Carry Capacity</u>\nDetermined by strength, height, body type, and modifiers. Determines how much of yourself you can carry.\n\n<u>Shops</u>\nEach town has unique wares in many of their shops, so it's good to look around.\n\n<u>Race</u>\nSome racial features are based on whatever blood is most dominant. Some features can be shared.\n\n<u>Bust Size</u>\n1 inch of bust circumference = 1 cup in real life. 1 inch = A-cup, 4 inches = D-cup, 4.5 inches = DD-cup, 26 inches = Z-cup.\n\n<u>Breasts</u>\nEverybody has breasts. Yes, even males. How many is determined by your race.\n\n<u>Empty Button</u>\nOutside of inventories, these mean you have access to something, but do not currently have the correct item/requirements."
         if Num == 4:
-            return "<b><u>Hotkeys</u></b>\nHotkeys for each window will only work when their window is focused.\n\n<b>Panic button:</b> Ctrl + Shift + Alt + Q\nCloses everything immediately. All unsaved progress will be lost.\n\n<u>Game</u>\nHotkeys in this section only function when their buttons are shown.\n<b>Save:</b> F2 | <b>Load:</b> F4 | <b>New Game:</b> Backspace | <b>Appearance:</b> U\n<b>Font Size+:</b> Up | <b>Font Size-:</b> Down | <b>Theme:</b> Left | <b>Font Color:</b> Right\n<b>Reset Font Size:</b> , | <b>Font Bold:</b> /? | <b>Toggle Side Window:</b> .\n<b>Side window buttons (in order):</b>\n\tUIOP\n\tHJKL\n<b>Main choice buttons (both keyboard and NumPad in order):</b>\n\tQWER\t789-\n\tASDFG\t456+.\n\tZXCVB\t123Enter0\n\n<u>Wiki</u>\n<b>Open the wiki:</b> Tilde, numPadDivide\n<b>Close the wiki:</b> q, backspace, numPad7\n<b>Move selection up:</b> w, ↑, numPad8\n<b>Move selection down:</b> s, ↓, numPad6\n<b>Previous menu:</b> a, ←, numPad4\n<b>Select option:</b> d, →, numPad6, enter\n<b>Previous page:</b> e, ., numPad9\n<b>Switch selection between menu and text:</b> r, /, numPadMinus"
+            return WikiPage.stylePageHeader('Hotkeys') + "\nHotkeys for each window will only work when their window is focused.\n\n<b>Panic button:</b> Ctrl + Shift + Alt + Q\nCloses everything immediately. All unsaved progress will be lost.\n\n<u>Game</u>\nHotkeys in this section only function when their buttons are shown.\n<b>Save:</b> F2 | <b>Load:</b> F4 | <b>New Game:</b> Backspace | <b>Appearance:</b> U\n<b>Font Size+:</b> Up | <b>Font Size-:</b> Down | <b>Theme:</b> Left | <b>Font Color:</b> Right\n<b>Reset Font Size:</b> , | <b>Font Bold:</b> /? | <b>Toggle Side Window:</b> .\n<b>Side window buttons (in order):</b>\n\tUIOP\n\tHJKL\n<b>Main choice buttons (both keyboard and NumPad in order):</b>\n\tQWER\t789-\n\tASDFG\t456+.\n\tZXCVB\t123Enter0\n\n<u>Wiki</u>\n<b>Open the wiki:</b> Tilde, numPadDivide\n<b>Close the wiki:</b> q, backspace, numPad7\n<b>Move selection up:</b> w, ↑, numPad8\n<b>Move selection down:</b> s, ↓, numPad6\n<b>Previous menu:</b> a, ←, numPad4\n<b>Select option:</b> d, →, numPad6, enter\n<b>Previous page:</b> e, ., numPad9\n<b>Switch selection between menu and text:</b> r, /, numPadMinus"
         if Num == 5:
-            return "<b><u>Wiki Key</u></b>\nThis page includes all of the symbols and notations that are used in this wiki and what they mean.\n\n<h6><u>General Notations</u></h6><b><u>Header 4 with underline</u></b>: page title\n<u>Header 6 with underline</u>: section title\n<u>Underline</u>: Subsection title\n\n<u>Location menus</u>\nArrows\u2196\u2191\u2197\u2190\u2192\u2199\u2193\u2198: the direction in which the area is located relative to the current one\nFilled in circle inside of another circle \u29BF: directly connected to currect area\nEmpty in circle inside of another circle \u25CE: current area leads to discovery of the area"
+            return WikiPage.stylePageHeader('Wiki Key') + "\nThis page includes all of the symbols and notations that are used in this wiki and what they mean.\n\n<h6><u>General Notations</u></h6><b><u>Header 4 with underline</u></b>: page title\n<u>Header 6 with underline</u>: section title\n<u>Underline</u>: Subsection title\n\n<u>Location menus</u>\nArrows\u2196\u2191\u2197\u2190\u2192\u2199\u2193\u2198: the direction in which the area is located relative to the current one\nFilled in circle inside of another circle \u29BF: directly connected to currect area\nEmpty in circle inside of another circle \u25CE: current area leads to discovery of the area"
         if Num == 6:
             if (GAME_DIR / 'Changelog').is_file():
                 with (GAME_DIR / 'Changelog').open() as f:
@@ -5667,34 +5694,34 @@ class WikiPages:
     def MenuBar(Num: int) -> str:
         # File->Options
         if Num == 1:
-            return "<b><u>File->Options</u></b>\nOpens up a separate window that holds the configuration options for the game.\n\n<u>Options Tab</u>\nThis tab contains basic configuration options.\n\n<u>Interface Tab</u>\nThis tab contains toggles that alter the game's interface.\n\n<u>Grammar Tab</u>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Game Tweaks Tab</u>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Debug Options Tab</u>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active."
+            return WikiPage.stylePageHeader('File->Options') + "\nOpens up a separate window that holds the configuration options for the game.\n\n<u>Options Tab</u>\nThis tab contains basic configuration options.\n\n<u>Interface Tab</u>\nThis tab contains toggles that alter the game's interface.\n\n<u>Grammar Tab</u>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Game Tweaks Tab</u>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Debug Options Tab</u>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active."
 
         # File->Quit
         if Num == 2:
-            return "<b><u>File->Quit</u></b>\nClose the game."
+            return WikiPage.stylePageHeader('File->Quit') + "\nClose the game."
 
         # View
         if Num == 3:
-            return "<b><u>View Menu</u></b>\nThis menu contains things related to the window mode.\n\n<u>Full Screen</u>\nMaximizes and unmaximizes the window.\n\n<u>Reset Size</u>\nResets the main window's size."
+            return WikiPage.stylePageHeader('View Menu') + "\nThis menu contains things related to the window mode.\n\n<u>Full Screen</u>\nMaximizes and unmaximizes the window.\n\n<u>Reset Size</u>\nResets the main window's size."
 
         # Save Utils
         if Num == 4:
-            return "<b><u>Save Utils</u></b>\nThis menu contains utilities for interacting with save files.\n\n<u>Converter</u>\nOpens a window containing a simple save file converter.\n\n<u>Editor</u>\nOpens a window containing a simple graphical save file editor."
+            return WikiPage.stylePageHeader('Save Utils') + "\nThis menu contains utilities for interacting with save files.\n\n<u>Converter</u>\nOpens a window containing a simple save file converter.\n\n<u>Editor</u>\nOpens a window containing a simple graphical save file editor."
 
         # Debug Utils
         if Num == 5:
-            return "<b><u>Debug Utils</u></b>\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
+            return WikiPage.stylePageHeader('Debug Utils') + "\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
 
         # Help
         if Num == 6:
-            return "<b><u>Help</u></b>\nThis menu contains things that you might want to know about the game.\n\n<u>Wiki</u>\nOpens the wiki.\n\n<u>About Game</u>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window."
+            return WikiPage.stylePageHeader('Help') + "\nThis menu contains things that you might want to know about the game.\n\n<u>Wiki</u>\nOpens the wiki.\n\n<u>About Game</u>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window."
 
         return f"WIKI MENU BAR PAGE ERROR {Num}"
 
     def Configuration(option: str) -> str:
         cfgItem = CONFIG_DOCS[option]
 
-        contents = f'<u>{cfgItem.name}</u>\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}\nBackwards Compatible: {not cfgItem.backwardsIncompatible}'
+        contents = WikiPage.stylePageHeader(cfgItem.name) + f'\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}\nBackwards Compatible: {not cfgItem.backwardsIncompatible}'
         if cfgItem.backwardsIncompatible:
             contents += f'\nCompatible With: {cfgItem.getCompatibleVersionString()}'
         return contents
@@ -5706,11 +5733,9 @@ class WikiPages:
         return None
 
     def Item(ID: int) -> str:
-        if ID == -10:
-            return "<u>Full Name (Short Name)</u>\nItem ID: #\n\n<u>Description</u>\nItemDescription\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
         ItemItem = ITEM_STATS[ID]
 
-        contents = f"<u>{ItemItem.longName} ({ItemItem.name})</u>\nItem ID: {ID}"
+        contents = WikiPage.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})') + f'\nItem ID: {ID}'
 
         class FakeContext:
             snuggleBall = False
@@ -6021,7 +6046,7 @@ class WikiPages:
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
         recipeItem = RECIPE_STATS[ID]
-        contents = f"<u>{recipeItem.longName} ({recipeItem.name})</u>"
+        contents = WikiPage.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
         if recipeItem.description != '':
             contents += f"\n\n<u>Description</u>\n{recipeItem.description}"
 
@@ -6032,11 +6057,8 @@ class WikiPages:
         return contents + f'\n<b>Creates: {WikiPages.getItemTag(recipeItem.creates)}'
 
     def Clothes(ID: int) -> str:
-        if ID == -10:
-            return "<u>Clothes Name</u>\nClothes ID: #\n\n<u>Description</u>\nClothesDescription\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-
         clothesItem = CLOTHES_STATS[ID]
-        contents = f'<u>{clothesItem.name}</u>\nClothes ID: {ID}'
+        contents = WikiPage.stylePageHeader(clothesItem.name) + f'\nClothes ID: {ID}'
         if clothesItem.description != ClothesStatsItem._DESCRIPTION_FALLBACK:
             contents += f'\n\n<u>Description</u>\n{clothesItem.description}'
 
@@ -6109,15 +6131,12 @@ class WikiPages:
 
     def Hairstyle(ID: int) -> str:
         HairstyleItem = HAIRSTYLE_STATS[ID]
-        return f"<u>{HairstyleItem.name}</u>\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
+        return WikiPage.stylePageHeader(HairstyleItem.name) + f"\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
 
     def Enemy(ID: int) -> str:
-        if ID == -10:
-            return "<u>Enemy Name</u>\nEnemy ID: #\n\n<u>Enemy Description</u>\nDesc\n\n<u>Base Stats</u>\nBaseStats\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-
         EnemyItem = ENEMY_STATS[ID]
 
-        contents = f"<u>{EnemyItem.properName}</u>\nEnemy ID: {ID}"
+        contents = WikiPage.stylePageHeader(EnemyItem.properName) + f'\nEnemy ID: {ID}'
 
         contents += "\n\n<u>Description</u>\n"
 
@@ -6178,38 +6197,43 @@ class WikiPages:
         return f"WIKI ENEMY PAGE ERROR {ID}"
 
     def Race(ID: int) -> str:
+        raceName = Grammar.racePrettyName(ID)
+
+        # ERROR
+        if raceName.startswith('RACE'):
+            raceName = Grammar.raceName_Title(ID)
+
+        contents = WikiPages.stylePageHeader(raceName) + f'\nRace ID: {ID}'
+
         if ID == Race.HUMAN:
-            return f"<u>Human</u>\nRace ID: 1\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SKIN_BALM)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SKIN_BALM)}"
         if ID == Race.HORSE:
-            return f"<u>Equan</u>\nRace ID: 2\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.BOL_JUICE)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.BOL_JUICE)}"
         if ID == Race.WOLF:
-            return f"<u>Lupan</u>\nRace ID: 3\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.TAINT_LEAF)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.TAINT_LEAF)}"
         if ID == Race.CAT:
-            return f"<u>Felin</u>\nRace ID: 4\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SWEET_SAP)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SWEET_SAP)}"
         if ID == Race.COW:
-            return f"<u>Cow</u>\nRace ID: 5\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.DAIRE_PILL)}\n{WikiPages.getItemTag(Item.LON_MILK)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.DAIRE_PILL)}\n{WikiPages.getItemTag(Item.LON_MILK)}"
         if ID == Race.LIZARD:
-            return f"<u>Lizan</u>\nRace ID: 6\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.OAS_WATER)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.OAS_WATER)}"
         if ID == Race.RABBIT:
-            return f"<u>Bunny</u>\nRace ID: 7\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.KINKY_CARR)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.KINKY_CARR)}"
         if ID == Race.MOUSE:
-            return f"<u>Mouse</u>\nRace ID: 8\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SQU_CHEESE)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SQU_CHEESE)}"
         if ID == Race.BIRD:
-            return f"<u>Bird</u>\nRace ID: 9\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SHINY_ROCK)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SHINY_ROCK)}"
         if ID == Race.PIG:
-            return f"<u>Pig</u>\nRace ID: 10\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FACIAL_MUD)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FACIAL_MUD)}"
         if ID == Race.SKUNK:
-            return f"<u>Skunk</u>\nRace ID: 11\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FRAG_FLOWER)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FRAG_FLOWER)}"
         if ID == Race.BUG:
-            return f"<u>Bug</u>\nRace ID: 12\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.NECTAR_CANDY)}"
+            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.NECTAR_CANDY)}"
 
         return f"WIKI RACE PAGE ERROR {ID}"
 
     def Town(Num: int) -> str:
-        if Num == -10:
-            return "<u>Town Name</u>\nZone ID: #\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\nConnectedLocations"
-
-        contents = f"<u>{Grammar.zoneName(Num)}</u>\nZone ID: {Num}"
+        contents = WikiPage.stylePageHeader(Grammar.zoneName(Num)) + f'\nZone ID: {Num}'
 
         if Num == Zone.SOFTLIK:
             return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2196\n<a href=\"call_args://Location&8\"><i>Dairy Farm</i></a> \u2192\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2199\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2193"
