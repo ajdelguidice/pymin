@@ -8892,30 +8892,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def buttonEvent1(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(1)
-        else:
-            self.buttonChoice = 1
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 1
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent2(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(2)
-        else:
-            self.buttonChoice = 2
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 2
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent3(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(3)
-        else:
-            self.buttonChoice = 3
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 3
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent4(self, *e):
         mainobject.detailedDebug()
@@ -8925,30 +8916,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def buttonEvent5(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(5)
-        else:
-            self.buttonChoice = 5
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 5
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent6(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(6)
-        else:
-            self.buttonChoice = 6
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 6
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent7(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(7)
-        else:
-            self.buttonChoice = 7
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 7
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent8(self, *e):
         mainobject.detailedDebug()
@@ -8958,30 +8940,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     def buttonEvent9(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(9)
-        else:
-            self.buttonChoice = 9
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 9
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent10(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(10)
-        else:
-            self.buttonChoice = 10
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 10
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent11(self, *e):
         mainobject.detailedDebug()
-        if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-            self.itemMove(11)
-        else:
-            self.buttonChoice = 11
-            self.hideUpDown()
-            self.doListen()
+        self.buttonChoice = 11
+        self.hideUpDown()
+        self.doListen()
 
     def buttonEvent12(self, *e):
         mainobject.detailedDebug()
@@ -9068,101 +9041,71 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         '''
         keyEnabled = (KeyState.hotkeysDisabled and keyCode in KeyState.disabledKeys or not KeyState.hotkeysDisabled and keyCode not in KeyState.disabledKeys) or KeyState.altHeld
 
-        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.button1.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(1)
-            elif self.button1.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 1
-                self.hideUpDown()
-                self.doListen()
+        if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.button1.visible and self.button1.enabled:
+            self.buttonChoice = 1
+            self.hideUpDown()
+            self.doListen()
 
         elif (keyCode == Keyboard.W or keyCode == Keyboard.NUMPAD_8):
             if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionUp()
-            elif keyEnabled and self.button2.visible:
-                if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                    self.itemMove(2)
-                elif self.button2.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                    self.buttonChoice = 2
-                    self.hideUpDown()
-                    self.doListen()
-
-        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.button3.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(3)
-            elif self.button3.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 3
+            elif keyEnabled and self.button2.visible and self.button2.enabled:
+                self.buttonChoice = 2
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.button4.visible:
-            if self.button4.enabled:
-                self.buttonChoice = 4
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.button3.visible and self.button3.enabled:
+            self.buttonChoice = 3
+            self.hideUpDown()
+            self.doListen()
 
-        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.button5.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(5)
-            elif self.button5.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 5
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.button4.visible and self.button4.enabled:
+            self.buttonChoice = 4
+            self.hideUpDown()
+            self.doListen()
+
+        elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.button5.visible and self.button5.enabled:
+            self.buttonChoice = 5
+            self.hideUpDown()
+            self.doListen()
 
         elif (keyCode == Keyboard.S or keyCode == Keyboard.NUMPAD_5):
             if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionDown()
-            elif keyEnabled and self.button6.visible:
-                if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                    self.itemMove(6)
-                elif self.button6.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                    self.buttonChoice = 6
-                    self.hideUpDown()
-                    self.doListen()
-
-        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.button7.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(7)
-            elif self.button7.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 7
+            elif keyEnabled and self.button6.visible and self.button6.enabled:
+                self.buttonChoice = 6
                 self.hideUpDown()
                 self.doListen()
 
-        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.button8.visible:
-            if self.button8.enabled:
-                self.buttonChoice = 8
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.button7.visible and self.button7.enabled:
+            self.buttonChoice = 7
+            self.hideUpDown()
+            self.doListen()
 
-        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.button9.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(9)
-            elif self.button9.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 9
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.button8.visible and self.button8.enabled:
+            self.buttonChoice = 8
+            self.hideUpDown()
+            self.doListen()
 
-        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.button10.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(10)
-            elif self.button10.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 10
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.button9.visible and self.button9.enabled:
+            self.buttonChoice = 9
+            self.hideUpDown()
+            self.doListen()
 
-        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.button11.visible:
-            if self.inBag and not self.mts and (KeyState.shiftHeld or self.moveItemID != 0):
-                self.itemMove(11)
-            elif self.button11.enabled and (not self.inBag or self.inBag and not KeyState.shiftHeld or self.inStash or self.mts):
-                self.buttonChoice = 11
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.button10.visible and self.button10.enabled:
+            self.buttonChoice = 10
+            self.hideUpDown()
+            self.doListen()
 
-        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.button12.visible:
-            if self.button12.enabled:
-                self.buttonChoice = 12
-                self.hideUpDown()
-                self.doListen()
+        elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.button11.visible and self.button11.enabled:
+            self.buttonChoice = 11
+            self.hideUpDown()
+            self.doListen()
+
+        elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.button12.visible and self.button12.enabled:
+            self.buttonChoice = 12
+            self.hideUpDown()
+            self.doListen()
 
         elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and keyEnabled and self.discardButton.visible:
             if self.nsldFileList.visible or self.moveItemID != 0 and (self.inBag or self.inStash):
@@ -12481,6 +12424,8 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.doListen = doListen
             elif self.buttonChoice in {4, 8}:
                 self.doBag()
+            elif KeyState.shiftHeld or self.moveItemID != 0:
+                self.itemMove(self.buttonChoice)
             else:
                 # TODO: I'm pretty sure the moveItem stuff here can be removed because clicking on an item while moving an item swaps it now instead of using the clicked on item
                 if self.choiceListResult[0]:
