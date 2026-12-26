@@ -8890,83 +8890,50 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     open = MainTimeline
 
-    def buttonEvent1(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 1
+    def doButtonEvent(self, buttonNum: int):
+        self.buttonChoice = buttonNum
         self.hideUpDown()
+        mainobject.detailedDebug()
         self.doListen()
+
+    def buttonEvent1(self, *e):
+        self.doButtonEvent(1)
 
     def buttonEvent2(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 2
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(2)
 
     def buttonEvent3(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 3
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(3)
 
     def buttonEvent4(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 4
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(4)
 
     def buttonEvent5(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 5
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(5)
 
     def buttonEvent6(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 6
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(6)
 
     def buttonEvent7(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 7
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(7)
 
     def buttonEvent8(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 8
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(8)
 
     def buttonEvent9(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 9
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(9)
 
     def buttonEvent10(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 10
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(10)
 
     def buttonEvent11(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 11
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(11)
 
     def buttonEvent12(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 12
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(12)
 
     def buttonEventDiscard(self, *e):
-        mainobject.detailedDebug()
-        self.buttonChoice = 13
-        self.hideUpDown()
-        self.doListen()
+        self.doButtonEvent(13)
 
     def doListen(self):
         ...
@@ -9042,76 +9009,50 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         keyEnabled = (KeyState.hotkeysDisabled and keyCode in KeyState.disabledKeys or not KeyState.hotkeysDisabled and keyCode not in KeyState.disabledKeys) or KeyState.altHeld
 
         if (keyCode == Keyboard.Q or keyCode == Keyboard.NUMPAD_7) and keyEnabled and self.button1.visible and self.button1.enabled:
-            self.buttonChoice = 1
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(1)
 
         elif (keyCode == Keyboard.W or keyCode == Keyboard.NUMPAD_8):
             if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionUp()
             elif keyEnabled and self.button2.visible and self.button2.enabled:
-                self.buttonChoice = 2
-                self.hideUpDown()
-                self.doListen()
+                self.doButtonEvent(2)
 
         elif (keyCode == Keyboard.E or keyCode == Keyboard.NUMPAD_9) and keyEnabled and self.button3.visible and self.button3.enabled:
-            self.buttonChoice = 3
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(3)
 
         elif (keyCode == Keyboard.R or keyCode == Keyboard.NUMPAD_SUBTRACT) and keyEnabled and self.button4.visible and self.button4.enabled:
-            self.buttonChoice = 4
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(4)
 
         elif (keyCode == Keyboard.A or keyCode == Keyboard.NUMPAD_4) and keyEnabled and self.button5.visible and self.button5.enabled:
-            self.buttonChoice = 5
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(5)
 
         elif (keyCode == Keyboard.S or keyCode == Keyboard.NUMPAD_5):
             if self.nsldFileList.visible and keyEnabled:
                 self.nsldSelectionDown()
             elif keyEnabled and self.button6.visible and self.button6.enabled:
-                self.buttonChoice = 6
-                self.hideUpDown()
-                self.doListen()
+                self.doButtonEvent(6)
 
         elif (keyCode == Keyboard.D or keyCode == Keyboard.NUMPAD_6) and keyEnabled and self.button7.visible and self.button7.enabled:
-            self.buttonChoice = 7
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(7)
 
         elif (keyCode == Keyboard.F or keyCode == Keyboard.NUMPAD_ADD) and keyEnabled and self.button8.visible and self.button8.enabled:
-            self.buttonChoice = 8
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(8)
 
         elif (keyCode == Keyboard.Z or keyCode == Keyboard.NUMPAD_1) and keyEnabled and self.button9.visible and self.button9.enabled:
-            self.buttonChoice = 9
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(9)
 
         elif (keyCode == Keyboard.X or keyCode == Keyboard.NUMPAD_2) and keyEnabled and self.button10.visible and self.button10.enabled:
-            self.buttonChoice = 10
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(10)
 
         elif (keyCode == Keyboard.C or keyCode == Keyboard.NUMPAD_3) and keyEnabled and self.button11.visible and self.button11.enabled:
-            self.buttonChoice = 11
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(11)
 
         elif (keyCode == Keyboard.V or keyCode == Keyboard.NUMPAD_ENTER) and keyEnabled and self.button12.visible and self.button12.enabled:
-            self.buttonChoice = 12
-            self.hideUpDown()
-            self.doListen()
+            self.doButtonEvent(12)
 
         elif (keyCode == Keyboard.B or keyCode == Keyboard.NUMPAD_0) and keyEnabled and self.discardButton.visible:
             if self.nsldFileList.visible or self.moveItemID != 0 and (self.inBag or self.inStash):
-                self.buttonChoice = 13
-                self.hideUpDown()
-                self.doListen()
+                self.doButtonEvent(13)
 
         elif (keyCode == Keyboard.LEFT) and keyEnabled and not mainobject.customThemeColor:
             mainobject.nextBackgroundColor()
@@ -12427,10 +12368,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif KeyState.shiftHeld or self.moveItemID != 0:
                 self.itemMove(self.buttonChoice)
             else:
-                # TODO: I'm pretty sure the moveItem stuff here can be removed because clicking on an item while moving an item swaps it now instead of using the clicked on item
-                if self.choiceListResult[0]:
-                    self.moveItemButton.visible = False
-                    self.moveItemAmountLabel.visible = False
                 self.useItem(self.choiceListResult[0])
         self.doListen = doListen
 
