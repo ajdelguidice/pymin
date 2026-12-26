@@ -6240,14 +6240,16 @@ class WikiPages:
         return f"WIKI LOCATION PAGE ERROR {Num}"
 
     def Shop(Num: int) -> str:
+        shopObject = SHOP_STATS[Num]
         if Num == 1:
             tempStr = "<u>General Shop</u>\n\n<u>Description</u>\nThis is the general shop where you can buy and sell items. The list of items that can be bought is bellow."
+
             # TODO: Find a way to do this using the enum
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = SHOP_STATS[1].getInventoryID(i, j)
-                    if ID != SHOP_STATS[1].fallbackID:
+                    ID = shopObject.getInventoryID(i, j)
+                    if ID != shopObject.fallbackID:
                         tempStr += f'\n{WikiPages.getItemTag(ID)}'
             return tempStr
         if Num == 2:
@@ -6260,8 +6262,8 @@ class WikiPages:
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = SHOP_STATS[3].getInventoryID(i, j)
-                    if ID != SHOP_STATS[3].fallbackID:
+                    ID = shopObject.getInventoryID(i, j)
+                    if ID != shopObject.fallbackID:
                         if ID >= 200:
                             tempStr += f'\n{WikiPages.getItemTag(ID)}'
                         else:
@@ -6269,23 +6271,24 @@ class WikiPages:
             return tempStr
         if Num == 4:
             tempStr = "<u>Salon</u>\n\n<u>Description</u>\nThis is the Salon where you can buy hair cuts. The list of hair styles that can be bought is bellow."
+
             # TODO: Find a way to do this using the enum
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = SHOP_STATS[4].getInventoryID(i, j)
-                    if ID != SHOP_STATS[4].fallbackID:
+                    ID = shopObject.getInventoryID(i, j)
+                    if ID != shopObject.fallbackID:
                         tempStr += f'\n{WikiPages.getHairstyleTag(ID)}'
             return tempStr
         if Num == 5:
             tempStr = "<u>Tailor</u>\n\n<u>Description</u>\nThis is the Tailor where you can buy clothes. The list of clothes that can be bought is bellow."
-            # "\n\n<u>Softlik</u>\nItems\n\n<u>Firmshaft</u>\nItems\n\n<u>Tieden</u>\nItems\n\n<u>Siz'Calit</u>\nItems\n\n<u>Oviasis</u>\nItems\n\n<u>Sanctuary</u>\nItems"
+
             # TODO: Find a way to do this using the enum
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = SHOP_STATS[5].getInventoryID(i, j)
-                    if ID != SHOP_STATS[5].fallbackID:
+                    ID = shopObject.getInventoryID(i, j)
+                    if ID != shopObject.fallbackID:
                         tempStr += f'\n<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
             return tempStr
 
@@ -14936,22 +14939,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.tempBagPage = 1
         self.inShop = True
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
+        shopObject = SHOP_STATS[1]
         tempDict = {4: "Buy", 8: "Sell", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = SHOP_STATS[1].getInventoryID(self.currentZone, i)
-            if (ID != SHOP_STATS[1].fallbackID):
+            ID = shopObject.getInventoryID(self.currentZone, i)
+            if (ID != shopObject.fallbackID):
                 tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on an item to view a description of the item. If you would like to purchase it, click the Buy button.\n\nIf you would like to sell an item from your bag, click Sell.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (SHOP_STATS[1].getInventoryID(self.currentZone, self.buttonChoice) != SHOP_STATS[1].fallbackID):
-                self.buyID = SHOP_STATS[1].getInventoryID(self.currentZone, self.buttonChoice)
+            if (shopObject.getInventoryID(self.currentZone, self.buttonChoice) != shopObject.fallbackID):
+                self.buyID = shopObject.getInventoryID(self.currentZone, self.buttonChoice)
                 self.buyItem = ITEM_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[1].fallbackID):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != 0):
+            elif (self.buttonChoice == 4 and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 if (self.buyItem.stackMax > 1):
                     buttonlist = ButtonList(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1)
@@ -15098,22 +15102,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
+        shopObject = SHOP_STATS[2]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = SHOP_STATS[2].getInventoryID(self.currentZone, i)
-            if (ID != SHOP_STATS[2].fallbackID):
+            ID = shopObject.getInventoryID(self.currentZone, i)
+            if (ID != shopObject.fallbackID):
                 tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on a dye to view a description of the color. If you would like to purchase it, click the Buy button..", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (SHOP_STATS[2].getInventoryID(self.currentZone, self.buttonChoice) != SHOP_STATS[2].fallbackID):
-                self.buyID = SHOP_STATS[2].getInventoryID(self.currentZone, self.buttonChoice)
+            if (shopObject.getInventoryID(self.currentZone, self.buttonChoice) != shopObject.fallbackID):
+                self.buyID = shopObject.getInventoryID(self.currentZone, self.buttonChoice)
                 self.buyItem = ITEM_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[2].fallbackID):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != 0):
+            elif (self.buttonChoice == 4 and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 self.buttonConfirm()
 
@@ -15169,12 +15174,13 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
+        shopObject = SHOP_STATS[3]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = SHOP_STATS[3].getInventoryID(self.currentZone, i)
+            ID = shopObject.getInventoryID(self.currentZone, i)
             if (ID >= 200):
                 tempDict[i] = ITEM_STATS[ID].name
-            elif (ID != SHOP_STATS[3].fallbackID):
+            elif (ID != shopObject.fallbackID):
                 recipeItem = RECIPE_STATS[ID]
                 if not recipeItem.knowsRecipe(self):
                     tempDict[i] = recipeItem.name
@@ -15182,16 +15188,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (SHOP_STATS[3].getInventoryID(self.currentZone, self.buttonChoice) != SHOP_STATS[3].fallbackID):
-                self.buyID = SHOP_STATS[3].getInventoryID(self.currentZone, self.buttonChoice)
+            if (shopObject.getInventoryID(self.currentZone, self.buttonChoice) != shopObject.fallbackID):
+                self.buyID = shopObject.getInventoryID(self.currentZone, self.buttonChoice)
                 if (self.buyID >= 200):
                     self.buyItem = ITEM_STATS[self.buyID]
                 else:
                     self.buyItem = RECIPE_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[3].fallbackID):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != 0):
+            elif (self.buttonChoice == 4 and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 if (self.buyID >= 200 and self.buyItem.stackMax > 1):
                     buttonlist = ButtonList(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1)
@@ -15267,22 +15273,23 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
+        shopObject = SHOP_STATS[4]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = SHOP_STATS[4].getInventoryID(self.currentZone, i)
-            if ID != SHOP_STATS[4].fallbackID:
+            ID = shopObject.getInventoryID(self.currentZone, i)
+            if ID != shopObject.fallbackID:
                 tempDict[i] = HAIRSTYLE_STATS[ID].name
         self.outputMainText("Click on a hairstyle to view a description of the hairstyle. If you would like to purchase it, click the Buy button.\n\nNote: Buying hairstyles automatically replaces your current hairstyle. You cannot sell hairstyles.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (SHOP_STATS[4].getInventoryID(self.currentZone, self.buttonChoice) != SHOP_STATS[4].fallbackID):
-                self.buyID = SHOP_STATS[4].getInventoryID(self.currentZone, self.buttonChoice)
+            if (shopObject.getInventoryID(self.currentZone, self.buttonChoice) != shopObject.fallbackID):
+                self.buyID = shopObject.getInventoryID(self.currentZone, self.buttonChoice)
                 self.buyItem = HAIRSTYLE_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[4].fallbackID):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != -1):
+            elif (self.buttonChoice == 4 and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 self.buttonConfirm()
 
@@ -15345,20 +15352,21 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
+        shopObject = SHOP_STATS[5]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            tempDict[i] = CLOTHES_STATS[SHOP_STATS[5].getInventoryID(self.currentZone, i)].name
+            tempDict[i] = CLOTHES_STATS[shopObject.getInventoryID(self.currentZone, i)].name
         self.outputMainText("Click on a piece of clothing to view a description for the piece. If you would like to purchase it, click the Buy button.\n\nNote: Buying clothes automatically replaces what you're already wearing. You cannot sell outfits.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (SHOP_STATS[5].getInventoryID(self.currentZone, self.buttonChoice) != SHOP_STATS[5].fallbackID):
-                self.buyID = SHOP_STATS[5].getInventoryID(self.currentZone, self.buttonChoice)
+            if (shopObject.getInventoryID(self.currentZone, self.buttonChoice) != shopObject.fallbackID):
+                self.buyID = shopObject.getInventoryID(self.currentZone, self.buttonChoice)
                 self.buyItem = CLOTHES_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[5].fallbackID):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
-            elif (self.buttonChoice == 4 and self.buyID != 0):
+            elif (self.buttonChoice == 4 and self.buyID != shopObject.fallbackID):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
                 if (self.attireTop == self.attireBot):
                     self.outputMainText(f"\n\nBe wary, replacing your {self.clothesTop()} with something that only takes a single clothes slot, your other clothes slot will default to the basic shirt/pants.")
