@@ -486,6 +486,14 @@ class LegType:
 TAUR_LEG_TYPES = {LegType.COW_TAUR, LegType.HUMAN_TAUR}
 
 
+class Shops:
+    GENERAL = 1
+    DYE_SHOP = 2
+    APOTHECARY = 3
+    SALON = 4
+    TAILOR = 5
+
+
 # Game Object Properties
 class IDErrorObject:
     def __init__(self, name, ID):
@@ -2978,7 +2986,6 @@ class ShopItemList(frozendict):
     ...
 
 
-# TODO: Get rid of the callable items. Instead, handle them inside of their shop functions.
 class ShopStatsItem(frozendict):
     @property
     def name(self):
@@ -3008,7 +3015,7 @@ class ShopStatsItem(frozendict):
 
 
 SHOP_STATS = frozendict({
-    1: ShopStatsItem(
+    Shops.GENERAL: ShopStatsItem(
         name='General',
         longName='General Store',
         description='This is the general shop where you can buy and sell items.',
@@ -3072,7 +3079,7 @@ SHOP_STATS = frozendict({
             })
         })
     ),
-    2: ShopStatsItem(
+    Shops.DYE_SHOP: ShopStatsItem(
         name='Dyes',
         longName='Dye Shop',
         description='This is the dye shop where you can buy dyes.',
@@ -3083,7 +3090,7 @@ SHOP_STATS = frozendict({
             6: Item.WHITE_DYE
         })
     ),
-    3: ShopStatsItem(
+    Shops.APOTHECARY: ShopStatsItem(
         name='Apothecary',
         description='This is the apothecary where you can buy alchemy items and recipes.',
         inventoryIDs=ShopZoneList({
@@ -3137,7 +3144,7 @@ SHOP_STATS = frozendict({
             })
         })
     ),
-    4: ShopStatsItem(
+    Shops.SALON: ShopStatsItem(
         name='Salon',
         description='This is the Salon where you can buy hair cuts.',
         fallbackID=-1,
@@ -3204,7 +3211,7 @@ SHOP_STATS = frozendict({
             })
         })
     ),
-    5: ShopStatsItem(
+    Shops.TAILOR: ShopStatsItem(
         name='Tailor',
         description='This is the Tailor where you can buy clothes.',
         inventoryIDs=ShopZoneList({
@@ -3736,11 +3743,11 @@ WIKI_MENUS = frozendict({
         })
     }),
     'Shops': frozendict({
-        'General Shop': ('Shop', 1),
-        'Dye Shop': ('Shop', 2),
-        'Apothecary': ('Shop', 3),
-        'Salon': ('Shop', 4),
-        'Tailor': ('Shop', 5)
+        'General Shop': ('Shop', Shops.GENERAL),
+        'Dye Shop': ('Shop', Shops.DYE_SHOP),
+        'Apothecary': ('Shop', Shops.APOTHECARY),
+        'Salon': ('Shop', Shops.SALON),
+        'Tailor': ('Shop', Shops.TAILOR)
     }),
     'Named Characters': frozendict({
         'Fidoris': ('NPC', 1),
@@ -6279,15 +6286,15 @@ class WikiPages:
                 if ID != shopObject.fallbackID:
                     contents += f'\n{WikiPages.getItemTag(ID)}'
         else:
-            if Num == 1:
+            if Num == Shops.GENERAL:
                 getTag = WikiPages.getItemTag
-            elif Num == 3:
+            elif Num == Shops.APOTHECARY:
                 # TODO: Word this better
                 contents += '\n\n' + WikiPages.styleProperty('Note') + ': Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them.'
                 getTag = WikiPages._Shop_getApothTag
-            elif Num == 4:
+            elif Num == Shops.SALON:
                 getTag = WikiPages.getHairstyleTag
-            elif Num == 5:
+            elif Num == Shops.TAILOR:
                 getTag = WikiPages.getClothesTag
             else:
                 getTag = lambda ID: f'ERROR {ID}'
@@ -14946,7 +14953,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.tempBagPage = 1
         self.inShop = True
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
-        shopObject = SHOP_STATS[1]
+        shopObject = SHOP_STATS[Shops.GENERAL]
         tempDict = {4: "Buy", 8: "Sell", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             ID = shopObject.getInventoryID(self.currentZone, i)
@@ -15109,7 +15116,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        shopObject = SHOP_STATS[2]
+        shopObject = SHOP_STATS[Shops.DYE_SHOP]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             ID = shopObject.getInventoryID(self.currentZone, i)
@@ -15181,7 +15188,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        shopObject = SHOP_STATS[3]
+        shopObject = SHOP_STATS[Shops.APOTHECARY]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             ID = shopObject.getInventoryID(self.currentZone, i)
@@ -15280,7 +15287,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        shopObject = SHOP_STATS[4]
+        shopObject = SHOP_STATS[Shops.SALON]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             ID = shopObject.getInventoryID(self.currentZone, i)
@@ -15359,7 +15366,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.buyItem = None
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
-        shopObject = SHOP_STATS[5]
+        shopObject = SHOP_STATS[Shops.TAILOR]
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
             tempDict[i] = CLOTHES_STATS[shopObject.getInventoryID(self.currentZone, i)].name
