@@ -2992,6 +2992,10 @@ class ShopStatsItem(frozendict):
     def fallbackID(self):
         return self.get('fallbackID', 0)
 
+    @property
+    def description(self):
+        return self['description']
+
     def getInventoryID(self, currentZone: int, slot: int) -> int:
         inventory = self['inventoryIDs']
         if isinstance(inventory, ShopZoneList):
@@ -5611,6 +5615,17 @@ class WikiPages:
         # TODO: Better error handling
         return getattr(cls, page.topic, lambda p: None)(page.num)
 
+    def stylePageHeader(text: str) -> str:
+        # TODO: Use this
+        return f'<u>{text}</u>'
+
+    def styleSectionHeader(text: str) -> str:
+        # TODO: Use this
+        return f'<u>{text}</u>'
+
+    def styleProperty(text: str) -> str:
+        return f'<b>{text}</b>'
+
     def getItemTag(ID: int) -> str:
         return f'<a href="call_args://Item&{ID}">{ITEM_STATS[ID].longName}</a>'
 
@@ -5619,6 +5634,9 @@ class WikiPages:
 
     def getHairstyleTag(ID: int) -> str:
         return f'<a href="call_args://Hairstyle&{ID}">{HAIRSTYLE_STATS[ID].name}</a>'
+
+    def getClothesTag(ID: int) -> str:
+        return f'<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
 
     def Basic(Num: int) -> str:
         if Num == 0:
@@ -6239,60 +6257,49 @@ class WikiPages:
 
         return f"WIKI LOCATION PAGE ERROR {Num}"
 
+    def _Shop_getApothTag(ID: int) -> str:
+        if ID >= 200:
+            return WikiPages.getItemTag(ID)
+        return WikiPages.getRecipeTag(ID)
+
     def Shop(Num: int) -> str:
-        shopObject = SHOP_STATS[Num]
-        if Num == 1:
-            tempStr = "<u>General Shop</u>\n\n<u>Description</u>\nThis is the general shop where you can buy and sell items. The list of items that can be bought is bellow."
+        shopObject = SHOP_STATS.get(Num, None)
 
+        if shopObject is None:
+            return f'WIKI SHOP PAGE ERROR {Num}'
+
+        contents = WikiPages.stylePageHeader(shopObject.name)
+        contents += '\n\n'
+        contents += WikiPages.styleSectionHeader('Description')
+        contents += '\n' + shopObject.description
+        if isinstance(shopObject['inventoryIDs'], ShopItemList):
+            contents += '\n\n' + WikiPages.styleSectionHeader('All Locations')
+            for slot in RANGE9_BUTTON_MAP:
+                ID = shopObject.getInventoryID(0, slot)
+                if ID != shopObject.fallbackID:
+                    contents += f'\n{WikiPages.getItemTag(ID)}'
+        else:
+            if Num == 1:
+                getTag = WikiPages.getItemTag
+            elif Num == 3:
+                # TODO: Word this better
+                contents += '\n\n' + WikiPages.styleProperty('Note') + ': Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them.'
+                getTag = WikiPages._Shop_getApothTag
+            elif Num == 4:
+                getTag = WikiPages.getHairstyleTag
+            elif Num == 5:
+                getTag = WikiPages.getClothesTag
+            else:
+                getTag = lambda ID: f'ERROR {ID}'
             # TODO: Find a way to do this using the enum
             for i in (1, 2, 3, 4, 6, 12):
-                tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
+                contents += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
                     ID = shopObject.getInventoryID(i, j)
                     if ID != shopObject.fallbackID:
-                        tempStr += f'\n{WikiPages.getItemTag(ID)}'
-            return tempStr
-        if Num == 2:
-            # TODO: Generate this page too
-            return "<u>Dye Shop</u>\n\n<u>Description</u>\nThis is the dye shop where you can buy dyes. The list of dyes that can be bought is bellow.\n\n<u>All Locations</u>\n<i>Auburn Dye</i>\n<i>Brown Dye</i>\n<i>Grey Dye</i>\n<i>White Dye</i>"
-        if Num == 3:
-            tempStr = "<u>Apothecary</u>\n\n<u>Description</u>\nThis is the apothecary where you can buy alchemy items and recipes. The list of items that can be bought is bellow. <b>Note</b>: Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them."
+                        contents += '\n' + getTag(ID)
 
-            # TODO: Find a way to do this using the enum
-            for i in (1, 2, 3, 4, 6, 12):
-                tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
-                for j in RANGE9_BUTTON_MAP:
-                    ID = shopObject.getInventoryID(i, j)
-                    if ID != shopObject.fallbackID:
-                        if ID >= 200:
-                            tempStr += f'\n{WikiPages.getItemTag(ID)}'
-                        else:
-                            tempStr += f'\n{WikiPages.getRecipeTag(ID)}'
-            return tempStr
-        if Num == 4:
-            tempStr = "<u>Salon</u>\n\n<u>Description</u>\nThis is the Salon where you can buy hair cuts. The list of hair styles that can be bought is bellow."
-
-            # TODO: Find a way to do this using the enum
-            for i in (1, 2, 3, 4, 6, 12):
-                tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
-                for j in RANGE9_BUTTON_MAP:
-                    ID = shopObject.getInventoryID(i, j)
-                    if ID != shopObject.fallbackID:
-                        tempStr += f'\n{WikiPages.getHairstyleTag(ID)}'
-            return tempStr
-        if Num == 5:
-            tempStr = "<u>Tailor</u>\n\n<u>Description</u>\nThis is the Tailor where you can buy clothes. The list of clothes that can be bought is bellow."
-
-            # TODO: Find a way to do this using the enum
-            for i in (1, 2, 3, 4, 6, 12):
-                tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
-                for j in RANGE9_BUTTON_MAP:
-                    ID = shopObject.getInventoryID(i, j)
-                    if ID != shopObject.fallbackID:
-                        tempStr += f'\n<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
-            return tempStr
-
-        return f"WIKI SHOP PAGE ERROR {Num}"
+        return contents
 
     def NPC(Num: int) -> str:
         if Num == -10:
