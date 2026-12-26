@@ -58,6 +58,7 @@ otherLegs
 legArray
 '''
 
+# Global Constants
 __version__ = '13'
 NIMIN_VERSION = '0.975o'
 
@@ -101,6 +102,7 @@ REVERSE_RANGE9_BUTTON_MAP = frozendict({
 })
 
 
+# ENums
 # NOTE: These can not be enums because of the save system
 class GameState:
     GAME_UNLOADED = 0
@@ -484,6 +486,7 @@ class LegType:
 TAUR_LEG_TYPES = {LegType.COW_TAUR, LegType.HUMAN_TAUR}
 
 
+# Game Object Properties
 class IDErrorObject:
     def __init__(self, name, ID):
         self.name = name
@@ -2967,6 +2970,7 @@ CONFIG_DOCS = frozendict({
 })
 
 
+# Helper Classes
 class KeyStateStorage:
     @property
     def altHeld(self) -> bool:
@@ -3035,19 +3039,25 @@ class KeyStateStorage:
 KeyState = KeyStateStorage()
 
 
-class TimesFont(Font):
-    source = 'assets/fonts/Times New Roman.ttf'
-    fontName = 'Times New Roman'
-    fontFamily = 'Times New Roman'
-    mimeType = 'application/x-font'
-    fontWeight = 'normal'
-    fontStyle = 'normal'
-    unicodeRange = ''
-    advancedAntiAliasing = 'true'
-    embedAsCFF = 'false'
+class Math:
+    # Temporary class to use until this entire program uses as3lib types
+    def ceil(val: int | float):
+        return math.ceil(val)
 
-    def __init__(self):
-        super().__init__()
+    def floor(val: int | float):
+        return math.floor(val)
+
+    def random():
+        return random.random()
+
+    def round(val: int | float):
+        return round(val)
+
+    def max(*values):
+        return max(values)
+
+    def min(*values):
+        return min(values)
 
 
 class ButtonList(list):
@@ -3077,362 +3087,7 @@ class ButtonList(list):
             super().__setitem__(item, value)
 
 
-def _fontObjHelper(font: tuple | tkinter.font.Font) -> tkinter.font.Font:
-    if isinstance(font, tkinter.font.Font):
-        return font
-    if isinstance(font, tuple):
-        return tkinter.font.Font(family=font[0], size=font[1], weight=font[2] if len(font) == 3 else 'normal')
-    return tkinter.font.Font(family='TkTextFont', size=12)
-
-
-def _fontResizeHelper(font: tkinter.font.Font, multiplier: float) -> tkinter.font.Font:
-    return (font['family'], round(font['size'] * multiplier), font['weight'])
-
-
-class PyminImageLabel(itk.itkImageLabel):
-    def __init__(self, master, **kwargs):
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminLabel(itk.itkLabel):
-    def __init__(self, master, **kwargs):
-        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-
-    def updateText(self):
-        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    @property
-    def font(self):
-        return self._fontObj
-
-    @font.setter
-    def font(self, font):
-        self._fontObj = _fontObjHelper(font)
-        self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminNWHLabel(PyminLabel):
-    def update(self):
-        if self.visible:
-            nm = self._window.mult
-            self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
-
-    width = property(fset=itk._nullFunc, fget=itk._nullFunc)
-    height = property(fset=itk._nullFunc, fget=itk._nullFunc)
-
-
-class PyminBGLabel(PyminLabel):
-    def __init__(self, master, **kwargs):
-        super().__init__(master, background='#FFFFFF', foreground='#000000', highlightbackground='#000000', highlightthickness=1, **kwargs)
-
-
-class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
-    # TODO: Better font object support
-    def __init__(self, master, **kwargs):
-        fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, font=(fontObj['family'], fontObj['size'], fontObj['weight']), **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminEntry(itk.itkEntry):
-    def __init__(self, master, **kwargs):
-        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    def updateText(self):
-        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
-
-    @property
-    def font(self):
-        return self._fontObj
-
-    @font.setter
-    def font(self, font):
-        self._fontObj = _fontObjHelper(font)
-        self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminScrolledListbox(itk.itkScrolledListBox):
-    def __init__(self, master, **kwargs):
-        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    def updateText(self):
-        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
-
-    @property
-    def font(self):
-        return self._fontObj
-
-    @font.setter
-    def font(self, font):
-        self._fontObj = _fontObjHelper(font)
-        self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-def _noop(*args):
-    ...
-
-
-class ThemeBindings:
-    def borderSet(widget):
-        widget.configure(highlightcolor='#0074BE', highlightbackground='#0074BE')
-
-    def borderUnset(widget):
-        widget.configure(highlightcolor='#000000', highlightbackground='#000000')
-
-    def backgroundSet(widget):
-        widget.configure(background='#A1D9FD', activebackground='#A1D9FD')
-
-    def backgroundUnset(widget):
-        widget.configure(background='#FFFFFF', activebackground='#FFFFFF')
-
-
-class PyminButton(itk.itkFrame):
-    def __init__(self, master, **kwargs):
-        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        enabled = kwargs.pop('enabled', True)
-        self._command = kwargs.pop('command', _noop)
-        self._visible = kwargs.pop('visible', True)
-        self._isMouseInWidget = False
-        text = kwargs.pop('text', '')
-        super().__init__(master, highlightthickness=1, background='#FFFFFF', highlightbackground='#000000', **kwargs)
-        self.label = tkinter.Label(self, anchor='center', background='#FFFFFF', foreground='#000000')
-        self.bind('<Enter>', self.onEnter)
-        self.bind('<Leave>', self.onLeave)
-        self.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
-        self.bind(f'<ButtonRelease-{_TkMouse.LeftButton}>', self.onRelease)
-        self.text = text
-        self.enabled = enabled
-
-    def onEnter(self, event):
-        self._isMouseInWidget = True
-        ThemeBindings.borderSet(self)
-
-    def onLeave(self, event):
-        self._isMouseInWidget = False
-        ThemeBindings.borderUnset(self)
-
-    def onPress(self, event):
-        if self.enabled:
-            ThemeBindings.backgroundSet(self.label)
-
-    def onRelease(self, event):
-        ThemeBindings.backgroundUnset(self.label)
-        if self._isMouseInWidget and self.enabled:
-            self._command()
-
-    def bind(self, key, func):
-        super().bind(key, func)
-        self.label.bind(key, func)
-
-    def update(self):
-        if self.visible:
-            nm = self._window.mult
-            self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
-            self.label.pack(fill='both', expand=True)
-
-    def updateText(self):
-        self.label['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
-
-    def updateState(self):
-        self.label['state'] = self._state
-
-    updateBackground = _noop
-    updateForeground = _noop
-
-    @property
-    def font(self):
-        return self._fontObj
-
-    @font.setter
-    def font(self, font):
-        self._fontObj = _fontObjHelper(font)
-        self.updateText()
-
-    @property
-    def text(self) -> str:
-        return self._text
-
-    @text.setter
-    def text(self, value: str):
-        self._text = value
-        self.label['text'] = value
-
-    @property
-    def enabled(self) -> bool:
-        return self.state == 'normal'
-
-    @enabled.setter
-    def enabled(self, value: bool):
-        self.state = 'normal' if value else 'disabled'
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
-class PyminFileEntry(itk.itkFrame):
-    # TODO: Make this work properly
-    # TODO: Replace itk.FileEntryBox with this
-    def __init__(self, master, **kwargs):
-        super().__init__(master, **kwargs)
-        self.entry = tkinter.Entry(self)
-        self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH)
-        self.button = tkinter.Button(self)
-        self.button.pack(side=tkinter.RIGHT, fill=tkinter.Y)
-        ...
-    ...
-
-
-class Math:
-    # Temporary class to use until this entire program uses as3lib types
-    def ceil(val: int | float):
-        return math.ceil(val)
-
-    def floor(val: int | float):
-        return math.floor(val)
-
-    def random():
-        return random.random()
-
-    def round(val: int | float):
-        return round(val)
-
-    def max(*values):
-        return max(values)
-
-    def min(*values):
-        return min(values)
-
-
-class ToolTip(object):
-    SCREEN_WIDTH_80_CHARS = TOOLTIP_FONT.measure('A' * 80)
-    # TODO: Make this appear at the bottom right of the cursor instead of at the widget
-    # Create tooltip. Modified example from https://stackoverflow.com/questions/20399243/display-message-when-hovering-over-something-with-mouse-cursor-in-python
-
-    def __init__(self, widget, text):
-        self.parent = widget
-        self.window = None
-        self.text = text
-        widget.bind('<Enter>', self.showtip)
-        widget.bind('<Leave>', self.hidetip)
-
-    def showtip(self, event):
-        # Display text in tooltip window
-        if self.window or not self.text:
-            return
-        x, y, cx, cy = self.parent.bbox('insert')
-        x = x + self.parent.winfo_rootx() + 57
-        y = y + cy + self.parent.winfo_rooty() + 27
-        self.window = tkinter.Toplevel(self.parent)
-        self.window.wm_overrideredirect(True)
-        self.window.wm_geometry('+%d+%d' % (x, y))
-        label = tkinter.Label(self.window, text=self.text, justify=tkinter.LEFT,
-                              background='#ffffe0', relief=tkinter.SOLID,
-                              borderwidth=1, font=TOOLTIP_FONT,
-                              wraplength=ToolTip.SCREEN_WIDTH_80_CHARS)
-        label.pack(ipadx=1)
-
-    def hidetip(self, event):
-        if self.window:
-            self.window.destroy()
-        self.window = None
-
-
+# Utility Classes
 class Utils:
     def percent() -> int:
         '''
@@ -4526,6 +4181,7 @@ class Tailor:
         return 0
 
 
+# Game Property Containers
 class PlayerItemContainer:
     @property
     def items(self) -> Vector[int]:
@@ -4735,6 +4391,666 @@ class EnemyContainer:
         self._lust = 0
 
 
+@dataclass
+class WikiPageObject:
+    topic: str
+    num: int
+
+
+# GUI Stuff
+class TimesFont(Font):
+    source = 'assets/fonts/Times New Roman.ttf'
+    fontName = 'Times New Roman'
+    fontFamily = 'Times New Roman'
+    mimeType = 'application/x-font'
+    fontWeight = 'normal'
+    fontStyle = 'normal'
+    unicodeRange = ''
+    advancedAntiAliasing = 'true'
+    embedAsCFF = 'false'
+
+    def __init__(self):
+        super().__init__()
+
+
+def _fontObjHelper(font: tuple | tkinter.font.Font) -> tkinter.font.Font:
+    if isinstance(font, tkinter.font.Font):
+        return font
+    if isinstance(font, tuple):
+        return tkinter.font.Font(family=font[0], size=font[1], weight=font[2] if len(font) == 3 else 'normal')
+    return tkinter.font.Font(family='TkTextFont', size=12)
+
+
+def _fontResizeHelper(font: tkinter.font.Font, multiplier: float) -> tkinter.font.Font:
+    return (font['family'], round(font['size'] * multiplier), font['weight'])
+
+
+class PyminImageLabel(itk.itkImageLabel):
+    def __init__(self, master, **kwargs):
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminLabel(itk.itkLabel):
+    def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminNWHLabel(PyminLabel):
+    def update(self):
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
+
+    width = property(fset=itk._nullFunc, fget=itk._nullFunc)
+    height = property(fset=itk._nullFunc, fget=itk._nullFunc)
+
+
+class PyminBGLabel(PyminLabel):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, background='#FFFFFF', foreground='#000000', highlightbackground='#000000', highlightthickness=1, **kwargs)
+
+
+class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
+    # TODO: Better font object support
+    def __init__(self, master, **kwargs):
+        fontObj = _fontObjHelper(kwargs.pop('font', None))
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, font=(fontObj['family'], fontObj['size'], fontObj['weight']), **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminEntry(itk.itkEntry):
+    def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminScrolledListbox(itk.itkScrolledListBox):
+    def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
+        self._visible = kwargs.pop('visible', True)
+        super().__init__(master, **kwargs)
+
+    def update(self):
+        if self.visible:
+            super().update()
+
+    def updateText(self):
+        self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+def _noop(*args):
+    ...
+
+
+class ThemeBindings:
+    def borderSet(widget):
+        widget.configure(highlightcolor='#0074BE', highlightbackground='#0074BE')
+
+    def borderUnset(widget):
+        widget.configure(highlightcolor='#000000', highlightbackground='#000000')
+
+    def backgroundSet(widget):
+        widget.configure(background='#A1D9FD', activebackground='#A1D9FD')
+
+    def backgroundUnset(widget):
+        widget.configure(background='#FFFFFF', activebackground='#FFFFFF')
+
+
+class PyminButton(itk.itkFrame):
+    def __init__(self, master, **kwargs):
+        self._fontObj = _fontObjHelper(kwargs.pop('font', None))
+        enabled = kwargs.pop('enabled', True)
+        self._command = kwargs.pop('command', _noop)
+        self._visible = kwargs.pop('visible', True)
+        self._isMouseInWidget = False
+        text = kwargs.pop('text', '')
+        super().__init__(master, highlightthickness=1, background='#FFFFFF', highlightbackground='#000000', **kwargs)
+        self.label = tkinter.Label(self, anchor='center', background='#FFFFFF', foreground='#000000')
+        self.bind('<Enter>', self.onEnter)
+        self.bind('<Leave>', self.onLeave)
+        self.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
+        self.bind(f'<ButtonRelease-{_TkMouse.LeftButton}>', self.onRelease)
+        self.text = text
+        self.enabled = enabled
+
+    def onEnter(self, event):
+        self._isMouseInWidget = True
+        ThemeBindings.borderSet(self)
+
+    def onLeave(self, event):
+        self._isMouseInWidget = False
+        ThemeBindings.borderUnset(self)
+
+    def onPress(self, event):
+        if self.enabled:
+            ThemeBindings.backgroundSet(self.label)
+
+    def onRelease(self, event):
+        ThemeBindings.backgroundUnset(self.label)
+        if self._isMouseInWidget and self.enabled:
+            self._command()
+
+    def bind(self, key, func):
+        super().bind(key, func)
+        self.label.bind(key, func)
+
+    def update(self):
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x * nm, y=self._y * nm, width=self._width * nm, height=self._height * nm, anchor=self._anchor)
+            self.label.pack(fill='both', expand=True)
+
+    def updateText(self):
+        self.label['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
+
+    def updateState(self):
+        self.label['state'] = self._state
+
+    updateBackground = _noop
+    updateForeground = _noop
+
+    @property
+    def font(self):
+        return self._fontObj
+
+    @font.setter
+    def font(self, font):
+        self._fontObj = _fontObjHelper(font)
+        self.updateText()
+
+    @property
+    def text(self) -> str:
+        return self._text
+
+    @text.setter
+    def text(self, value: str):
+        self._text = value
+        self.label['text'] = value
+
+    @property
+    def enabled(self) -> bool:
+        return self.state == 'normal'
+
+    @enabled.setter
+    def enabled(self, value: bool):
+        self.state = 'normal' if value else 'disabled'
+
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
+
+class PyminFileEntry(itk.itkFrame):
+    # TODO: Make this work properly
+    # TODO: Replace itk.FileEntryBox with this
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.entry = tkinter.Entry(self)
+        self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH)
+        self.button = tkinter.Button(self)
+        self.button.pack(side=tkinter.RIGHT, fill=tkinter.Y)
+        ...
+    ...
+
+
+class ToolTip(object):
+    SCREEN_WIDTH_80_CHARS = TOOLTIP_FONT.measure('A' * 80)
+    # TODO: Make this appear at the bottom right of the cursor instead of at the widget
+    # Create tooltip. Modified example from https://stackoverflow.com/questions/20399243/display-message-when-hovering-over-something-with-mouse-cursor-in-python
+
+    def __init__(self, widget, text):
+        self.parent = widget
+        self.window = None
+        self.text = text
+        widget.bind('<Enter>', self.showtip)
+        widget.bind('<Leave>', self.hidetip)
+
+    def showtip(self, event):
+        # Display text in tooltip window
+        if self.window or not self.text:
+            return
+        x, y, cx, cy = self.parent.bbox('insert')
+        x = x + self.parent.winfo_rootx() + 57
+        y = y + cy + self.parent.winfo_rooty() + 27
+        self.window = tkinter.Toplevel(self.parent)
+        self.window.wm_overrideredirect(True)
+        self.window.wm_geometry('+%d+%d' % (x, y))
+        label = tkinter.Label(self.window, text=self.text, justify=tkinter.LEFT,
+                              background='#ffffe0', relief=tkinter.SOLID,
+                              borderwidth=1, font=TOOLTIP_FONT,
+                              wraplength=ToolTip.SCREEN_WIDTH_80_CHARS)
+        label.pack(ipadx=1)
+
+    def hidetip(self, event):
+        if self.window:
+            self.window.destroy()
+        self.window = None
+
+
+class SE_Combobox(tkinter.Entry):
+    # TODO: In order for this to work properly, the entire widget needs to a single canvas
+    # TODO: Centre indicator arrow.
+    # TODO: Make dropDown hide conditions better. FocusOut only happens when clicking on another user input widget.
+
+    def __init__(self, master, *args, **kwargs):
+        self.var = tkinter.StringVar()
+        tkinter.Entry.__init__(self, master, *args, **kwargs, state='readonly', textvariable=self.var)
+        self._currentIndex = 0
+        self._values = tkinter.Variable()
+        self.dropDownIndicator = tkinter.Canvas(self, width=15, height=14, background='#FFFFFF')
+        self.dropDownIndicator.pack(side=tkinter.RIGHT, fill=tkinter.Y)
+
+        self.ddiOutline = self.dropDownIndicator.create_rectangle(1, 1, 17, 15, outline='#000000')
+        self.ddiArrow = self.dropDownIndicator.create_polygon(2, 3, 12, 3, 7, 9, fill='#000000')
+
+        self.dropDownIndicator.bind('<Enter>', self._dropDownIndicator_onEnter)
+        self.dropDownIndicator.bind('<Leave>', self._dropDownIndicator_onLeave)
+        self.dropDownIndicator.bind(f'<Button-{_TkMouse.LeftButton}>', self._dropDownIndicator_onPress)
+        self.dropDownIndicator.bind(f'<ButtonRelease-{_TkMouse.LeftButton}>', self._dropDownIndicator_onRelease)
+        self.dropDownIndicator.bind('<Configure>', self._dropDownIndicator_onConfigure)
+
+        self._dropDownWindow = None
+        self._dropDownBox = None
+
+        self.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
+        self.bind('<FocusOut>', self._hideDropDown)
+
+        self.bind('<Destroy>', self.onDestroy)
+
+    def get(self):
+        return self.var.get()
+
+    def _dropDownIndicator_onConfigure(self, event):
+        self.dropDownIndicator['width'] = event.height
+
+    def _dropDownIndicator_onEnter(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
+        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#0074BE')
+
+    def _dropDownIndicator_onLeave(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
+        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#000000')
+
+    def _dropDownIndicator_onPress(self, event):
+        self.dropDownIndicator['bg'] = '#A1D9FD'
+        self.onPress(event)
+
+    def _dropDownIndicator_onRelease(self, event):
+        self.dropDownIndicator['bg'] = '#FFFFFF'
+
+    # TODO: Type annotation
+    @property
+    def values(self):
+        return self._values.get()
+
+    @values.setter
+    def values(self, value):
+        self._values.set(value)
+        self._dropDownWindow_setGeometry()
+        self.current(0)
+
+    def _changeIndex(self, value):
+        if self._dropDownWindow is not None:
+            self._dropDownBox.selection_clear(self._currentIndex)
+            self._dropDownBox.select_set(value)
+            self._dropDownBox.activate(value)
+            self._dropDownBox.see(value)
+        self._currentIndex = value
+
+    def current(self, value):
+        if value >= 0 and value < len(self.values):
+            self._changeIndex(value)
+            self.var.set(self.values[self._currentIndex])
+
+    def _dropDownBox_Hover(self, event):
+        index = self._dropDownBox.index(f"@{event.x},{event.y}")
+        if index != self._currentIndex:
+            self._changeIndex(index)
+
+    def _dropDownBox_SelectItem(self, *e):
+        entry = self._dropDownBox.curselection()
+        if entry == tuple():  # No listbox selection
+            self._changeIndex(0)
+            entry = (0,)
+        self.var.set(self.values[entry[0]])
+
+    def _dropDownWindow_setGeometry(self):
+        if self._dropDownWindow is not None:
+            self._dropDownWindow['width'] = self.winfo_width()
+            self._dropDownWindow.geometry(f'+{self.winfo_rootx()}+{self.winfo_rooty() + self.winfo_height()}')
+
+    def _showDropDown(self):
+        if self._dropDownWindow is None:
+            self._dropDownWindow = tkinter.Toplevel()
+            self._dropDownWindow.wm_overrideredirect(True)
+
+            self._dropDownBox = tkinter.Listbox(self._dropDownWindow, selectmode=tkinter.SINGLE, listvariable=self._values)
+            self._dropDownBox.config(height=0)
+            self._dropDownWindow_setGeometry()
+            self._changeIndex(0)
+            self._dropDownBox.pack()
+
+            self._dropDownBox.bind('<Motion>', self._dropDownBox_Hover)
+            self._dropDownBox.bind(f'<Button-{_TkMouse.LeftButton}>', self._dropDownBox_SelectItem)
+
+    def _hideDropDown(self, *e):
+        if self._dropDownWindow is not None:
+            self._dropDownWindow.destroy()
+            self._dropDownWindow = None
+
+    def onPress(self, event):
+        if self._dropDownWindow is None:
+            self._showDropDown()
+        else:
+            self._hideDropDown()
+
+    def onDestroy(self, event):
+        if event.widget == self:
+            self._hideDropDown()
+
+
+'''
+class SE_Combobox(tkinter.Canvas):
+
+    def __init__(self, master, *args, **kwargs):
+        tkinter.Canvas.__init__(self, master, *args, **kwargs)
+        self['bg'] = '#FFFFFF'
+        self._boxOutlineID = self.create_rectangle((0, 0, 1, 1), outline='#000000')
+        self._textID = self.create_text((0, 0), text="", anchor='ne')
+        self._indicatorID = self.create_rectangle((0, 0, 0, 0),outline='#000000')
+        self.bind('<Configure>', self.onConfigure)
+        ...
+
+    def onConfigure(self, event):
+        tcoords = self.coords(self._boxOutlineID)
+        if self['height'] != tcoords[3] - tcoords[0]:
+            self['height'] = tcoords[3] - tcoords[0]
+        if event.widget == self:
+            self.coords(self._boxOutlineID, 1, 1, event.width-2, event.height-2)
+
+    def get(self):
+        ...
+
+    def current(self, value):
+        ...
+'''
+
+
+class SE_ChangedOnLoadWarning(tkinter.Toplevel):
+    def __init__(self):
+        super().__init__()
+        self.title('Warning')
+        self.geometry('350x120')
+        self.resizable(False, False)
+        self.transient(mainobject.saveeditor.window)
+        self.label = tkinter.Label(self, font=TOOLTIP_FONT, text='Warning:\nThe data loaded and file contents are different. This\nusually happens because of differences between game\nversions but could indicate a problem with the file.')
+        self.label.place(x=175, y=5, anchor='n')
+        self.button = tkinter.Button(self, text='Ok', font=TOOLTIP_FONT, command=self.destroy)
+        self.button.place(x=345, y=115, width=30, height=30, anchor='se')
+
+
+class SE_File:
+    def __init__(self, file):
+        self.file = os.path.realpath(file)
+        ext = os.path.splitext(file)[1]
+        self.rawData = None
+        self.changed = False
+        if ext == '.sol':
+            self._Saver = SaveUtils.saveSOL
+            self._Loader = SaveUtils.loadSOL_Raw
+        elif ext == '.nim':
+            self._Saver = SaveUtils.saveNIM
+            self._Loader = SaveUtils.loadNIM_Raw
+        elif ext == '.xml':
+            self._Saver = SaveUtils.saveXML
+            self._Loader = SaveUtils.loadXML_Raw
+        elif ext == '.toml':
+            self._Saver = SaveUtils.saveTOML
+            self._Loader = SaveUtils.loadTOML_Raw
+        else:
+            raise Error(f'[SE_File] Incorrect save file format. Expected (.sol,.nim,.xml,.toml) got {ext}.')
+
+    def load(self) -> dict:
+        self.rawData = self._Loader(self.file)
+        data = SaveUtils.load_fixupData(deepcopy(self.rawData))
+        if self.rawData != data:
+            SE_ChangedOnLoadWarning()
+        return data
+
+    def trySaveNewData(self, newData):
+        # TODO: Test to see if this works properly
+        if self.rawData == newData:
+            # Do nothing if nothing has changed
+            return
+        data = newData
+        data['version']['port'] = __version__
+        self._Saver(data, self.file)
+        self.rawData = newData
+
+
+SE_Label = partial(tkinter.Label, highlightthickness=1, highlightbackground='#000000', background='#FFFFFF', foreground='#000000', anchor='w')
+
+
+def SE_BindWidgetScroll(widget):
+    # Windows
+    widget.bind('<MouseWheel>', mainobject.saveeditor.mouseScrollHandler)
+    # Linux
+    widget.bind('<Button-4>', mainobject.saveeditor.mouseScrollHandler)
+    widget.bind('<Button-5>', mainobject.saveeditor.mouseScrollHandler)
+
+
+class SE_WidgetContainer(tkinter.Frame):
+    @property
+    def currentIndent(self) -> int:
+        return SaveEditor._CurrentIndent
+
+    @currentIndent.setter
+    def currentIndent(self, value: int):
+        SaveEditor._CurrentIndent = value
+
+    def __init__(self, *args, values=None, **kwargs):
+        super().__init__(*args, **kwargs, bg='#FFFFFF')
+        SE_BindWidgetScroll(self)
+        if values is not None:
+            self._doValues(values)
+
+    def __getitem__(self, item):
+        return getattr(self, f'WIDGET_{item}')
+
+    def __setitem__(self, item, value):
+        setattr(self, f'WIDGET_{item}', value)
+
+    def _doValues(self, values: dict):
+        for name, value in values.items():
+            if isinstance(value, dict):
+                self[name] = SE_SectionWidget(self, name, value)
+            elif isinstance(value, list):
+                self[name] = SE_ArrayWidget(self, name, value)
+            else:
+                self[name] = SE_ValueWidget(self, name, value)
+            self[name].pack(side=tkinter.TOP, fill=tkinter.X)
+
+    def getValue(self) -> dict:
+        return {i.lstrip('WIDGET_'): getattr(self, i).getValue() for i in dir(self) if i.startswith('WIDGET_')}
+
+
+class SE_SectionWidget(SE_WidgetContainer):
+    def __init__(self, parent, name, values, *args, **kwargs):
+        super().__init__(parent, *args, **kwargs)
+        self.title = SE_Label(self, text=(' ' * self.currentIndent * 4) + f'[{name}]')
+        self.title.pack(side=tkinter.TOP, fill=tkinter.BOTH, expand=True)
+        SE_BindWidgetScroll(self.title)
+        self.currentIndent += 1
+        self._doValues(values)
+        self.currentIndent -= 1
+
+
+class SE_ValueWidget(SE_WidgetContainer):
+    def __init__(self, parent, name, value, *args, **kwargs):
+        super().__init__(parent, *args, **kwargs)
+        self.label = SE_Label(self, text=(' ' * self.currentIndent * 4) + str(name), width=SaveEditor.ENTRY_LABEL_WIDTH)
+        self.label.pack(side=tkinter.LEFT, fill=tkinter.Y)
+        SE_BindWidgetScroll(self.label)
+        self._varIsBoolean = False
+        if isinstance(value, bool):
+            self._varIsBoolean = True
+        elif isinstance(value, int):
+            varType = tkinter.IntVar
+        elif isinstance(value, str):
+            varType = tkinter.StringVar
+        elif isinstance(value, float):
+            varType = tkinter.DoubleVar
+        if self._varIsBoolean:
+            self.entry = SE_Combobox(self)
+            self.entry.values = ('False', 'True')
+            self.entry.current(int(value))
+        else:
+            self.var = varType()
+            self.var.set(value)
+            self.entry = tkinter.Entry(self, textvariable=self.var)
+        self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH, expand=True)
+        SE_BindWidgetScroll(self.entry)
+
+    def getValue(self) -> bool:
+        if self._varIsBoolean:
+            return True if self.entry.get() == 'True' else False
+        return self.var.get()
+
+
+class SE_ArrayWidget(SE_SectionWidget):
+    def __init__(self, parent, name, values, *args, **kwargs):
+        super().__init__(parent, name, values, *args, **kwargs)
+
+    def _doValues(self, values: list | tuple):
+        for index, item in enumerate(values):
+            self[index] = SE_ValueWidget(self, index, item)
+            self[index].pack(side=tkinter.TOP, fill=tkinter.X)
+
+    def getValue(self) -> list:
+        return [getattr(self, i).getValue() for i in dir(self) if i.startswith('WIDGET_')]
+
+
 # Windows
 class PyminWindow:
     @property
@@ -4919,12 +5235,6 @@ class AboutWindow(PyminWindow):
         self._isOpen = True
 
 
-@dataclass
-class WikiPageObject:
-    topic: str
-    num: int
-
-
 class WikiPages:
     '''
     Wiki links should be in the format href='call_args://<topic>&<pagenumber>'
@@ -4933,6 +5243,7 @@ class WikiPages:
 
     @classmethod
     def __class_getitem__(cls, page: WikiPageObject):
+        # TODO: Better error handling
         return getattr(cls, page.topic, lambda p: None)(page.num)
 
     def getItemTag(ID: int) -> str:
@@ -6319,7 +6630,7 @@ class PyminWiki(PyminWindow):
             page = self.pageHistory[-1]
             self.doPage(page)
 
-    def toPage(self, topic: str, num: int):
+    def toPage(self, topic: str, num: int | str):
         if topic == 'Configuration':
             curPage = WikiPageObject(topic, num)
         else:
@@ -6510,308 +6821,6 @@ class SaveConverter(PyminWindow):
                 self.doFailure(f'Detected output file type {ext} is not a supported file type')
         self.doSuccess()
         self.window.lift()
-
-
-class SE_Combobox(tkinter.Entry):
-    # TODO: In order for this to work properly, the entire widget needs to a single canvas
-    # TODO: Centre indicator arrow.
-    # TODO: Make dropDown hide conditions better. FocusOut only happens when clicking on another user input widget.
-
-    def __init__(self, master, *args, **kwargs):
-        self.var = tkinter.StringVar()
-        tkinter.Entry.__init__(self, master, *args, **kwargs, state='readonly', textvariable=self.var)
-        self._currentIndex = 0
-        self._values = tkinter.Variable()
-        self.dropDownIndicator = tkinter.Canvas(self, width=15, height=14, background='#FFFFFF')
-        self.dropDownIndicator.pack(side=tkinter.RIGHT, fill=tkinter.Y)
-
-        self.ddiOutline = self.dropDownIndicator.create_rectangle(1, 1, 17, 15, outline='#000000')
-        self.ddiArrow = self.dropDownIndicator.create_polygon(2, 3, 12, 3, 7, 9, fill='#000000')
-
-        self.dropDownIndicator.bind('<Enter>', self._dropDownIndicator_onEnter)
-        self.dropDownIndicator.bind('<Leave>', self._dropDownIndicator_onLeave)
-        self.dropDownIndicator.bind(f'<Button-{_TkMouse.LeftButton}>', self._dropDownIndicator_onPress)
-        self.dropDownIndicator.bind(f'<ButtonRelease-{_TkMouse.LeftButton}>', self._dropDownIndicator_onRelease)
-        self.dropDownIndicator.bind('<Configure>', self._dropDownIndicator_onConfigure)
-
-        self._dropDownWindow = None
-        self._dropDownBox = None
-
-        self.bind(f'<Button-{_TkMouse.LeftButton}>', self.onPress)
-        self.bind('<FocusOut>', self._hideDropDown)
-
-        self.bind('<Destroy>', self.onDestroy)
-
-    def get(self):
-        return self.var.get()
-
-    def _dropDownIndicator_onConfigure(self, event):
-        self.dropDownIndicator['width'] = event.height
-
-    def _dropDownIndicator_onEnter(self, event):
-        self.dropDownIndicator['bg'] = '#FFFFFF'
-        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#0074BE')
-
-    def _dropDownIndicator_onLeave(self, event):
-        self.dropDownIndicator['bg'] = '#FFFFFF'
-        self.dropDownIndicator.itemconfigure(self.ddiOutline, outline='#000000')
-
-    def _dropDownIndicator_onPress(self, event):
-        self.dropDownIndicator['bg'] = '#A1D9FD'
-        self.onPress(event)
-
-    def _dropDownIndicator_onRelease(self, event):
-        self.dropDownIndicator['bg'] = '#FFFFFF'
-
-    # TODO: Type annotation
-    @property
-    def values(self):
-        return self._values.get()
-
-    @values.setter
-    def values(self, value):
-        self._values.set(value)
-        self._dropDownWindow_setGeometry()
-        self.current(0)
-
-    def _changeIndex(self, value):
-        if self._dropDownWindow is not None:
-            self._dropDownBox.selection_clear(self._currentIndex)
-            self._dropDownBox.select_set(value)
-            self._dropDownBox.activate(value)
-            self._dropDownBox.see(value)
-        self._currentIndex = value
-
-    def current(self, value):
-        if value >= 0 and value < len(self.values):
-            self._changeIndex(value)
-            self.var.set(self.values[self._currentIndex])
-
-    def _dropDownBox_Hover(self, event):
-        index = self._dropDownBox.index(f"@{event.x},{event.y}")
-        if index != self._currentIndex:
-            self._changeIndex(index)
-
-    def _dropDownBox_SelectItem(self, *e):
-        entry = self._dropDownBox.curselection()
-        if entry == tuple():  # No listbox selection
-            self._changeIndex(0)
-            entry = (0,)
-        self.var.set(self.values[entry[0]])
-
-    def _dropDownWindow_setGeometry(self):
-        if self._dropDownWindow is not None:
-            self._dropDownWindow['width'] = self.winfo_width()
-            self._dropDownWindow.geometry(f'+{self.winfo_rootx()}+{self.winfo_rooty() + self.winfo_height()}')
-
-    def _showDropDown(self):
-        if self._dropDownWindow is None:
-            self._dropDownWindow = tkinter.Toplevel()
-            self._dropDownWindow.wm_overrideredirect(True)
-
-            self._dropDownBox = tkinter.Listbox(self._dropDownWindow, selectmode=tkinter.SINGLE, listvariable=self._values)
-            self._dropDownBox.config(height=0)
-            self._dropDownWindow_setGeometry()
-            self._changeIndex(0)
-            self._dropDownBox.pack()
-
-            self._dropDownBox.bind('<Motion>', self._dropDownBox_Hover)
-            self._dropDownBox.bind(f'<Button-{_TkMouse.LeftButton}>', self._dropDownBox_SelectItem)
-
-    def _hideDropDown(self, *e):
-        if self._dropDownWindow is not None:
-            self._dropDownWindow.destroy()
-            self._dropDownWindow = None
-
-    def onPress(self, event):
-        if self._dropDownWindow is None:
-            self._showDropDown()
-        else:
-            self._hideDropDown()
-
-    def onDestroy(self, event):
-        if event.widget == self:
-            self._hideDropDown()
-
-'''
-class SE_Combobox(tkinter.Canvas):
-
-    def __init__(self, master, *args, **kwargs):
-        tkinter.Canvas.__init__(self, master, *args, **kwargs)
-        self['bg'] = '#FFFFFF'
-        self._boxOutlineID = self.create_rectangle((0, 0, 1, 1), outline='#000000')
-        self._textID = self.create_text((0, 0), text="", anchor='ne')
-        self._indicatorID = self.create_rectangle((0, 0, 0, 0),outline='#000000')
-        self.bind('<Configure>', self.onConfigure)
-        ...
-
-    def onConfigure(self, event):
-        tcoords = self.coords(self._boxOutlineID)
-        if self['height'] != tcoords[3] - tcoords[0]:
-            self['height'] = tcoords[3] - tcoords[0]
-        if event.widget == self:
-            self.coords(self._boxOutlineID, 1, 1, event.width-2, event.height-2)
-
-    def get(self):
-        ...
-
-    def current(self, value):
-        ...
-'''
-
-
-class SE_ChangedOnLoadWarning(tkinter.Toplevel):
-    def __init__(self):
-        super().__init__()
-        self.title('Warning')
-        self.geometry('350x120')
-        self.resizable(False, False)
-        self.transient(mainobject.saveeditor.window)
-        self.label = tkinter.Label(self, font=TOOLTIP_FONT, text='Warning:\nThe data loaded and file contents are different. This\nusually happens because of differences between game\nversions but could indicate a problem with the file.')
-        self.label.place(x=175, y=5, anchor='n')
-        self.button = tkinter.Button(self, text='Ok', font=TOOLTIP_FONT, command=self.destroy)
-        self.button.place(x=345, y=115, width=30, height=30, anchor='se')
-
-
-class SE_File:
-    def __init__(self, file):
-        self.file = os.path.realpath(file)
-        ext = os.path.splitext(file)[1]
-        self.rawData = None
-        self.changed = False
-        if ext == '.sol':
-            self._Saver = SaveUtils.saveSOL
-            self._Loader = SaveUtils.loadSOL_Raw
-        elif ext == '.nim':
-            self._Saver = SaveUtils.saveNIM
-            self._Loader = SaveUtils.loadNIM_Raw
-        elif ext == '.xml':
-            self._Saver = SaveUtils.saveXML
-            self._Loader = SaveUtils.loadXML_Raw
-        elif ext == '.toml':
-            self._Saver = SaveUtils.saveTOML
-            self._Loader = SaveUtils.loadTOML_Raw
-        else:
-            raise Error(f'[SE_File] Incorrect save file format. Expected (.sol,.nim,.xml,.toml) got {ext}.')
-
-    def load(self) -> dict:
-        self.rawData = self._Loader(self.file)
-        data = SaveUtils.load_fixupData(deepcopy(self.rawData))
-        if self.rawData != data:
-            SE_ChangedOnLoadWarning()
-        return data
-
-    def trySaveNewData(self, newData):
-        # TODO: Test to see if this works properly
-        if self.rawData == newData:
-            # Do nothing if nothing has changed
-            return
-        data = newData
-        data['version']['port'] = __version__
-        self._Saver(data, self.file)
-        self.rawData = newData
-
-
-SE_Label = partial(tkinter.Label, highlightthickness=1, highlightbackground='#000000', background='#FFFFFF', foreground='#000000', anchor='w')
-
-
-def SE_BindWidgetScroll(widget):
-    # Windows
-    widget.bind('<MouseWheel>', mainobject.saveeditor.mouseScrollHandler)
-    # Linux
-    widget.bind('<Button-4>', mainobject.saveeditor.mouseScrollHandler)
-    widget.bind('<Button-5>', mainobject.saveeditor.mouseScrollHandler)
-
-
-class SE_WidgetContainer(tkinter.Frame):
-    @property
-    def currentIndent(self) -> int:
-        return SaveEditor._CurrentIndent
-
-    @currentIndent.setter
-    def currentIndent(self, value: int):
-        SaveEditor._CurrentIndent = value
-
-    def __init__(self, *args, values=None, **kwargs):
-        super().__init__(*args, **kwargs, bg='#FFFFFF')
-        SE_BindWidgetScroll(self)
-        if values is not None:
-            self._doValues(values)
-
-    def __getitem__(self, item):
-        return getattr(self, f'WIDGET_{item}')
-
-    def __setitem__(self, item, value):
-        setattr(self, f'WIDGET_{item}', value)
-
-    def _doValues(self, values: dict):
-        for name, value in values.items():
-            if isinstance(value, dict):
-                self[name] = SE_SectionWidget(self, name, value)
-            elif isinstance(value, list):
-                self[name] = SE_ArrayWidget(self, name, value)
-            else:
-                self[name] = SE_ValueWidget(self, name, value)
-            self[name].pack(side=tkinter.TOP, fill=tkinter.X)
-
-    def getValue(self) -> dict:
-        return {i.lstrip('WIDGET_'): getattr(self, i).getValue() for i in dir(self) if i.startswith('WIDGET_')}
-
-
-class SE_SectionWidget(SE_WidgetContainer):
-    def __init__(self, parent, name, values, *args, **kwargs):
-        super().__init__(parent, *args, **kwargs)
-        self.title = SE_Label(self, text=(' ' * self.currentIndent * 4) + f'[{name}]')
-        self.title.pack(side=tkinter.TOP, fill=tkinter.BOTH, expand=True)
-        SE_BindWidgetScroll(self.title)
-        self.currentIndent += 1
-        self._doValues(values)
-        self.currentIndent -= 1
-
-
-class SE_ValueWidget(SE_WidgetContainer):
-    def __init__(self, parent, name, value, *args, **kwargs):
-        super().__init__(parent, *args, **kwargs)
-        self.label = SE_Label(self, text=(' ' * self.currentIndent * 4) + str(name), width=SaveEditor.ENTRY_LABEL_WIDTH)
-        self.label.pack(side=tkinter.LEFT, fill=tkinter.Y)
-        SE_BindWidgetScroll(self.label)
-        self._varIsBoolean = False
-        if isinstance(value, bool):
-            self._varIsBoolean = True
-        elif isinstance(value, int):
-            varType = tkinter.IntVar
-        elif isinstance(value, str):
-            varType = tkinter.StringVar
-        elif isinstance(value, float):
-            varType = tkinter.DoubleVar
-        if self._varIsBoolean:
-            self.entry = SE_Combobox(self)
-            self.entry.values = ('False', 'True')
-            self.entry.current(int(value))
-        else:
-            self.var = varType()
-            self.var.set(value)
-            self.entry = tkinter.Entry(self, textvariable=self.var)
-        self.entry.pack(side=tkinter.LEFT, fill=tkinter.BOTH, expand=True)
-        SE_BindWidgetScroll(self.entry)
-
-    def getValue(self) -> bool:
-        if self._varIsBoolean:
-            return True if self.entry.get() == 'True' else False
-        return self.var.get()
-
-
-class SE_ArrayWidget(SE_SectionWidget):
-    def __init__(self, parent, name, values, *args, **kwargs):
-        super().__init__(parent, name, values, *args, **kwargs)
-
-    def _doValues(self, values: list | tuple):
-        for index, item in enumerate(values):
-            self[index] = SE_ValueWidget(self, index, item)
-            self[index].pack(side=tkinter.TOP, fill=tkinter.X)
-
-    def getValue(self) -> list:
-        return [getattr(self, i).getValue() for i in dir(self) if i.startswith('WIDGET_')]
 
 
 class SaveEditor(PyminWindow):
@@ -30728,6 +30737,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.statsPaneLustImage.image_name = ''
 
 
+# Program Main
 class PyminMain:
     # This class contains all game windows and config values
     # Doing it this way allows for easier debugging
