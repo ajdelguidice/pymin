@@ -3742,13 +3742,7 @@ WIKI_MENUS = frozendict({
             'Knothole': ('Location', 13)
         })
     }),
-    'Shops': frozendict({
-        'General Shop': ('Shop', Shops.GENERAL),
-        'Dye Shop': ('Shop', Shops.DYE_SHOP),
-        'Apothecary': ('Shop', Shops.APOTHECARY),
-        'Salon': ('Shop', Shops.SALON),
-        'Tailor': ('Shop', Shops.TAILOR)
-    }),
+    'Shops': frozendict({shopItem.longName: ('Shop', shopID) for shopID, shopItem in SHOP_STATS.items()}),
     'Named Characters': frozendict({
         'Fidoris': ('NPC', 1),
         'Jamie': ('NPC', 2),
@@ -6275,7 +6269,7 @@ class WikiPages:
         if shopObject is None:
             return f'WIKI SHOP PAGE ERROR {Num}'
 
-        contents = WikiPages.stylePageHeader(shopObject.name)
+        contents = WikiPages.stylePageHeader(shopObject.longName)
         contents += '\n\n'
         contents += WikiPages.styleSectionHeader('Description')
         contents += '\n' + shopObject.description
