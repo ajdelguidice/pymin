@@ -2970,6 +2970,320 @@ CONFIG_DOCS = frozendict({
 })
 
 
+class ShopZoneList(frozendict):
+    ...
+
+
+class ShopItemList(frozendict):
+    ...
+
+
+# TODO: Get rid of the callable items. Instead, handle them inside of their shop functions.
+class ShopStatsItem(frozendict):
+    @property
+    def name(self):
+        return self['name']
+
+    @property
+    def longName(self):
+        return self.get('longName', self['name'])
+
+    @property
+    def fallbackID(self):
+        return self.get('fallbackID', 0)
+
+    def _getSlotID(self, player: object, zoneInv: frozendict, slot: int) -> int:
+        slotItem = zoneInv.get(slot, self.fallbackID)
+        if callable(slotItem):
+            slotID = slotItem(player)
+            if slotID is None:
+                return self.fallbackID
+            return slotID
+        return slotItem
+
+    def getInventoryID(self, player: object, currentZone: int, slot: int) -> int:
+        inventory = self['inventoryIDs']
+        if isinstance(inventory, ShopZoneList):
+            zoneInv = inventory.get(currentZone, None)
+            if zoneInv is not None:
+                return self._getSlotID(player, zoneInv, slot)
+        elif isinstance(inventory, ShopItemList):
+            return self._getSlotID(player, inventory, slot)
+        return self.fallbackID
+
+
+SHOP_STATS = frozendict({
+    1: ShopStatsItem(
+        name='General',
+        longName='General Store',
+        description='This is the general shop where you can buy and sell items.',
+        inventoryIDs=ShopZoneList({
+            Zone.SOFTLIK: ShopItemList({
+                1: Item.MILKER,
+                2: Item.SKIN_BALM,
+                3: Item.DAGGER,
+                5: Item.MILK_BOTTLE,
+                6: Item.MILK_JUG,
+                7: Item.BLOOD_GGE,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_SOFT
+            }),
+            Zone.FIRMSHAFT: ShopItemList({
+                1: Item.IMB_SHOES,
+                2: Item.BOL_JUICE,
+                3: Item.HAMMER,
+                5: Item.PENIS_PUMP,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_FIRM
+            }),
+            Zone.TIEDEN: ShopItemList({
+                1: Item.ANC_CLAWS,
+                2: Item.TAINT_LEAF,
+                3: Item.SABER,
+                5: Item.NEUTER,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_TIED
+            }),
+            Zone.SIZ_CALIT: ShopItemList({
+                2: Item.SWEET_SAP,
+                3: Item.WHIP,
+                5: Item.DRY_SAND,
+                6: Item.CATS_MEOW,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_SIZ
+            }),
+            Zone.OVIASIS: ShopItemList({
+                1: Item.EDU_EGG,
+                2: Item.OAS_WATER,
+                3: Item.TAIL_SPIKE,
+                5: Item.DRY_SAND,
+                6: Item.EGGCELERATOR,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_OVI
+            }),
+            Zone.SANCTUARY: ShopItemList({
+                1: Item.SUPP_HARNESS,
+                2: Item.FOOMP_BOMB,
+                3: Item.NECTAR_CANDY,
+                5: Item.NEUTER,
+                9: Item.REDUCTION,
+                10: Item.POULTICE,
+                11: Item.TS_SANC
+            })
+        })
+    ),
+    2: ShopStatsItem(
+        name='Dyes',
+        longName='Dye Shop',
+        description='This is the dye shop where you can buy dyes.',
+        inventoryIDs=ShopItemList({
+            1: Item.AUBURN_DYE,
+            2: Item.BROWN_DYE,
+            5: Item.GREY_DYE,
+            6: Item.WHITE_DYE
+        })
+    ),
+    3: ShopStatsItem(
+        name='Apothecary',
+        description='This is the apothecary where you can buy alchemy items and recipes.',
+        inventoryIDs=ShopZoneList({
+            Zone.SOFTLIK: ShopItemList({
+                1: Item.WOLF_FUR,
+                2: Item.GRAIN,
+                3: Item.CUM_VIAL,
+                7: lambda player: Recipe.LUST_DRAFT if not player.knowLustDraft else None,
+                9: lambda player: Recipe.S_REJUV_POT if not player.knowSRejuvPot else None,
+                10: lambda player: Recipe.MASO_POT if not player.knowMasoPot else None,
+                11: lambda player: Recipe.BABY_FREE if not player.knowBabyFree else None
+            }),
+            Zone.FIRMSHAFT: ShopItemList({
+                1: Item.GRAIN,
+                2: Item.CO_SNAK_VEN,
+                3: Item.TRINKET,
+                5: Item.RED_MUSH,
+                6: Item.CUM_BOTTLE,
+                9: lambda player: Recipe.REJUV_POT if not player.knowRejuvPot else None,
+                10: lambda player: Recipe.S_LUST_DRAFT if not player.knowSLustDraft else None,
+                11: lambda player: Recipe.S_MASO_POT if not player.knowSMasoPot else None
+            }),
+            Zone.TIEDEN: ShopItemList({
+                1: Item.MILK_C_POIS,
+                2: Item.CO_SNAK_VEN,
+                3: Item.WET_CLOTH,
+                5: Item.WOLF_FUR,
+                9: lambda player: Recipe.BALL_SWELL if not player.knowBallSwell else None,
+                10: lambda player: Recipe.POT_POT if not player.knowPotPot else None,
+                11: lambda player: Recipe.S_GEN_SWAP if not player.knowSGenSwap else None
+            }),
+            Zone.SIZ_CALIT: ShopItemList({
+                1: Item.PUSS_FRUIT,
+                2: Item.MILK_C_POIS,
+                3: Item.BUL_BERRY,
+                9: lambda player: Recipe.EXP_PREG if not player.knowExpPreg else None,
+                10: lambda player: Recipe.GEN_SWAP if not player.knowGenSwap else None,
+                11: lambda player: Recipe.S_BABY_FREE if not player.knowSBabyFree else None
+            }),
+            Zone.OVIASIS: ShopItemList({
+                1: Item.COCK_CARV,
+                2: Item.WET_CLOTH,
+                3: Item.BLO_BERRY,
+                5: Item.BODY_OIL,
+                9: lambda player: Recipe.S_EXP_PREG if not player.knowSExpPreg else None,
+                10: lambda player: Recipe.S_BALL_SWELL if not player.knowSBallSwell else None,
+                11: lambda player: Recipe.S_POT_POT if not player.knowSPotPot else None
+            }),
+            Zone.SANCTUARY: ShopItemList({
+                9: lambda player: Recipe.MILK_SUPPRESS if not player.knowMilkSuppress else None
+            })
+        })
+    ),
+    4: ShopStatsItem(
+        name='Salon',
+        description='This is the Salon where you can buy hair cuts.',
+        fallbackID=-1,
+        inventoryIDs=ShopZoneList({
+            Zone.SOFTLIK: ShopItemList({
+                1: Hairstyle.WAVY,
+                2: Hairstyle.STRAIGHT,
+                3: Hairstyle.CURLY,
+                5: Hairstyle.PIGTAIL,
+                6: Hairstyle.PONYTAIL,
+                7: Hairstyle.SPIKY,
+                9: Hairstyle.AFRO,
+                11: Hairstyle.NONE
+            }),
+            Zone.FIRMSHAFT: ShopItemList({
+                1: Hairstyle.WAVY,
+                2: Hairstyle.STRAIGHT,
+                3: Hairstyle.CURLY,
+                5: Hairstyle.PONYTAIL,
+                6: Hairstyle.BRAIDED_PONYTAIL,
+                7: Hairstyle.BUZZCUT,
+                9: Hairstyle.MOHAWK,
+                11: Hairstyle.NONE
+            }),
+            Zone.TIEDEN: ShopItemList({
+                1: Hairstyle.WAVY,
+                2: Hairstyle.STRAIGHT,
+                3: Hairstyle.CURLY,
+                5: Hairstyle.MOHAWK,
+                6: Hairstyle.BRAIDED,
+                7: Hairstyle.SPIKY,
+                9: Hairstyle.EMO,
+                11: Hairstyle.NONE
+            }),
+            Zone.SIZ_CALIT: ShopItemList({
+                1: Hairstyle.WAVY,
+                2: Hairstyle.STRAIGHT,
+                3: Hairstyle.CURLY,
+                5: Hairstyle.PIGTAIL,
+                6: Hairstyle.BRAIDED_PIGTAIL,
+                7: Hairstyle.BUN,
+                9: Hairstyle.EMO,
+                11: Hairstyle.NONE
+            }),
+            Zone.OVIASIS: ShopItemList({
+                1: Hairstyle.PIGTAIL,
+                2: Hairstyle.PONYTAIL,
+                3: Hairstyle.STRAIGHT,
+                5: Hairstyle.BRAIDED_PIGTAIL,
+                6: Hairstyle.BRAIDED_PONYTAIL,
+                7: Hairstyle.BRAIDED,
+                9: Hairstyle.SPIKY,
+                11: Hairstyle.NONE
+            }),
+            Zone.SANCTUARY: ShopItemList({
+                1: Hairstyle.PIGTAIL,
+                2: Hairstyle.BRAIDED_PIGTAIL,
+                3: Hairstyle.MOHAWK,
+                5: Hairstyle.SPIKY,
+                6: Hairstyle.EMO,
+                7: Hairstyle.WAVY,
+                9: Hairstyle.STRAIGHT,
+                11: Hairstyle.NONE
+            })
+        })
+    ),
+    5: ShopStatsItem(
+        name='Tailor',
+        description='This is the Tailor where you can buy clothes.',
+        inventoryIDs=ShopZoneList({
+            Zone.SOFTLIK: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.LATEX_SUIT,
+                6: Clothes.BLOUSE,
+                7: Clothes.DIAPER,
+                9: Clothes.SKIMPY_DRESS,
+                10: Clothes.THONG,
+                11: Clothes.NIPPLE_PASTIES
+            }),
+            Zone.FIRMSHAFT: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.SHORTS,
+                6: Clothes.BLOUSE,
+                7: Clothes.SHORT_SHORTS,
+                9: Clothes.MUSCLE_SHIRT,
+                10: Clothes.TIGHTS,
+                11: Clothes.TUBE_TOP
+            }),
+            Zone.TIEDEN: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.ELEGANT_DRESS,
+                6: Clothes.SKIMPY_DRESS,
+                7: Clothes.CORSET,
+                9: Clothes.THONG,
+                10: Clothes.BLOOMERS,
+                11: Clothes.GOTHIC_DRESS
+            }),
+            Zone.SIZ_CALIT: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.BIKINI_TOP,
+                6: Clothes.BIKINI_BOTTOM,
+                7: Clothes.POOFY_DIAPER,
+                9: Clothes.SUNDRESS,
+                10: Clothes.SILK_PANTIES,
+                11: Clothes.CAMISOLE
+            }),
+            Zone.OVIASIS: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.SKIRT,
+                6: Clothes.SHORT_SKIRT,
+                7: Clothes.LOIN_CLOTH,
+                9: Clothes.BATHING_SUIT,
+                10: Clothes.CORSET,
+                11: Clothes.SLINGKINI
+            }),
+            Zone.SANCTUARY: ShopItemList({
+                1: Clothes.SHIRT,
+                2: Clothes.PANTS,
+                3: Clothes.TRAINING_SUIT,
+                5: Clothes.CAMISOLE,
+                6: Clothes.BOUNCY_BRA,
+                7: Clothes.GOTHIC_DRESS,
+                9: Clothes.BLOOMERS,
+                10: Clothes.THONG,
+                11: Clothes.CORSET
+            })
+        })
+    ),
+})
+
+
 WIKI_MENUS = frozendict({
     'Basics': frozendict({
         'Welcome Screen': ('Basic', 0),
@@ -4239,419 +4553,6 @@ class SaveUtils:
 
     def loadXML(filename: str | PurePath) -> dict:
         return SaveUtils.load_fixupData(SaveUtils.loadXML_Raw(filename))
-
-
-class Shop:
-    def ID(currentZone: int, goodsSlot: int) -> int:
-        if currentZone == Zone.SOFTLIK:
-            if goodsSlot == 1:
-                return Item.MILKER
-            if goodsSlot == 2:
-                return Item.SKIN_BALM
-            if goodsSlot == 3:
-                return Item.DAGGER
-            if goodsSlot == 5:
-                return Item.MILK_BOTTLE
-            if goodsSlot == 6:
-                return Item.MILK_JUG
-            if goodsSlot == 7:
-                return Item.BLOOD_GGE
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_SOFT
-        elif currentZone == Zone.FIRMSHAFT:
-            if goodsSlot == 1:
-                return Item.IMB_SHOES
-            if goodsSlot == 2:
-                return Item.BOL_JUICE
-            if goodsSlot == 3:
-                return Item.HAMMER
-            if goodsSlot == 5:
-                return Item.PENIS_PUMP
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_FIRM
-        elif currentZone == Zone.TIEDEN:
-            if goodsSlot == 1:
-                return Item.ANC_CLAWS
-            if goodsSlot == 2:
-                return Item.TAINT_LEAF
-            if goodsSlot == 3:
-                return Item.SABER
-            if goodsSlot == 5:
-                return Item.NEUTER
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_TIED
-        elif currentZone == Zone.SIZ_CALIT:
-            if goodsSlot == 2:
-                return Item.SWEET_SAP
-            if goodsSlot == 3:
-                return Item.WHIP
-            if goodsSlot == 5:
-                return Item.DRY_SAND
-            if goodsSlot == 6:
-                return Item.CATS_MEOW
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_SIZ
-        elif currentZone == Zone.OVIASIS:
-            if goodsSlot == 1:
-                return Item.EDU_EGG
-            if goodsSlot == 2:
-                return Item.OAS_WATER
-            if goodsSlot == 3:
-                return Item.TAIL_SPIKE
-            if goodsSlot == 5:
-                return Item.DRY_SAND
-            if goodsSlot == 6:
-                return Item.EGGCELERATOR
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_OVI
-        elif currentZone == Zone.SANCTUARY:
-            if goodsSlot == 1:
-                return Item.SUPP_HARNESS
-            if goodsSlot == 2:
-                return Item.FOOMP_BOMB
-            if goodsSlot == 3:
-                return Item.NECTAR_CANDY
-            if goodsSlot == 5:
-                return Item.NEUTER
-            if goodsSlot == 9:
-                return Item.REDUCTION
-            if goodsSlot == 10:
-                return Item.POULTICE
-            if goodsSlot == 11:
-                return Item.TS_SANC
-        return 0
-
-
-class DyeShop:
-    def ID(goodsSlot: int) -> int:
-        if goodsSlot == 1:
-            return Item.AUBURN_DYE
-        if goodsSlot == 2:
-            return Item.BROWN_DYE
-        if goodsSlot == 5:
-            return Item.GREY_DYE
-        if goodsSlot == 6:
-            return Item.WHITE_DYE
-        return 0
-
-
-class Apothecary:
-    def ID(currentZone: int, goodsSlot: int, knowledge: object) -> int:
-        if currentZone == Zone.SOFTLIK:
-            if goodsSlot == 1:
-                return Item.WOLF_FUR
-            if goodsSlot == 2:
-                return Item.GRAIN
-            if goodsSlot == 3:
-                return Item.CUM_VIAL
-            if goodsSlot == 7 and not knowledge.knowLustDraft:
-                return Recipe.LUST_DRAFT
-            if goodsSlot == 9 and not knowledge.knowSRejuvPot:
-                return Recipe.S_REJUV_POT
-            if goodsSlot == 10 and not knowledge.knowMasoPot:
-                return Recipe.MASO_POT
-            if goodsSlot == 11 and not knowledge.knowBabyFree:
-                return Recipe.BABY_FREE
-        elif currentZone == Zone.FIRMSHAFT:
-            if goodsSlot == 1:
-                return Item.GRAIN
-            if goodsSlot == 2:
-                return Item.CO_SNAK_VEN
-            if goodsSlot == 3:
-                return Item.TRINKET
-            if goodsSlot == 5:
-                return Item.RED_MUSH
-            if goodsSlot == 6:
-                return Item.CUM_BOTTLE
-            if goodsSlot == 9 and not knowledge.knowRejuvPot:
-                return Recipe.REJUV_POT
-            if goodsSlot == 10 and not knowledge.knowSLustDraft:
-                return Recipe.S_LUST_DRAFT
-            if goodsSlot == 11 and not knowledge.knowSMasoPot:
-                return Recipe.S_MASO_POT
-        elif currentZone == Zone.TIEDEN:
-            if goodsSlot == 1:
-                return Item.MILK_C_POIS
-            if goodsSlot == 2:
-                return Item.CO_SNAK_VEN
-            if goodsSlot == 3:
-                return Item.WET_CLOTH
-            if goodsSlot == 5:
-                return Item.WOLF_FUR
-            if goodsSlot == 9 and not knowledge.knowBallSwell:
-                return Recipe.BALL_SWELL
-            if goodsSlot == 10 and not knowledge.knowPotPot:
-                return Recipe.POT_POT
-            if goodsSlot == 11 and not knowledge.knowSGenSwap:
-                return Recipe.S_GEN_SWAP
-        elif currentZone == Zone.SIZ_CALIT:
-            if goodsSlot == 1:
-                return Item.PUSS_FRUIT
-            if goodsSlot == 2:
-                return Item.MILK_C_POIS
-            if goodsSlot == 3:
-                return Item.BUL_BERRY
-            if goodsSlot == 9 and not knowledge.knowExpPreg:
-                return Recipe.EXP_PREG
-            if goodsSlot == 10 and not knowledge.knowGenSwap:
-                return Recipe.GEN_SWAP
-            if goodsSlot == 11 and not knowledge.knowSBabyFree:
-                return Recipe.S_BABY_FREE
-        elif currentZone == Zone.OVIASIS:
-            if goodsSlot == 1:
-                return Item.COCK_CARV
-            if goodsSlot == 2:
-                return Item.WET_CLOTH
-            if goodsSlot == 3:
-                return Item.BLO_BERRY
-            if goodsSlot == 5:
-                return Item.BODY_OIL
-            if goodsSlot == 9 and not knowledge.knowSExpPreg:
-                return Recipe.S_EXP_PREG
-            if goodsSlot == 10 and not knowledge.knowSBallSwell:
-                return Recipe.S_BALL_SWELL
-            if goodsSlot == 11 and not knowledge.knowSPotPot:
-                return Recipe.S_POT_POT
-        elif currentZone == Zone.SANCTUARY:
-            if goodsSlot == 9 and not knowledge.knowMilkSuppress:
-                return Recipe.MILK_SUPPRESS
-        return 0
-
-
-class Salon:
-    def ID(currentZone: int, choice: int) -> int:
-        if choice == 11:
-            return Hairstyle.NONE
-        if currentZone == Zone.SOFTLIK:
-            if choice == 1:
-                return Hairstyle.WAVY
-            if choice == 2:
-                return Hairstyle.STRAIGHT
-            if choice == 3:
-                return Hairstyle.CURLY
-            if choice == 5:
-                return Hairstyle.PIGTAIL
-            if choice == 6:
-                return Hairstyle.PONYTAIL
-            if choice == 7:
-                return Hairstyle.SPIKY
-            if choice == 9:
-                return Hairstyle.AFRO
-        elif currentZone == Zone.FIRMSHAFT:
-            if choice == 1:
-                return Hairstyle.WAVY
-            if choice == 2:
-                return Hairstyle.STRAIGHT
-            if choice == 3:
-                return Hairstyle.CURLY
-            if choice == 5:
-                return Hairstyle.PONYTAIL
-            if choice == 6:
-                return Hairstyle.BRAIDED_PONYTAIL
-            if choice == 7:
-                return Hairstyle.BUZZCUT
-            if choice == 9:
-                return Hairstyle.MOHAWK
-        elif currentZone == Zone.TIEDEN:
-            if choice == 1:
-                return Hairstyle.WAVY
-            if choice == 2:
-                return Hairstyle.STRAIGHT
-            if choice == 3:
-                return Hairstyle.CURLY
-            if choice == 5:
-                return Hairstyle.MOHAWK
-            if choice == 6:
-                return Hairstyle.BRAIDED
-            if choice == 7:
-                return Hairstyle.SPIKY
-            if choice == 9:
-                return Hairstyle.EMO
-        elif currentZone == Zone.SIZ_CALIT:
-            if choice == 1:
-                return Hairstyle.WAVY
-            if choice == 2:
-                return Hairstyle.STRAIGHT
-            if choice == 3:
-                return Hairstyle.CURLY
-            if choice == 5:
-                return Hairstyle.PIGTAIL
-            if choice == 6:
-                return Hairstyle.BRAIDED_PIGTAIL
-            if choice == 7:
-                return Hairstyle.BUN
-            if choice == 9:
-                return Hairstyle.EMO
-        elif currentZone == Zone.OVIASIS:
-            if choice == 1:
-                return Hairstyle.PIGTAIL
-            if choice == 2:
-                return Hairstyle.PONYTAIL
-            if choice == 3:
-                return Hairstyle.STRAIGHT
-            if choice == 5:
-                return Hairstyle.BRAIDED_PIGTAIL
-            if choice == 6:
-                return Hairstyle.BRAIDED_PONYTAIL
-            if choice == 7:
-                return Hairstyle.BRAIDED
-            if choice == 9:
-                return Hairstyle.SPIKY
-        elif currentZone == Zone.SANCTUARY:
-            if choice == 1:
-                return Hairstyle.PIGTAIL
-            if choice == 2:
-                return Hairstyle.BRAIDED_PIGTAIL
-            if choice == 3:
-                return Hairstyle.MOHAWK
-            if choice == 5:
-                return Hairstyle.SPIKY
-            if choice == 6:
-                return Hairstyle.EMO
-            if choice == 7:
-                return Hairstyle.WAVY
-            if choice == 9:
-                return Hairstyle.STRAIGHT
-        return -1
-
-
-class Tailor:
-    def ID(currentZone: int, choice: int) -> int:
-        if currentZone == Zone.SOFTLIK:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.LATEX_SUIT
-            if choice == 6:
-                return Clothes.BLOUSE
-            if choice == 7:
-                return Clothes.DIAPER
-            if choice == 9:
-                return Clothes.SKIMPY_DRESS
-            if choice == 10:
-                return Clothes.THONG
-            if choice == 11:
-                return Clothes.NIPPLE_PASTIES
-        elif currentZone == Zone.FIRMSHAFT:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.SHORTS
-            if choice == 6:
-                return Clothes.BLOUSE
-            if choice == 7:
-                return Clothes.SHORT_SHORTS
-            if choice == 9:
-                return Clothes.MUSCLE_SHIRT
-            if choice == 10:
-                return Clothes.TIGHTS
-            if choice == 11:
-                return Clothes.TUBE_TOP
-        elif currentZone == Zone.TIEDEN:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.ELEGANT_DRESS
-            if choice == 6:
-                return Clothes.SKIMPY_DRESS
-            if choice == 7:
-                return Clothes.CORSET
-            if choice == 9:
-                return Clothes.THONG
-            if choice == 10:
-                return Clothes.BLOOMERS
-            if choice == 11:
-                return Clothes.GOTHIC_DRESS
-        elif currentZone == Zone.SIZ_CALIT:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.BIKINI_TOP
-            if choice == 6:
-                return Clothes.BIKINI_BOTTOM
-            if choice == 7:
-                return Clothes.POOFY_DIAPER
-            if choice == 9:
-                return Clothes.SUNDRESS
-            if choice == 10:
-                return Clothes.SILK_PANTIES
-            if choice == 11:
-                return Clothes.CAMISOLE
-        elif currentZone == Zone.OVIASIS:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.SKIRT
-            if choice == 6:
-                return Clothes.SHORT_SKIRT
-            if choice == 7:
-                return Clothes.LOIN_CLOTH
-            if choice == 9:
-                return Clothes.BATHING_SUIT
-            if choice == 10:
-                return Clothes.CORSET
-            if choice == 11:
-                return Clothes.SLINGKINI
-        elif currentZone == Zone.SANCTUARY:
-            if choice == 1:
-                return Clothes.SHIRT
-            if choice == 2:
-                return Clothes.PANTS
-            if choice == 3:
-                return Clothes.TRAINING_SUIT
-            if choice == 5:
-                return Clothes.CAMISOLE
-            if choice == 6:
-                return Clothes.BOUNCY_BRA
-            if choice == 7:
-                return Clothes.GOTHIC_DRESS
-            if choice == 9:
-                return Clothes.BLOOMERS
-            if choice == 10:
-                return Clothes.THONG
-            if choice == 11:
-                return Clothes.CORSET
-        return 0
 
 
 # Game Property Containers
@@ -6354,11 +6255,12 @@ class WikiPages:
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = Shop.ID(i, j)
-                    if ID != 0:
+                    ID = SHOP_STATS[1].getInventoryID(None, i, j)
+                    if ID != SHOP_STATS[1].fallbackID:
                         tempStr += f'\n{WikiPages.getItemTag(ID)}'
             return tempStr
         if Num == 2:
+            # TODO: Generate this page too
             return "<u>Dye Shop</u>\n\n<u>Description</u>\nThis is the dye shop where you can buy dyes. The list of dyes that can be bought is bellow.\n\n<u>All Locations</u>\n<i>Auburn Dye</i>\n<i>Brown Dye</i>\n<i>Grey Dye</i>\n<i>White Dye</i>"
         if Num == 3:
             tempStr = "<u>Apothecary</u>\n\n<u>Description</u>\nThis is the apothecary where you can buy alchemy items and recipes. The list of items that can be bought is bellow. <b>Note</b>: Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them."
@@ -6386,8 +6288,8 @@ class WikiPages:
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = Apothecary.ID(i, j, FakeKnowledge)
-                    if ID != 0:
+                    ID = SHOP_STATS[3].getInventoryID(FakeKnowledge, i, j)
+                    if ID != SHOP_STATS[3].fallbackID:
                         if ID >= 200:
                             tempStr += f'\n{WikiPages.getItemTag(ID)}'
                         else:
@@ -6399,8 +6301,8 @@ class WikiPages:
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = Salon.ID(i, j)
-                    if ID != -1:
+                    ID = SHOP_STATS[4].getInventoryID(None, i, j)
+                    if ID != SHOP_STATS[4].fallbackID:
                         tempStr += f'\n{WikiPages.getHairstyleTag(ID)}'
             return tempStr
         if Num == 5:
@@ -6410,8 +6312,8 @@ class WikiPages:
             for i in (1, 2, 3, 4, 6, 12):
                 tempStr += f'\n\n<u>{Grammar.regionName(i)}</u>'
                 for j in RANGE9_BUTTON_MAP:
-                    ID = Tailor.ID(i, j)
-                    if ID != 0:
+                    ID = SHOP_STATS[5].getInventoryID(None, i, j)
+                    if ID != SHOP_STATS[5].fallbackID:
                         tempStr += f'\n<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
             return tempStr
 
@@ -15064,18 +14966,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
         tempDict = {4: "Buy", 8: "Sell", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = Shop.ID(self.currentZone, i)
-            if (ID != 0):
+            ID = SHOP_STATS[1].getInventoryID(None, self.currentZone, i)
+            if (ID != SHOP_STATS[1].fallbackID):
                 tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on an item to view a description of the item. If you would like to purchase it, click the Buy button.\n\nIf you would like to sell an item from your bag, click Sell.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (Shop.ID(self.currentZone, self.buttonChoice) != 0):
-                self.buyID = Shop.ID(self.currentZone, self.buttonChoice)
+            if (SHOP_STATS[1].getInventoryID(None, self.currentZone, self.buttonChoice) != SHOP_STATS[1].fallbackID):
+                self.buyID = SHOP_STATS[1].getInventoryID(None, self.currentZone, self.buttonChoice)
                 self.buyItem = ITEM_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[1].fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
             elif (self.buttonChoice == 4 and self.buyID != 0):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
@@ -15226,18 +15128,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = DyeShop.ID(i)
-            if (ID != 0):
+            ID = SHOP_STATS[2].getInventoryID(None, self.currentZone, i)
+            if (ID != SHOP_STATS[2].fallbackID):
                 tempDict[i] = ITEM_STATS[ID].name
         self.outputMainText("Click on a dye to view a description of the color. If you would like to purchase it, click the Buy button..", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (DyeShop.ID(self.buttonChoice) != 0):
-                self.buyID = DyeShop.ID(self.buttonChoice)
+            if (SHOP_STATS[2].getInventoryID(None, self.currentZone, self.buttonChoice) != SHOP_STATS[2].fallbackID):
+                self.buyID = SHOP_STATS[2].getInventoryID(None, self.currentZone, self.buttonChoice)
                 self.buyItem = ITEM_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[2].fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
             elif (self.buttonChoice == 4 and self.buyID != 0):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
@@ -15296,24 +15198,25 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
+        # TODO: Handle recipe knowledge stuff here so SHOP_STATS doesn't need to use lambdas
         for i in RANGE9_BUTTON_MAP:
-            ID = Apothecary.ID(self.currentZone, i, self)
+            ID = SHOP_STATS[3].getInventoryID(self, self.currentZone, i)
             if (ID >= 200):
                 tempDict[i] = ITEM_STATS[ID].name
-            elif (ID != 0):
+            elif (ID != SHOP_STATS[3].fallbackID):
                 tempDict[i] = RECIPE_STATS[ID].name
         self.outputMainText("Click on an item to view its description. If you would like to purchase it, click the Buy button.\n\nRecipes for Alchemy only need to be bought once. After you have learned the recipe, you don't need to learn it again.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (Apothecary.ID(self.currentZone, self.buttonChoice, self) != 0):
-                self.buyID = Apothecary.ID(self.currentZone, self.buttonChoice, self)
+            if (SHOP_STATS[3].getInventoryID(self, self.currentZone, self.buttonChoice) != SHOP_STATS[3].fallbackID):
+                self.buyID = SHOP_STATS[3].getInventoryID(self, self.currentZone, self.buttonChoice)
                 if (self.buyID >= 200):
                     self.buyItem = ITEM_STATS[self.buyID]
                 else:
                     self.buyItem = RECIPE_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[3].fallbackID):
                 self.outputMainText(f"{self.buyItem.longDescription}\n\nCost: {3 * self.buyItem.value} coins.", True)
             elif (self.buttonChoice == 4 and self.buyID != 0):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
@@ -15393,18 +15296,18 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            ID = Salon.ID(self.currentZone, i)
-            if ID != -1:
+            ID = SHOP_STATS[4].getInventoryID(None, self.currentZone, i)
+            if ID != SHOP_STATS[4].fallbackID:
                 tempDict[i] = HAIRSTYLE_STATS[ID].name
         self.outputMainText("Click on a hairstyle to view a description of the hairstyle. If you would like to purchase it, click the Buy button.\n\nNote: Buying hairstyles automatically replaces your current hairstyle. You cannot sell hairstyles.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (Salon.ID(self.currentZone, self.buttonChoice) != -1):
-                self.buyID = Salon.ID(self.currentZone, self.buttonChoice)
+            if (SHOP_STATS[4].getInventoryID(None, self.currentZone, self.buttonChoice) != SHOP_STATS[4].fallbackID):
+                self.buyID = SHOP_STATS[4].getInventoryID(None, self.currentZone, self.buttonChoice)
                 self.buyItem = HAIRSTYLE_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != -1):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[4].fallbackID):
                 self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
             elif (self.buttonChoice == 4 and self.buyID != -1):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
@@ -15471,16 +15374,16 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.showButtons(ButtonList(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1))
         tempDict = {4: "Buy", 12: "Return"}
         for i in RANGE9_BUTTON_MAP:
-            tempDict[i] = CLOTHES_STATS[Tailor.ID(self.currentZone, i)].name
+            tempDict[i] = CLOTHES_STATS[SHOP_STATS[5].getInventoryID(None, self.currentZone, i)].name
         self.outputMainText("Click on a piece of clothing to view a description for the piece. If you would like to purchase it, click the Buy button.\n\nNote: Buying clothes automatically replaces what you're already wearing. You cannot sell outfits.", True)
         self.doButtonChoices(tempDict)
 
         def doListen():
-            if (Tailor.ID(self.currentZone, self.buttonChoice) != 0):
-                self.buyID = Tailor.ID(self.currentZone, self.buttonChoice)
+            if (SHOP_STATS[5].getInventoryID(None, self.currentZone, self.buttonChoice) != SHOP_STATS[5].fallbackID):
+                self.buyID = SHOP_STATS[5].getInventoryID(None, self.currentZone, self.buttonChoice)
                 self.buyItem = CLOTHES_STATS[self.buyID]
 
-            if (self.buttonChoice not in {4, 8, 12} and self.buyID != 0):
+            if (self.buttonChoice not in {4, 8, 12} and self.buyID != SHOP_STATS[5].fallbackID):
                 self.outputMainText(f"{self.buyItem.description}\n\nCost: {self.buyItem.value} coins.", True)
             elif (self.buttonChoice == 4 and self.buyID != 0):
                 self.outputMainText(f"\n\nAre you sure you would like to buy {self.buyItem.name}?")
