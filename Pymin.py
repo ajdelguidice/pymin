@@ -3286,6 +3286,142 @@ SHOP_STATS = frozendict({
 })
 
 
+class RaceStatsItem(frozendict):
+    @property
+    def name(self) -> str:
+        return self['name']
+
+    @property
+    def nameTitle(self) -> str:
+        return self['nameTitle']
+
+    @property
+    def prettyName(self) -> str:
+        return self.get('prettyName', self.name)
+
+    @property
+    def prettyNameTitle(self) -> str:
+        return self.get('prettyNameTitle', self.nameTitle)
+
+    @property
+    def description(self) -> str:
+        return self['description']
+
+    @property
+    def affinityItems(self) -> tuple:
+        return self['affinityItems']
+
+
+# TODO: Descriptions
+RACE_STATS = frozendict({
+    Race.HUMAN: RaceStatsItem(
+        name='human',
+        nameTitle='Human',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.SKIN_BALM,
+        )
+    ),
+    Race.HORSE: RaceStatsItem(
+        name='horse',
+        nameTitle='Horse',
+        prettyName='equan',
+        prettyNameTitle='Equan',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.BOL_JUICE,
+        )
+    ),
+    Race.WOLF: RaceStatsItem(
+        name='wolf',
+        nameTitle='Wolf',
+        prettyName='lupan',
+        prettyNameTitle='Lupan',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.TAINT_LEAF,
+        )
+    ),
+    Race.CAT: RaceStatsItem(
+        name='cat',
+        nameTitle='Cat',
+        prettyName='felin',
+        prettyNameTitle='Felin',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.SWEET_SAP,
+        )
+    ),
+    Race.COW: RaceStatsItem(
+        name='cow',
+        nameTitle='Cow',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.DAIRE_PILL,
+            Item.LON_MILK
+        )
+    ),
+    Race.LIZARD: RaceStatsItem(
+        name='lizard',
+        nameTitle='Lizard',
+        prettyName='lizan',
+        prettyNameTitle='Lizan',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.OAS_WATER,
+        )
+    ),
+    Race.RABBIT: RaceStatsItem(
+        name='bunny',
+        nameTitle='Bunny',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.KINKY_CARR,
+        )
+    ),
+    Race.MOUSE: RaceStatsItem(
+        name='mouse',
+        nameTitle='Mouse',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.SQU_CHEESE,
+        )
+    ),
+    Race.BIRD: RaceStatsItem(
+        name='bird',
+        nameTitle='Bird',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.SHINY_ROCK,
+        )
+    ),
+    Race.PIG: RaceStatsItem(
+        name='pig',
+        nameTitle='Pig',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.FACIAL_MUD,
+        )
+    ),
+    Race.SKUNK: RaceStatsItem(
+        name='skunk',
+        nameTitle='Skunk',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.FRAG_FLOWER,
+        )
+    ),
+    Race.BUG: RaceStatsItem(
+        name='bug',
+        nameTitle='Bug',
+        description='PLACEHOLDER',
+        affinityItems=(
+            Item.NECTAR_CANDY,
+        )
+    )
+})
+
+
 WIKI_MENUS = frozendict({
     'Basics': frozendict({
         'Welcome Screen': ('Basic', 0),
@@ -3309,142 +3445,7 @@ WIKI_MENUS = frozendict({
     }),
     'Configuration': frozendict({docsItem.menuName: ('Configuration', cfgVal) for cfgVal, docsItem in CONFIG_DOCS.items()}),
     'Items': {
-        'All Items': frozendict({
-            'Test': ('Item', Item.TEST_ITEM),
-            'Debug Stick': ('Item', Item.DEBUG_STICK),
-            'TS Any': ('Item', Item.TS_ANY),
-            'Anc Claws': ('Item', Item.ANC_CLAWS),
-            'Imb Shoes': ('Item', Item.IMB_SHOES),
-            'Dry Sand': ('Item', Item.DRY_SAND),
-            'Milker': ('Item', Item.MILKER),
-            'Cat\'s Meow': ('Item', Item.CATS_MEOW),
-            'Penis Pump': ('Item', Item.PENIS_PUMP),
-            'Blood Gge': ('Item', Item.BLOOD_GGE),
-            'Edu Egg': ('Item', Item.EDU_EGG),
-            'Reduction': ('Item', Item.REDUCTION),
-            'Skin Balm': ('Item', Item.SKIN_BALM),
-            'Bol Juice': ('Item', Item.BOL_JUICE),
-            'Taint Leaf': ('Item', Item.TAINT_LEAF),
-            'Sweet Sap': ('Item', Item.SWEET_SAP),
-            'Poultice': ('Item', Item.POULTICE),
-            'Dagger': ('Item', Item.DAGGER),
-            'Hammer': ('Item', Item.HAMMER),
-            'Saber': ('Item', Item.SABER),
-            'Whip': ('Item', Item.WHIP),
-            'Neuter': ('Item', Item.NEUTER),
-            'TS Soft': ('Item', Item.TS_SOFT),
-            'TS Firm': ('Item', Item.TS_FIRM),
-            'TS Tied': ('Item', Item.TS_TIED),
-            'TS Siz': ('Item', Item.TS_SIZ),
-            'TS Ovi': ('Item', Item.TS_OVI),
-            'Oas Water': ('Item', Item.OAS_WATER),
-            'Tail Spike': ('Item', Item.TAIL_SPIKE),
-            'TS Sanct': ('Item', Item.TS_SANC),
-            'Lila\'s Gift': ('Item', Item.LILAS_GIFT),
-            'Milk C Pois': ('Item', Item.MILK_C_POIS),
-            'Co-Snak Ven': ('Item', Item.CO_SNAK_VEN),
-            'Wolf Fur': ('Item', Item.WOLF_FUR),
-            'Sm Pouch (ItemID 204)': ('Item', Item.SM_POUCH1),
-            'Sm Pouch (ItemID 205)': ('Item', Item.SM_POUCH2),
-            'Trinket': ('Item', Item.TRINKET),
-            'Cock Carv': ('Item', Item.COCK_CARV),
-            'Blo Berry': ('Item', Item.BLO_BERRY),
-            'Grain': ('Item', Item.GRAIN),
-            'Puss Fruit': ('Item', Item.PUSS_FRUIT),
-            'DairE Pill': ('Item', Item.DAIRE_PILL),
-            'Red Mush': ('Item', Item.RED_MUSH),
-            'Wet Cloth': ('Item', Item.WET_CLOTH),
-            'Lon Milk': ('Item', Item.LON_MILK),
-            'Lon Pendant': ('Item', Item.LON_PENDANT),
-            'Pink Ink': ('Item', Item.PINK_INK),
-            'Egg Jelly': ('Item', Item.EGG_JELLY),
-            'Bul Berry': ('Item', Item.BUL_BERRY),
-            'Fresh Egg': ('Item', Item.FRESH_EGG),
-            'Blondie': ('Item', Item.BLONDE_DYE),
-            'Puss Juice': ('Item', Item.PUSS_JUICE),
-            'Kinky Carr': ('Item', Item.KINKY_CARR),
-            'Eq Snack': ('Item', Item.EQ_SNACK),
-            'Lila\'s Milk': ('Item', Item.LILAS_MILK),
-            'Body Wash': ('Item', Item.BODY_WASH),
-            'Felin Tea': ('Item', Item.FELIN_TEA),
-            'Oral Wash': ('Item', Item.ORAL_WASH),
-            'Body Oil': ('Item', Item.BODY_OIL),
-            'Leath Strap': ('Item', Item.LEATHER_STRAP),
-            'Eggcelerator': ('Item', Item.EGGCELERATOR),
-            'Desi Sand': ('Item', Item.DESI_SAND),
-            'Flying Carp': ('Item', Item.FLYING_CARP),
-            'A-Grav Rock': ('Item', Item.A_GRAV_ROCK),
-            'Rein Charm': ('Item', Item.REIN_CHARM),
-            'Fell Rod': ('Item', Item.FELL_ROD),
-            'Recept Bell': ('Item', Item.RECEPT_BELL),
-            'Dewy Gift': ('Item', Item.DEWY_GIFT),
-            'Squ Cheese': ('Item', Item.SQU_CHEESE),
-            'Shiny Rock': ('Item', Item.SHINY_ROCK),
-            'Auburn Dye': ('Item', Item.AUBURN_DYE),
-            'Brown Dye': ('Item', Item.BROWN_DYE),
-            'Grey Dye': ('Item', Item.GREY_DYE),
-            'White Dye': ('Item', Item.WHITE_DYE),
-            'Snuggle Ball': ('Item', Item.SNUGGLE_BALL),
-            'Facial Mud': ('Item', Item.FACIAL_MUD),
-            'Fertile Gel': ('Item', Item.FERTILE_GEL),
-            'Supp Harness': ('Item', Item.SUPP_HARNESS),
-            'Breeder Pot': ('Item', Item.BREEDER_POT),
-            'Treant\'s Tear': ('Item', Item.TREANTS_TEAR),
-            'Foomp Bomb': ('Item', Item.FOOMP_BOMB),
-            'Plump Quat': ('Item', Item.PLUMP_QUAT),
-            'Milky Pend': ('Item', Item.MILKY_PEND),
-            'Bug Egg': ('Item', Item.BUG_EGG),
-            'Lantern': ('Item', Item.LANTERN),
-            'Frag Flower': ('Item', Item.FRAG_FLOWER),
-            'Nectar Candy': ('Item', Item.NECTAR_CANDY),
-            'Too Human': ('Item', Item.TOO_HUMAN),
-            'Tainted Pot': ('Item', Item.TAINTED_POT),
-            'Sweet&Sour': ('Item', Item.SWEET_AND_SOUR),
-            'Succ Draft': ('Item', Item.SUCC_DRAFT),
-            'Item Not Found': ('Item', Item.ITEM_NOT_FOUND),
-            'Teapot': ('Item', Item.TEAPOT),
-            'Milk Bottle': ('Item', Item.MILK_BOTTLE),
-            'Milk Jug': ('Item', Item.MILK_JUG),
-            'Milk Barrel': ('Item', Item.MILK_BARREL),
-            'Lust Draft': ('Item', Item.LUST_DRAFT),
-            'Rejuv Pot': ('Item', Item.REJUV_POT),
-            'Bad Exper': ('Item', Item.BAD_EXPER),
-            'Exp Preg': ('Item', Item.EXP_PREG),
-            'Ball Sweller': ('Item', Item.BALL_SWELLER),
-            'S Lust Draft': ('Item', Item.S_LUST_DRAFT),
-            'S Rejuv Pot': ('Item', Item.S_REJUV_POT),
-            'S Bad Exper': ('Item', Item.S_BAD_EXPER),
-            'S Exp Preg': ('Item', Item.S_EXP_PREG),
-            'S Ball Sweller': ('Item', Item.S_BALL_SWELLER),
-            'Gen Swap': ('Item', Item.GEN_SWAP),
-            'Maso Pot': ('Item', Item.MASO_POT),
-            'Black Dye': ('Item', Item.BLACK_DYE),
-            'Baby Free': ('Item', Item.BABY_FREE),
-            'Pot Pot': ('Item', Item.POT_POT),
-            'S Gen Swap': ('Item', Item.S_GEN_SWAP),
-            'S Maso Pot': ('Item', Item.S_MASO_POT),
-            'Red Dye': ('Item', Item.RED_DYE),
-            'S Baby Free': ('Item', Item.S_BABY_FREE),
-            'S Pot Pot': ('Item', Item.S_POT_POT),
-            'Cum Vial': ('Item', Item.CUM_VIAL),
-            'Cum Bottle': ('Item', Item.CUM_BOTTLE),
-            'Cum Jug': ('Item', Item.CUM_JUG),
-            'Cum Barrel': ('Item', Item.CUM_BARREL),
-            'Good Egg': ('Item', Item.GOOD_EGG),
-            'Bad Egg': ('Item', Item.BAD_EGG),
-            'Strange Egg': ('Item', Item.STRANGE_EGG),
-            'Charmed Egg': ('Item', Item.CHARMED_EGG),
-            'Divine Egg': ('Item', Item.DIVINE_EGG),
-            'Pheromone': ('Item', Item.PHEROMONE),
-            'Reduc Reduc': ('Item', Item.REDUC_REDUC),
-            'Male Enhance': ('Item', Item.MALE_ENHANCE),
-            'Milk Suppress': ('Item', Item.MILK_SUPPRESS),
-            'Bazoomba!': ('Item', Item.BAZOOMBA),
-            'Queen Egg': ('Item', Item.QUEEN_EGG),
-            'Soldier Egg': ('Item', Item.SOLDIER_EGG),
-            'Drone Egg': ('Item', Item.DRONE_EGG),
-            'Worker Egg': ('Item', Item.WORKER_EGG)
-        }),
+        'All Items': frozendict({itemItem.name: ('Item', itemID) for itemID, itemItem in ITEM_STATS.items() if itemID != 0}),
         'Debug Items': frozendict({
             'Test': ('Item', Item.TEST_ITEM),
             'Debug Stick': ('Item', Item.DEBUG_STICK),
@@ -3609,114 +3610,11 @@ WIKI_MENUS = frozendict({
             'Lantern': ('Item', Item.LANTERN)
         })
     },
-    'Recipes': frozendict({
-        'R: LustDraft': ('Recipe', Recipe.LUST_DRAFT),
-        'R: RejuvPot': ('Recipe', Recipe.REJUV_POT),
-        'R: ExpPreg': ('Recipe', Recipe.EXP_PREG),
-        'R: BallSwell': ('Recipe', Recipe.BALL_SWELL),
-        'R: SLustDraft': ('Recipe', Recipe.S_LUST_DRAFT),
-        'R: SRejuvPot': ('Recipe', Recipe.S_REJUV_POT),
-        'R: SExpPreg': ('Recipe', Recipe.S_EXP_PREG),
-        'R: SBallSwell': ('Recipe', Recipe.S_BALL_SWELL),
-        'R: GenSwap': ('Recipe', Recipe.GEN_SWAP),
-        'R: MasoPot': ('Recipe', Recipe.MASO_POT),
-        'R: BabyFree': ('Recipe', Recipe.BABY_FREE),
-        'R: PotPot': ('Recipe', Recipe.POT_POT),
-        'R: SGenSwap': ('Recipe', Recipe.S_GEN_SWAP),
-        'R: SMasoPot': ('Recipe', Recipe.S_MASO_POT),
-        'R: SBabyFree': ('Recipe', Recipe.S_BABY_FREE),
-        'R: SPotPot': ('Recipe', Recipe.S_POT_POT),
-        'R: MilkSuppress': ('Recipe', Recipe.MILK_SUPPRESS),
-        'R: BlondeDye': ('Recipe', Recipe.BLONDIE),
-        'R: PussJuice': ('Recipe', Recipe.PUSS_JUICE),
-        'R: BlackDye': ('Recipe', Recipe.BLACK_DYE),
-        'R: RedDye': ('Recipe', Recipe.RED_DYE),
-        'R: Pheromone': ('Recipe', Recipe.PHEROMONE),
-        'R: ReducReduc': ('Recipe', Recipe.REDUC_REDUC),
-        'R: MaleEnhance': ('Recipe', Recipe.MALE_ENHANCE),
-        'R: Bazoomba': ('Recipe', Recipe.BAZOOMBA)
-    }),
-    'Clothes': frozendict({
-        'Tattered Shreds': ('Clothes', Clothes.TATTERED_SHREDS),
-        'Invisible Underwear': ('Clothes', Clothes.INVISIBLE_UNDERWEAR),
-        'Shirt': ('Clothes', Clothes.SHIRT),
-        'Pants': ('Clothes', Clothes.PANTS),
-        'Bikini Top': ('Clothes', Clothes.BIKINI_TOP),
-        'Bikini Bottom': ('Clothes', Clothes.BIKINI_BOTTOM),
-        'Elegant Dress': ('Clothes', Clothes.ELEGANT_DRESS),
-        'Latex Suit': ('Clothes', Clothes.LATEX_SUIT),
-        'Skirt': ('Clothes', Clothes.SKIRT),
-        'Shorts': ('Clothes', Clothes.SHORTS),
-        'Blouse': ('Clothes', Clothes.BLOUSE),
-        'Diaper': ('Clothes', Clothes.DIAPER),
-        'Poofy Diaper': ('Clothes', Clothes.POOFY_DIAPER),
-        'Sundress': ('Clothes', Clothes.SUNDRESS),
-        'Skimpy Dress': ('Clothes', Clothes.SKIMPY_DRESS),
-        'Short Skirt': ('Clothes', Clothes.SHORT_SKIRT),
-        'Short Shorts': ('Clothes', Clothes.SHORT_SHORTS),
-        'Loin Cloth': ('Clothes', Clothes.LOIN_CLOTH),
-        'Bathing Suit': ('Clothes', Clothes.BATHING_SUIT),
-        'Muscle Shirt': ('Clothes', Clothes.MUSCLE_SHIRT),
-        'Corset': ('Clothes', Clothes.CORSET),
-        'Silk Panties': ('Clothes', Clothes.SILK_PANTIES),
-        'Slingkini': ('Clothes', Clothes.SLINGKINI),
-        'Thong': ('Clothes', Clothes.THONG),
-        'Bloomers': ('Clothes', Clothes.BLOOMERS),
-        'Tights': ('Clothes', Clothes.TIGHTS),
-        'Gothic Dress': ('Clothes', Clothes.GOTHIC_DRESS),
-        'Tube Top': ('Clothes', Clothes.TUBE_TOP),
-        'Nipple Pasties': ('Clothes', Clothes.NIPPLE_PASTIES),
-        'Camisole': ('Clothes', Clothes.CAMISOLE),
-        'Training Suit': ('Clothes', Clothes.TRAINING_SUIT),
-        'Bouncy Bra': ('Clothes', Clothes.BOUNCY_BRA)
-    }),
-    'Hairstyles': frozendict({
-        'None': ('Hairstyle', Hairstyle.NONE),
-        'Wavy': ('Hairstyle', Hairstyle.WAVY),
-        'Pigtail': ('Hairstyle', Hairstyle.PIGTAIL),
-        'Ponytail': ('Hairstyle', Hairstyle.PONYTAIL),
-        'Straight': ('Hairstyle', Hairstyle.STRAIGHT),
-        'Buzzcut': ('Hairstyle', Hairstyle.BUZZCUT),
-        'Mohawk': ('Hairstyle', Hairstyle.MOHAWK),
-        'Bun': ('Hairstyle', Hairstyle.BUN),
-        'Curly': ('Hairstyle', Hairstyle.CURLY),
-        'B Pigtail': ('Hairstyle', Hairstyle.BRAIDED_PIGTAIL),
-        'B Ponytail': ('Hairstyle', Hairstyle.BRAIDED_PONYTAIL),
-        'Braided': ('Hairstyle', Hairstyle.BRAIDED),
-        'Spiky': ('Hairstyle', Hairstyle.SPIKY),
-        'Emo': ('Hairstyle', Hairstyle.EMO),
-        'Afro': ('Hairstyle', Hairstyle.AFRO)
-    }),
-    'Enemies': frozendict({
-        'Test Enemy': ('Enemy', Enemy.TEST_ENEMY),
-        'Cock-snake': ('Enemy', Enemy.COCK_SNAKE),
-        'Desiccating Dust Devil': ('Enemy', Enemy.DESICCATING_DUST_DEVIL),
-        'Lone Male Wolf': ('Enemy', Enemy.LONE_WOLF),
-        'Gay Wolf': ('Enemy', Enemy.GAY_WOLF),
-        'Felin in Heat': ('Enemy', Enemy.HORNY_FELIN),
-        'Drunken Equan': ('Enemy', Enemy.DRUNKEN_EQUAN),
-        'Octopus Girl': ('Enemy', Enemy.OCTOPUS_GIRL),
-        'Little Big Bunny-man': ('Enemy', Enemy.LITTLE_BIG_BUNNY_MAN),
-        'Little Big Bunny-girl': ('Enemy', Enemy.LITTLE_BIG_BUNNY_GIRL),
-        'Fierce Naga': ('Enemy', Enemy.FIERCE_NAGA),
-        'Minotaur': ('Enemy', Enemy.MINOTAUR),
-        'Freaky Little Girl': ('Enemy', Enemy.FREAKY_LITTLE_GIRL),
-        'Succubus': ('Enemy', Enemy.SUCCUBUS)
-    }),
-    'Races': frozendict({
-        'Human': ('Race', Race.HUMAN),
-        'Equan': ('Race', Race.HORSE),
-        'Lupan': ('Race', Race.WOLF),
-        'Felin': ('Race', Race.CAT),
-        'Cow': ('Race', Race.COW),
-        'Lizan': ('Race', Race.LIZARD),
-        'Bunny': ('Race', Race.RABBIT),
-        'Mouse': ('Race', Race.MOUSE),
-        'Bird': ('Race', Race.BIRD),
-        'Pig': ('Race', Race.PIG),
-        'Skunk': ('Race', Race.SKUNK),
-        'Bug': ('Race', Race.BUG)
-    }),
+    'Recipes': frozendict({recipeItem.name: ('Recipe', recipeID) for recipeID, recipeItem in RECIPE_STATS.items()}),
+    'Clothes': frozendict({clothesItem.name: ('Clothes', clothesID) for clothesID, clothesItem in CLOTHES_STATS.items()}),
+    'Hairstyles': frozendict({hairstyleItem.name: ('Hairstyle', hairstyleID) for hairstyleID, hairstyleItem in HAIRSTYLE_STATS.items()}),
+    'Enemies': frozendict({enemyItem.properName: ('Enemy', enemyID) for enemyID, enemyItem in ENEMY_STATS.items() if enemyID != Enemy.NONE}),
+    'Races': frozendict({raceItem.prettyNameTitle: ('Race', raceID) for raceID, raceItem in RACE_STATS.items()}),
     'Locations': frozendict({
         'Towns': frozendict({
             'Softlik': ('Town', Zone.SOFTLIK),
@@ -4007,71 +3905,12 @@ class Grammar:
         return f"CREATURE NEUTRAL GENDER ERROR {topic} {capital}"
 
     def raceName(ID: int) -> str:
-        if ID == Race.HUMAN:
-            return "human"
-        if ID == Race.HORSE:
-            return "horse"
-        if ID == Race.WOLF:
-            return "wolf"
-        if ID == Race.CAT:
-            return "cat"
-        if ID == Race.COW:
-            return "cow"
-        if ID == Race.LIZARD:
-            return "lizard"
-        if ID == Race.RABBIT:
-            return "bunny"
-        if ID == Race.MOUSE:
-            return "mouse"
-        if ID == Race.BIRD:
-            return "bird"
-        if ID == Race.PIG:
-            return "pig"
-        if ID == Race.SKUNK:
-            return "skunk"
-        if ID == Race.BUG:
-            return "bug"
-        return f"RACE NAME ERROR {ID}"
-
-    def raceName_Title(ID: int) -> str:
-        if ID == Race.HUMAN:
-            return "Human"
-        if ID == Race.HORSE:
-            return "Horse"
-        if ID == Race.WOLF:
-            return "Wolf"
-        if ID == Race.CAT:
-            return "Cat"
-        if ID == Race.COW:
-            return "Cow"
-        if ID == Race.LIZARD:
-            return "Lizard"
-        if ID == Race.RABBIT:
-            return "Bunny"
-        if ID == Race.MOUSE:
-            return "Mouse"
-        if ID == Race.BIRD:
-            return "Bird"
-        if ID == Race.PIG:
-            return "Pig"
-        if ID == Race.SKUNK:
-            return "Skunk"
-        if ID == Race.BUG:
-            return "Bug"
-        return f"RACE NAME TITLE ERROR {ID}"
+        return RACE_STATS[ID].name
+        # return f"RACE NAME ERROR {ID}"
 
     def racePrettyName(ID: int) -> str:
-        if ID == Race.HUMAN:
-            return "Human"
-        if ID == Race.HORSE:
-            return "Equan"
-        if ID == Race.WOLF:
-            return "Lupan"
-        if ID == Race.CAT:
-            return "Felin"
-        if ID == Race.LIZARD:
-            return "Lizan"
-        return f"RACE PRETTY NAME ERROR {ID}"
+        return RACE_STATS[ID].prettyNameTitle
+        # return f"RACE PRETTY NAME ERROR {ID}"
 
     def zoneName(region: int) -> str:
         if region == Zone.SOFTLIK:
@@ -5673,15 +5512,15 @@ class WikiPages:
                 tempStr += "\n\n<b>Warning:</b>The custom html parser that I created for this wiki is not present. Links in the wiki will not function correctly without it."
             return tempStr
         if Num == 1:
-            return WikiPage.stylePageHeader('Stats') + "\n\n<u>Strength</u>\nAdds to damage, rape chance, carry capacity, and HP. Reduces SexP gain from sex and masturbation.\n\n<u>Mentality</u>\nFights hostile lust gain, improves helpful lust loss.\n\n<u>Libido</u>\nIncreases lust gain, can hinder mentality in events.\n\n<u>Sensitivity</u>\nIncreases damage taken and increases lust loss.\n\n<u>HP</u>\nYour Hit Points. Lose too much and you'll pass out.\n\n<u>Lust</u>\nCan overwhelm your actions, resulting in getting raped in battle, but large pleasant losses of lust grant SexP."
+            return WikiPages.stylePageHeader('Stats') + "\n\n<u>Strength</u>\nAdds to damage, rape chance, carry capacity, and HP. Reduces SexP gain from sex and masturbation.\n\n<u>Mentality</u>\nFights hostile lust gain, improves helpful lust loss.\n\n<u>Libido</u>\nIncreases lust gain, can hinder mentality in events.\n\n<u>Sensitivity</u>\nIncreases damage taken and increases lust loss.\n\n<u>HP</u>\nYour Hit Points. Lose too much and you'll pass out.\n\n<u>Lust</u>\nCan overwhelm your actions, resulting in getting raped in battle, but large pleasant losses of lust grant SexP."
         if Num == 2:
-            return WikiPage.stylePageHeader('Actions') + "\n\n<u>Stash</u>\nExtra inventory space that you cannot carry, but moves with you from town to town.\n\n<u>Prostitute</u>\nWhen desparate for money, you can resort to prostitution. Remember, beggars can't be choosers and you may not like the company.\n\n<u>Alchemy</u>\nMix items together to get other items. Learn recipes around the world.\n\n<u>Bag</u>\nWhere you hold all your items. Shift+Click will allow you to select an item to move, Shift+Click a slot to move it to.\n\n<u>Rape</u>\nA combat action to attempt to overpower your opponent and sex their brains out. An aroused opponent is easier to rape.\n\n<u>Entice</u>\nA combat action to raise opponent's lust (if they find you attractive).\n\n<u>Run</u>\nA combat action to flee from battle. Running in a dungeon will leave the dungeon.\n\n<u>Submit</u>\nBecause some people can't wait to be king- I mean raped."
+            return WikiPages.stylePageHeader('Actions') + "\n\n<u>Stash</u>\nExtra inventory space that you cannot carry, but moves with you from town to town.\n\n<u>Prostitute</u>\nWhen desparate for money, you can resort to prostitution. Remember, beggars can't be choosers and you may not like the company.\n\n<u>Alchemy</u>\nMix items together to get other items. Learn recipes around the world.\n\n<u>Bag</u>\nWhere you hold all your items. Shift+Click will allow you to select an item to move, Shift+Click a slot to move it to.\n\n<u>Rape</u>\nA combat action to attempt to overpower your opponent and sex their brains out. An aroused opponent is easier to rape.\n\n<u>Entice</u>\nA combat action to raise opponent's lust (if they find you attractive).\n\n<u>Run</u>\nA combat action to flee from battle. Running in a dungeon will leave the dungeon.\n\n<u>Submit</u>\nBecause some people can't wait to be king- I mean raped."
         if Num == 3:
-            return WikiPage.stylePageHeader('Tips') + "\n\n<u>Carry Capacity</u>\nDetermined by strength, height, body type, and modifiers. Determines how much of yourself you can carry.\n\n<u>Shops</u>\nEach town has unique wares in many of their shops, so it's good to look around.\n\n<u>Race</u>\nSome racial features are based on whatever blood is most dominant. Some features can be shared.\n\n<u>Bust Size</u>\n1 inch of bust circumference = 1 cup in real life. 1 inch = A-cup, 4 inches = D-cup, 4.5 inches = DD-cup, 26 inches = Z-cup.\n\n<u>Breasts</u>\nEverybody has breasts. Yes, even males. How many is determined by your race.\n\n<u>Empty Button</u>\nOutside of inventories, these mean you have access to something, but do not currently have the correct item/requirements."
+            return WikiPages.stylePageHeader('Tips') + "\n\n<u>Carry Capacity</u>\nDetermined by strength, height, body type, and modifiers. Determines how much of yourself you can carry.\n\n<u>Shops</u>\nEach town has unique wares in many of their shops, so it's good to look around.\n\n<u>Race</u>\nSome racial features are based on whatever blood is most dominant. Some features can be shared.\n\n<u>Bust Size</u>\n1 inch of bust circumference = 1 cup in real life. 1 inch = A-cup, 4 inches = D-cup, 4.5 inches = DD-cup, 26 inches = Z-cup.\n\n<u>Breasts</u>\nEverybody has breasts. Yes, even males. How many is determined by your race.\n\n<u>Empty Button</u>\nOutside of inventories, these mean you have access to something, but do not currently have the correct item/requirements."
         if Num == 4:
-            return WikiPage.stylePageHeader('Hotkeys') + "\nHotkeys for each window will only work when their window is focused.\n\n<b>Panic button:</b> Ctrl + Shift + Alt + Q\nCloses everything immediately. All unsaved progress will be lost.\n\n<u>Game</u>\nHotkeys in this section only function when their buttons are shown.\n<b>Save:</b> F2 | <b>Load:</b> F4 | <b>New Game:</b> Backspace | <b>Appearance:</b> U\n<b>Font Size+:</b> Up | <b>Font Size-:</b> Down | <b>Theme:</b> Left | <b>Font Color:</b> Right\n<b>Reset Font Size:</b> , | <b>Font Bold:</b> /? | <b>Toggle Side Window:</b> .\n<b>Side window buttons (in order):</b>\n\tUIOP\n\tHJKL\n<b>Main choice buttons (both keyboard and NumPad in order):</b>\n\tQWER\t789-\n\tASDFG\t456+.\n\tZXCVB\t123Enter0\n\n<u>Wiki</u>\n<b>Open the wiki:</b> Tilde, numPadDivide\n<b>Close the wiki:</b> q, backspace, numPad7\n<b>Move selection up:</b> w, ↑, numPad8\n<b>Move selection down:</b> s, ↓, numPad6\n<b>Previous menu:</b> a, ←, numPad4\n<b>Select option:</b> d, →, numPad6, enter\n<b>Previous page:</b> e, ., numPad9\n<b>Switch selection between menu and text:</b> r, /, numPadMinus"
+            return WikiPages.stylePageHeader('Hotkeys') + "\nHotkeys for each window will only work when their window is focused.\n\n<b>Panic button:</b> Ctrl + Shift + Alt + Q\nCloses everything immediately. All unsaved progress will be lost.\n\n<u>Game</u>\nHotkeys in this section only function when their buttons are shown.\n<b>Save:</b> F2 | <b>Load:</b> F4 | <b>New Game:</b> Backspace | <b>Appearance:</b> U\n<b>Font Size+:</b> Up | <b>Font Size-:</b> Down | <b>Theme:</b> Left | <b>Font Color:</b> Right\n<b>Reset Font Size:</b> , | <b>Font Bold:</b> /? | <b>Toggle Side Window:</b> .\n<b>Side window buttons (in order):</b>\n\tUIOP\n\tHJKL\n<b>Main choice buttons (both keyboard and NumPad in order):</b>\n\tQWER\t789-\n\tASDFG\t456+.\n\tZXCVB\t123Enter0\n\n<u>Wiki</u>\n<b>Open the wiki:</b> Tilde, numPadDivide\n<b>Close the wiki:</b> q, backspace, numPad7\n<b>Move selection up:</b> w, ↑, numPad8\n<b>Move selection down:</b> s, ↓, numPad6\n<b>Previous menu:</b> a, ←, numPad4\n<b>Select option:</b> d, →, numPad6, enter\n<b>Previous page:</b> e, ., numPad9\n<b>Switch selection between menu and text:</b> r, /, numPadMinus"
         if Num == 5:
-            return WikiPage.stylePageHeader('Wiki Key') + "\nThis page includes all of the symbols and notations that are used in this wiki and what they mean.\n\n<h6><u>General Notations</u></h6><b><u>Header 4 with underline</u></b>: page title\n<u>Header 6 with underline</u>: section title\n<u>Underline</u>: Subsection title\n\n<u>Location menus</u>\nArrows\u2196\u2191\u2197\u2190\u2192\u2199\u2193\u2198: the direction in which the area is located relative to the current one\nFilled in circle inside of another circle \u29BF: directly connected to currect area\nEmpty in circle inside of another circle \u25CE: current area leads to discovery of the area"
+            return WikiPages.stylePageHeader('Wiki Key') + "\nThis page includes all of the symbols and notations that are used in this wiki and what they mean.\n\n<h6><u>General Notations</u></h6><b><u>Header 4 with underline</u></b>: page title\n<u>Header 6 with underline</u>: section title\n<u>Underline</u>: Subsection title\n\n<u>Location menus</u>\nArrows\u2196\u2191\u2197\u2190\u2192\u2199\u2193\u2198: the direction in which the area is located relative to the current one\nFilled in circle inside of another circle \u29BF: directly connected to currect area\nEmpty in circle inside of another circle \u25CE: current area leads to discovery of the area"
         if Num == 6:
             if (GAME_DIR / 'Changelog').is_file():
                 with (GAME_DIR / 'Changelog').open() as f:
@@ -5694,34 +5533,34 @@ class WikiPages:
     def MenuBar(Num: int) -> str:
         # File->Options
         if Num == 1:
-            return WikiPage.stylePageHeader('File->Options') + "\nOpens up a separate window that holds the configuration options for the game.\n\n<u>Options Tab</u>\nThis tab contains basic configuration options.\n\n<u>Interface Tab</u>\nThis tab contains toggles that alter the game's interface.\n\n<u>Grammar Tab</u>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Game Tweaks Tab</u>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Debug Options Tab</u>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active."
+            return WikiPages.stylePageHeader('File->Options') + "\nOpens up a separate window that holds the configuration options for the game.\n\n<u>Options Tab</u>\nThis tab contains basic configuration options.\n\n<u>Interface Tab</u>\nThis tab contains toggles that alter the game's interface.\n\n<u>Grammar Tab</u>\nThis tab contains the grammar related toggles. Some are based on personal preference, some are fixes.\n\n<u>Game Tweaks Tab</u>\nThis tab contains any tweak that modifies gameplay and other elements of the game that aren't strictly visual.\n\n<u>Debug Options Tab</u>\nThis tab only shows up when debug mode is active. The contained options are also only active when debug mode is active."
 
         # File->Quit
         if Num == 2:
-            return WikiPage.stylePageHeader('File->Quit') + "\nClose the game."
+            return WikiPages.stylePageHeader('File->Quit') + "\nClose the game."
 
         # View
         if Num == 3:
-            return WikiPage.stylePageHeader('View Menu') + "\nThis menu contains things related to the window mode.\n\n<u>Full Screen</u>\nMaximizes and unmaximizes the window.\n\n<u>Reset Size</u>\nResets the main window's size."
+            return WikiPages.stylePageHeader('View Menu') + "\nThis menu contains things related to the window mode.\n\n<u>Full Screen</u>\nMaximizes and unmaximizes the window.\n\n<u>Reset Size</u>\nResets the main window's size."
 
         # Save Utils
         if Num == 4:
-            return WikiPage.stylePageHeader('Save Utils') + "\nThis menu contains utilities for interacting with save files.\n\n<u>Converter</u>\nOpens a window containing a simple save file converter.\n\n<u>Editor</u>\nOpens a window containing a simple graphical save file editor."
+            return WikiPages.stylePageHeader('Save Utils') + "\nThis menu contains utilities for interacting with save files.\n\n<u>Converter</u>\nOpens a window containing a simple save file converter.\n\n<u>Editor</u>\nOpens a window containing a simple graphical save file editor."
 
         # Debug Utils
         if Num == 5:
-            return WikiPage.stylePageHeader('Debug Utils') + "\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
+            return WikiPages.stylePageHeader('Debug Utils') + "\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
 
         # Help
         if Num == 6:
-            return WikiPage.stylePageHeader('Help') + "\nThis menu contains things that you might want to know about the game.\n\n<u>Wiki</u>\nOpens the wiki.\n\n<u>About Game</u>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window."
+            return WikiPages.stylePageHeader('Help') + "\nThis menu contains things that you might want to know about the game.\n\n<u>Wiki</u>\nOpens the wiki.\n\n<u>About Game</u>\nOpens a popup window with the version information of the game in it. This window is in the style of the Adobe Flash Player Projector about window."
 
         return f"WIKI MENU BAR PAGE ERROR {Num}"
 
     def Configuration(option: str) -> str:
         cfgItem = CONFIG_DOCS[option]
 
-        contents = WikiPage.stylePageHeader(cfgItem.name) + f'\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}\nBackwards Compatible: {not cfgItem.backwardsIncompatible}'
+        contents = WikiPages.stylePageHeader(cfgItem.name) + f'\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}\nBackwards Compatible: {not cfgItem.backwardsIncompatible}'
         if cfgItem.backwardsIncompatible:
             contents += f'\nCompatible With: {cfgItem.getCompatibleVersionString()}'
         return contents
@@ -5735,7 +5574,7 @@ class WikiPages:
     def Item(ID: int) -> str:
         ItemItem = ITEM_STATS[ID]
 
-        contents = WikiPage.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})') + f'\nItem ID: {ID}'
+        contents = WikiPages.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})') + f'\nItem ID: {ID}'
 
         class FakeContext:
             snuggleBall = False
@@ -6046,7 +5885,7 @@ class WikiPages:
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
         recipeItem = RECIPE_STATS[ID]
-        contents = WikiPage.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
+        contents = WikiPages.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
         if recipeItem.description != '':
             contents += f"\n\n<u>Description</u>\n{recipeItem.description}"
 
@@ -6058,7 +5897,7 @@ class WikiPages:
 
     def Clothes(ID: int) -> str:
         clothesItem = CLOTHES_STATS[ID]
-        contents = WikiPage.stylePageHeader(clothesItem.name) + f'\nClothes ID: {ID}'
+        contents = WikiPages.stylePageHeader(clothesItem.name) + f'\nClothes ID: {ID}'
         if clothesItem.description != ClothesStatsItem._DESCRIPTION_FALLBACK:
             contents += f'\n\n<u>Description</u>\n{clothesItem.description}'
 
@@ -6131,12 +5970,12 @@ class WikiPages:
 
     def Hairstyle(ID: int) -> str:
         HairstyleItem = HAIRSTYLE_STATS[ID]
-        return WikiPage.stylePageHeader(HairstyleItem.name) + f"\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
+        return WikiPages.stylePageHeader(HairstyleItem.name) + f"\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
 
     def Enemy(ID: int) -> str:
         EnemyItem = ENEMY_STATS[ID]
 
-        contents = WikiPage.stylePageHeader(EnemyItem.properName) + f'\nEnemy ID: {ID}'
+        contents = WikiPages.stylePageHeader(EnemyItem.properName) + f'\nEnemy ID: {ID}'
 
         contents += "\n\n<u>Description</u>\n"
 
@@ -6197,43 +6036,21 @@ class WikiPages:
         return f"WIKI ENEMY PAGE ERROR {ID}"
 
     def Race(ID: int) -> str:
-        raceName = Grammar.racePrettyName(ID)
+        raceObject = RACE_STATS.get(ID)
+        if raceObject is None:
+            return f'WIKI RACE PAGE ERROR {ID}'
 
-        # ERROR
-        if raceName.startswith('RACE'):
-            raceName = Grammar.raceName_Title(ID)
+        contents = WikiPages.stylePageHeader(raceObject.prettyNameTitle) + f'\nRace ID: {ID}'
+        contents += f'\n\n<u>Description</u>\n{raceObject.description}'
+        contents += '\n\n<u>Features, Traits, and Attributes</u>\nPLACEHOLDER'
+        contents += '\n\n<u>Affinity Items</u>'
+        for ID in raceObject.affinityItems:
+            contents += f'\n{WikiPages.getItemTag(ID)}'
 
-        contents = WikiPages.stylePageHeader(raceName) + f'\nRace ID: {ID}'
-
-        if ID == Race.HUMAN:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SKIN_BALM)}"
-        if ID == Race.HORSE:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.BOL_JUICE)}"
-        if ID == Race.WOLF:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.TAINT_LEAF)}"
-        if ID == Race.CAT:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SWEET_SAP)}"
-        if ID == Race.COW:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.DAIRE_PILL)}\n{WikiPages.getItemTag(Item.LON_MILK)}"
-        if ID == Race.LIZARD:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.OAS_WATER)}"
-        if ID == Race.RABBIT:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.KINKY_CARR)}"
-        if ID == Race.MOUSE:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SQU_CHEESE)}"
-        if ID == Race.BIRD:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.SHINY_ROCK)}"
-        if ID == Race.PIG:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FACIAL_MUD)}"
-        if ID == Race.SKUNK:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.FRAG_FLOWER)}"
-        if ID == Race.BUG:
-            return contents + f"\n\n<u>Race Description</u>\nDesc\n\n<u>Features, Traits, and Attributes</u>\nFeatures\nTraits\nAttributes\n\n<u>Affinity Items</u>\n{WikiPages.getItemTag(Item.NECTAR_CANDY)}"
-
-        return f"WIKI RACE PAGE ERROR {ID}"
+        return contents
 
     def Town(Num: int) -> str:
-        contents = WikiPage.stylePageHeader(Grammar.zoneName(Num)) + f'\nZone ID: {Num}'
+        contents = WikiPages.stylePageHeader(Grammar.zoneName(Num)) + f'\nZone ID: {Num}'
 
         if Num == Zone.SOFTLIK:
             return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2196\n<a href=\"call_args://Location&8\"><i>Dairy Farm</i></a> \u2192\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2199\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2193"
