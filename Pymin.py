@@ -3007,11 +3007,10 @@ class KeyStateStorage:
         self.shiftHeld = False
         self.overrideShift = False
 
-    def keyPress(self, e):
+    def keyPress(self, keyCode: uint):
         '''
         Function activated on key press
         '''
-        keyCode = _ToolkitEvent.GetKeyboardEvent(e).keyCode
         if keyCode == Keyboard.SHIFT:
             self.shiftHeld = True
         elif keyCode == Keyboard.CONTROL:
@@ -3021,11 +3020,10 @@ class KeyStateStorage:
         elif keyCode == Keyboard.Q and self.ctrlHeld and self.shiftHeld and self.altHeld:
             mainobject.main.close()
 
-    def keyRelease(self, e):
+    def keyRelease(self, keyCode: uint):
         '''
         Function activated on key release
         '''
-        keyCode = _ToolkitEvent.GetKeyboardEvent(e).keyCode
         if keyCode == Keyboard.SHIFT:
             self.shiftHeld = False
         elif keyCode == Keyboard.CONTROL:
@@ -4852,21 +4850,24 @@ class PyminWindow:
         return (self.hotkeysDisabled and keyCode in self.disabledKeys or not self.hotkeysDisabled and keyCode not in self.disabledKeys) or KeyState.altHeld
 
     def keyPress(self, e):
-        KeyState.keyPress(e)
-        mainobject.detailedDebug()
         keyCode = _ToolkitEvent.GetKeyboardEvent(e).keyCode
+
+        KeyState.keyPress(keyCode)
+        mainobject.detailedDebug()
         if self.isHotkeyEnabled(keyCode):
             self._key_press_handler(keyCode)
 
-    def _key_press_handler(self, keyCode):
+    def _key_press_handler(self, keyCode: uint):
         ...
 
     def keyRelease(self, e):
-        KeyState.keyRelease(e)
-        mainobject.detailedDebug()
-        self._key_release_handler(_ToolkitEvent.GetKeyboardEvent(e).keyCode)
+        keyCode = _ToolkitEvent.GetKeyboardEvent(e).keyCode
 
-    def _key_release_handler(self, keyCode):
+        KeyState.keyRelease(keyCode)
+        mainobject.detailedDebug()
+        self._key_release_handler(keyCode)
+
+    def _key_release_handler(self, keyCode: uint):
         ...
 
     def open(self, *e):
