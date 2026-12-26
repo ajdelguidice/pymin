@@ -3107,7 +3107,7 @@ class ButtonList(list):
             super().__setitem__(item, value)
 
 
-def _fontObjHelper(font) -> tkinter.font.Font:
+def _fontObjHelper(font: tuple | tkinter.font.Font) -> tkinter.font.Font:
     if isinstance(font, tkinter.font.Font):
         return font
     if isinstance(font, tuple):
@@ -3115,7 +3115,7 @@ def _fontObjHelper(font) -> tkinter.font.Font:
     return tkinter.font.Font(family='TkTextFont', size=12)
 
 
-def _fontResizeHelper(font, multiplier: float) -> tkinter.font.Font:
+def _fontResizeHelper(font: tkinter.font.Font, multiplier: float) -> tkinter.font.Font:
     return (font['family'], round(font['size'] * multiplier), font['weight'])
 
 
@@ -3673,6 +3673,19 @@ class Grammar:
 
     def dyeColor(ID: DyeColor):
         return DYE_COLOR_NAMES.get(ID, f"DYE COLOR ERROR {ID}")
+
+    def hairLength(length: int) -> str:
+        if length == 2:
+            return "that is short enough to not dangle past your head"
+        if length == 4:
+            return "that reaches down to your shoulders"
+        if length == 6:
+            return "that reaches down your back"
+        if length == 8:
+            return "that reaches down to your butt"
+        if length == 10:
+            return "that reaches down to the ground"
+        return f"HAIR LENGTH ERROR {length}"
 
 
 class DirUtils:
@@ -4581,21 +4594,21 @@ class PlayerItemContainer:
         return ID in self.items
 
     def hasMagicItem(self) -> bool:  # checkMagicItem
-        for i in each(self._items):
-            if ITEM_STATS[i].isMagicItem:
+        for ID in each(self._items):
+            if ID != 0 and ITEM_STATS[ID].isMagicItem:
                 return True
         return False
 
     def getCount(self, ID: int) -> int:  # countItem
         tempInt = 0
         for i in range(27):
-            if (self.items[i] == ID):
-                tempInt += self.stack[i]
+            if (self._items[i] == ID):
+                tempInt += self._stack[i]
         return tempInt
 
     def getEmptySlot(self, ID: int) -> int:  # checkOpenSlot
         for i in range(27):
-            if (self.stack[i] < ITEM_STATS[ID].stackMax and self.items[i] == ID):
+            if (self._stack[i] < ITEM_STATS[ID].stackMax and self._items[i] == ID):
                 return i
         for i in range(27):
             if (not self.items[i]):
@@ -6945,26 +6958,26 @@ class DebugVariableDisplay(PyminWindow):
 
 class DebugAffinityChange(PyminWindow):
     AFFINITY_VAR_MAP = {
-            '1': 'human',
-            '2': 'horse',
-            '3': 'wolf',
-            '4': 'cat',
-            '5': 'cow',
-            '6': 'lizard',
-            '7': 'rabbit',
-            '8': 'mouse',
-            '9': 'bird',
-            '10': 'pig',
-            '11': 'skunk',
-            '12': 'bug',
-            'L1001': 'cowTaurAffinity',
-            'L1002': 'humanTaurAffinity',
-            'B2': 'twoBoobAffinity',
-            'B4': 'fourBoobAffinity',
-            'B6': 'sixBoobAffinity',
-            'B8': 'eightBoobAffinity',
-            'B10': 'tenBoobAffinity'
-        }
+        '1': 'human',
+        '2': 'horse',
+        '3': 'wolf',
+        '4': 'cat',
+        '5': 'cow',
+        '6': 'lizard',
+        '7': 'rabbit',
+        '8': 'mouse',
+        '9': 'bird',
+        '10': 'pig',
+        '11': 'skunk',
+        '12': 'bug',
+        'L1001': 'cowTaurAffinity',
+        'L1002': 'humanTaurAffinity',
+        'B2': 'twoBoobAffinity',
+        'B4': 'fourBoobAffinity',
+        'B6': 'sixBoobAffinity',
+        'B8': 'eightBoobAffinity',
+        'B10': 'tenBoobAffinity'
+    }
 
     def _set_enforceSize(self, value: bool):
         if value:
@@ -9616,7 +9629,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.addManyItem(self.moveItemID, self.moveItemStack)
                     self.moveItemID = 0
                     self.moveItemStack = 0
-                    self.showMoveItem(False)
+                    self.updateMoveItem()
             self.doListen = doListen
         if override is not None:
             if override == "aff":
@@ -12424,7 +12437,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.mts = False
         self.inBag = True
         self.tempBagPage = 1
-        self.showMoveItem(True)
+        self.updateMoveItem()
 
         self.displayBag()
 
@@ -12460,7 +12473,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                                 self.passiveItemRemove(self.moveItemID)
                                 self.moveItemID = 0
                                 self.moveItemStack = 0
-                                self.showMoveItem(False)
+                                self.updateMoveItem()
                                 self.inBag = False
                                 self.doReturn()
                             else:
@@ -12469,8 +12482,10 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             elif self.buttonChoice in {4, 8}:
                 self.doBag()
             else:
+                # TODO: I'm pretty sure the moveItem stuff here can be removed because clicking on an item while moving an item swaps it now instead of using the clicked on item
                 if self.choiceListResult[0]:
-                    self.showMoveItem(False)
+                    self.moveItemButton.visible = False
+                    self.moveItemAmountLabel.visible = False
                 self.useItem(self.choiceListResult[0])
         self.doListen = doListen
 
@@ -12655,7 +12670,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             trace(storage.items)
             trace(storage.stack)
 
-        self.refreshMoveItem()
+        self.updateMoveItem()
 
     def moveItemToStorage_button(self, storage: PlayerItemContainer, buttonNum: int):
         self.moveItemToStorage_slot(storage, Utils.getChoiceListIndex(buttonNum, self.choicePage))
@@ -12676,17 +12691,15 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.choicePage = self.stash.page
             self.displayStash()
 
-    def showMoveItem(self, which: bool):
-        '''
-        Function to show the item which is being moved in a box off to the side
-        '''
-        if (which):
-            if (self.moveItemID != 0):
-                self.moveItemButton.visible = True
-                self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
-                if (self.moveItemStack > 1):
-                    self.moveItemAmountLabel.visible = True
-                    self.moveItemAmountLabel.text = self.moveItemStack
+    def updateMoveItem(self):
+        if self.moveItemID != 0 and self.moveItemStack != 0:
+            self.moveItemButton.visible = True
+            self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
+            if (self.moveItemStack > 1):
+                self.moveItemAmountLabel.visible = True
+                self.moveItemAmountLabel.text = self.moveItemStack
+            else:
+                self.moveItemAmountLabel.visible = False
         else:
             self.moveItemButton.visible = False
             self.moveItemAmountLabel.visible = False
@@ -14895,7 +14908,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                     self.passiveItemRemove(self.moveItemID)
                 self.moveItemID = 0
                 self.moveItemStack = 0
-                self.showMoveItem(False)
+                self.updateMoveItem()
             returnFunc()
         self.doListen = doListen
 
@@ -14908,7 +14921,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.mtb = False
             self.inStash = True
             self.tempBagPage = 1
-            self.showMoveItem(True)
+            self.updateMoveItem()
 
             self.displayStash()
             self.bagDisableEmpty()
@@ -14976,7 +14989,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             storage.items[storageSlot] = tempInt
             storage.stack[storageSlot] = tempInt2
 
-        self.refreshMoveItem()
+        self.updateMoveItem()
 
     def moveToStash(self):
         self.mts = True
@@ -15025,23 +15038,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                 else:
                     self.moveToBag()
         self.doListen = doListen
-
-    def refreshMoveItem(self):
-        # TODO: See if this can be combined with showMoveItem
-        '''
-        Function to refresh the item being moved
-        '''
-        if self.moveItemID != 0 and self.moveItemStack != 0:
-            self.moveItemButton.visible = True
-            self.moveItemButton.text = ITEM_STATS[self.moveItemID].name
-            if (self.moveItemStack > 1):
-                self.moveItemAmountLabel.visible = True
-                self.moveItemAmountLabel.text = self.moveItemStack
-            else:
-                self.moveItemAmountLabel.visible = False
-        else:
-            self.moveItemButton.visible = False
-            self.moveItemAmountLabel.visible = False
 
     def doStoreStash(self):
         self.displayBag()
@@ -15570,17 +15566,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
 
     # TODO: Move out of game class
     def hairL(self) -> str:
-        if self.hairLength == 2:
-            return "that is short enough to not dangle past your head"
-        if self.hairLength == 4:
-            return "that reaches down to your shoulders"
-        if self.hairLength == 6:
-            return "that reaches down your back"
-        if self.hairLength == 8:
-            return "that reaches down to your butt"
-        if self.hairLength == 10:
-            return "that reaches down to the ground"
-        return f"HAIR LENGTH ERROR {self.hairLength}"
+        return Grammar.hairLength(self.hairLength)
 
     def doTailor(self):
         self.buyID = 0
@@ -21914,7 +21900,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
                         self.rndArray.push(3)
                     if (self.cockTotal > 0):
                         self.rndArray.push(4)
-                    # TODO: Make sure this respectShowBalls check is correct
                     if (self.balls > 0 and (mainobject.respectShowBalls or self.showBalls)):
                         self.rndArray.push(5)
                     if (self.cockTotal > 0):
@@ -29189,7 +29174,6 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.vagSize += sizeChange
             while (totalChange < 0):
                 if (self.pregCheck(1)):
-                    # TODO: Change to while loop
                     for i in range(self.pregArray.length):
                         if (not self.pregArray[i].hasPregnancy):
                             self.pregArray.removeAt(i)
