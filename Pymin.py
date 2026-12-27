@@ -4696,40 +4696,13 @@ def _fontResizeHelper(font: tkinter.font.Font, multiplier: float) -> tkinter.fon
     return (font['family'], round(font['size'] * multiplier), font['weight'])
 
 
-class PyminImageLabel(itk.itkImageLabel):
-    def __init__(self, master, **kwargs):
-        self._visible = kwargs.pop('visible', True)
-        super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
-
-
 class PyminLabel(itk.itkLabel):
     def __init__(self, master, **kwargs):
         self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
 
     def updateText(self):
         self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
-
-    def update(self):
-        if self.visible:
-            super().update()
 
     @property
     def font(self):
@@ -4739,18 +4712,6 @@ class PyminLabel(itk.itkLabel):
     def font(self, font):
         self._fontObj = _fontObjHelper(font)
         self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
 
 
 class PyminNWHLabel(PyminLabel):
@@ -4772,35 +4733,13 @@ class PyminHTMLScrolledText(itk.itkHTMLScrolledText):
     # TODO: Better font object support
     def __init__(self, master, **kwargs):
         fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
         super().__init__(master, font=(fontObj['family'], fontObj['size'], fontObj['weight']), **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
 
 
 class PyminEntry(itk.itkEntry):
     def __init__(self, master, **kwargs):
         self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
 
     def updateText(self):
         self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
@@ -4813,29 +4752,12 @@ class PyminEntry(itk.itkEntry):
     def font(self, font):
         self._fontObj = _fontObjHelper(font)
         self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
 
 
 class PyminScrolledListbox(itk.itkScrolledListBox):
     def __init__(self, master, **kwargs):
         self._fontObj = _fontObjHelper(kwargs.pop('font', None))
-        self._visible = kwargs.pop('visible', True)
         super().__init__(master, **kwargs)
-
-    def update(self):
-        if self.visible:
-            super().update()
 
     def updateText(self):
         self['font'] = _fontResizeHelper(self._fontObj, self._window.mult)
@@ -4848,18 +4770,6 @@ class PyminScrolledListbox(itk.itkScrolledListBox):
     def font(self, font):
         self._fontObj = _fontObjHelper(font)
         self.updateText()
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
 
 
 def _noop(*args):
@@ -4885,7 +4795,6 @@ class PyminButton(itk.itkFrame):
         self._fontObj = _fontObjHelper(kwargs.pop('font', None))
         enabled = kwargs.pop('enabled', True)
         self._command = kwargs.pop('command', _noop)
-        self._visible = kwargs.pop('visible', True)
         self._isMouseInWidget = False
         text = kwargs.pop('text', '')
         super().__init__(master, highlightthickness=1, background='#FFFFFF', highlightbackground='#000000', **kwargs)
@@ -4958,18 +4867,6 @@ class PyminButton(itk.itkFrame):
     @enabled.setter
     def enabled(self, value: bool):
         self.state = 'normal' if value else 'disabled'
-
-    @property
-    def visible(self) -> bool:
-        return self._visible
-
-    @visible.setter
-    def visible(self, value: bool):
-        self._visible = bool(value)
-        if self._visible:
-            self.update()
-        else:
-            self.place_forget()
 
 
 class PyminFileEntry(itk.itkFrame):
@@ -6264,7 +6161,7 @@ class PyminWiki(PyminWindow):
     def selectOption(self, selection):
         self._selectOption(selection, self.currentMenu.get(selection))
 
-    def _selectOption(self, selection, item):
+    def _selectOption(self, selection: str, item):
         if selection == 'Back':
             if len(self.menuHistory):
                 currentMenuName = self.menuHistory.pop()
@@ -8419,34 +8316,34 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addWidget(PyminNWHLabel, "display", "strlabel", x=20, y=70, font=NORMAL_FONT, text="Strength", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "strcolonlabel", x=110, y=69, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "strvallabel", x=130, y=70, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "strimglabel", x=174, y=70, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "mentlabel", x=20, y=90, font=NORMAL_FONT, text="Mentality", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "mentcolonlabel", x=110, y=89, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "mentvallabel", x=130, y=90, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "mentimglabel", x=174, y=90, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "liblabel", x=20, y=110, font=NORMAL_FONT, text="Libido", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "libcolonlabel", x=110, y=109, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "libvallabel", x=130, y=110, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "libimglabel", x=174, y=110, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "senlabel", x=20, y=130, font=NORMAL_FONT, text="Sensitivity", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "sencolonlabel", x=110, y=129, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "senvallabel", x=130, y=130, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "senimglabel", x=174, y=130, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "label6", x=20, y=170, font=NORMAL_FONT, text="Combat Stats", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "hplabel", x=20, y=190, font=NORMAL_FONT, text="HP", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "hpcolonlabel", x=110, y=189, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "hpvallabel", x=130, y=190, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "hpimglabel", x=174, y=190, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "lustlabel", x=20, y=210, font=NORMAL_FONT, text="Lust", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "lustcolonlabel", x=110, y=209, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "lustvallabel", x=130, y=210, font=NORMAL_FONT, text="", background=self.backgroundColor, foreground=self.textColor, visible=False)
-        self.window.addWidget(PyminImageLabel, "display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
+        self.window.addWidget(itk.itkImageLabel, "display", "lustimglabel", x=174, y=210, width=20, height=20, image_name="", background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminNWHLabel, "display", "hungerlabel", x=20, y=230, font=NORMAL_FONT, text="Hunger", background=self.backgroundColor, foreground=self.textColor, visible=False)
         self.window.addWidget(PyminNWHLabel, "display", "hungercolonlabel", x=110, y=229, font=NORMAL_FONT, anchor="n", text=":", background=self.backgroundColor, foreground=self.textColor, visible=False)
