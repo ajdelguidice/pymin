@@ -5584,7 +5584,10 @@ class WikiPages:
         return f"WIKI MENU BAR PAGE ERROR {Num}"
 
     def Configuration(option: str) -> str:
-        cfgItem = CONFIG_DOCS[option]
+        cfgItem = CONFIG_DOCS.get(option)
+
+        if cfgItem is None:
+            return f'WIKI CONFIGURATION PAGE ERROR {option}'
 
         with textObject() as contents:
             contents += WikiPages.stylePageHeader(cfgItem.name)
@@ -5600,7 +5603,7 @@ class WikiPages:
             contents += WikiPages.styleProperty('Backwards Compatible')
             contents += f': {not cfgItem.backwardsIncompatible}'
             if cfgItem.backwardsIncompatible:
-                contents += f'\n'
+                contents += '\n'
                 contents += WikiPages.styleProperty('Compatible With')
                 contents += f': {cfgItem.getCompatibleVersionString()}'
             return contents.get()
@@ -5617,315 +5620,142 @@ class WikiPages:
         if ItemItem is None:
             return f"WIKI ITEM PAGE ERROR {ID}"
 
-        contents = WikiPages.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})') + f'\nItem ID: {ID}'
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})')
+            contents += f'\nItem ID: {ID}'
 
-        class FakeContext:
-            snuggleBall = False
-            suppHarness = False
-            tail = 0
+            class FakeContext:
+                snuggleBall = False
+                suppHarness = False
+                tail = 0
 
-            def skinDesc(*args):
-                return "[Skin Description]"
+                def skinDesc(*args):
+                    return "[Skin Description]"
 
-            def legDesc(*args):
-                return "[Leg Description]"
+                def legDesc(*args):
+                    return "[Leg Description]"
 
-        stats = f"\n\n<u>Stats</u>\nValue: {ItemItem.value}\nstackMax: {ItemItem.stackMax}\nfoodValue: {ItemItem.foodValue}"
-        if isinstance(ItemItem, DyeItemStatsItem):
-            stats += f'\ndyeColor: {DYE_COLOR_NAMES[ItemItem.dyeColor]}({ItemItem.dyeColor})'
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
 
-        recipeID = WikiPages._ItemPage_GetRecipe(ID)
-        if recipeID is not None:
-            stats += f'\nRecipe: {WikiPages.getRecipeTag(recipeID)}'
+            # Dynamic Descriptions
+            if ID == Item.SNUGGLE_BALL:
+                contents += '\n'
+                contents += WikiPages.styleProperty('When Not Equipped:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+                FakeContext.snuggleBall = True
+                contents += '\n\n'
+                contents += WikiPages.styleProperty('When Equipped:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+            elif ID == Item.SUPP_HARNESS:
+                contents += '\n'
+                contents += WikiPages.styleProperty('When Not Equipped:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+                FakeContext.suppHarness = True
+                contents += '\n\n'
+                contents += WikiPages.styleProperty('When Equipped:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+            elif ID == Item.BUG_EGG:
+                contents += '\n'
+                contents += WikiPages.styleProperty('When tail != 12:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+                FakeContext.tail = 12
+                contents += '\n\n'
+                contents += WikiPages.styleProperty('When tail == 12:')
+                contents += f'\n{ItemItem.description(FakeContext)}'
+            # Static Descriptions
+            else:
+                contents += f'\n{ItemItem.description(FakeContext)}'
 
-        stats += f'\n\n<u>Flags</u>\nUse: {bool(ItemItem.useAction & ItemUseAction.USE)}\nConsume: {bool(ItemItem.useAction & ItemUseAction.CONSUME)}\nDye: {bool(ItemItem.useAction & ItemUseAction.DYE)}'
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Stats')
+            contents += '\n'
+            contents += WikiPages.styleProperty('Value')
+            contents += f': {ItemItem.value}\n'
+            contents += WikiPages.styleProperty('stackMax')
+            contents += f': {ItemItem.stackMax}\n'
+            contents += WikiPages.styleProperty('foodValue')
+            contents += f': {ItemItem.foodValue}'
+            if isinstance(ItemItem, DyeItemStatsItem):
+                contents += '\n'
+                contents += WikiPages.styleProperty('dyeColor')
+                contents += f': {DYE_COLOR_NAMES[ItemItem.dyeColor]}({ItemItem.dyeColor})'
 
-        # Dynamic Descriptions
-        if ID == Item.SNUGGLE_BALL:
-            contents += f"\n\n<u>Description</u>\n<b>When Not Equipped:</b>\n{ItemItem.description(FakeContext)}"
-            FakeContext.snuggleBall = True
-            contents += f"\n\n<b>When Equipped:</b>\n{ItemItem.description(FakeContext)}"
-            return contents + stats + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SUPP_HARNESS:
-            contents += f"\n\n<u>Description</u>\n<b>When Not Equipped:</b>\n{ItemItem.description(FakeContext)}"
-            FakeContext.suppHarness = True
-            contents += f"\n\n<b>When Equipped:</b>\n{ItemItem.description(FakeContext)}"
-            return contents + stats + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BUG_EGG:
-            contents += f"\n\n<u>Description</u>\n<b>When tail != 12:</b>\n{ItemItem.description(FakeContext)}"
-            FakeContext.tail = 12
-            contents += f"\n\n<b>When tail == 12:</b>\n{ItemItem.description(FakeContext)}"
-            return contents + stats + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
+            recipeID = WikiPages._ItemPage_GetRecipe(ID)
+            if recipeID is not None:
+                contents += '\n'
+                contents += WikiPages.styleProperty('Recipe')
+                contents += f': {WikiPages.getRecipeTag(recipeID)}'
 
-        # Static Descriptions
-        contents += f"\n\n<u>Description</u>\n{ItemItem.description(FakeContext)}" + stats
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Flags')
+            contents += '\n'
+            contents += WikiPages.styleProperty('Use')
+            contents += f': {bool(ItemItem.useAction & ItemUseAction.USE)}\n'
+            contents += WikiPages.styleProperty('Consume')
+            contents += f': {bool(ItemItem.useAction & ItemUseAction.CONSUME)}\n'
+            contents += WikiPages.styleProperty('Dye')
+            contents += f': {bool(ItemItem.useAction & ItemUseAction.DYE)}'
 
-        if ID == Item.TEST_ITEM:
-            return contents + "\n\n<u>Effects</u>\nNone.\n\n<u>How to obtain</u>\nCan not be obtained."
-        if ID == Item.DEBUG_STICK:
-            return contents + "\n\n<u>Effects</u>\n999 damage\n\n<u>How to obtain</u>\nCan not be obtained through normal means."
-        if ID == Item.TS_ANY:
-            return contents + "\n\n<u>Effects</u>\nTeleportation\n\n<u>How to obtain</u>\nCan not be obtained through normal means."
-        if ID == Item.ITEM_NOT_FOUND:
-            return contents + "\n\n<u>Effects</u>\nThis item has no effects.\n\n<u>How to obtain</u>\nCan not be obtained through normal means."
-        if ID == Item.TEAPOT:
-            return contents + "\n\n<u>Effects</u>\nThis item has no effects.\n\n<u>How to obtain</u>\nCan not be obtained through normal means."
-        if ID == Item.ANC_CLAWS:
-            return contents + "\n\n<u>Effects</u>\nTurns player's hands into paws.\nrapeMod +10\n\n<u>How to obtain</u>\nCan be bought from the shop in Tieden."
-        if ID == Item.IMB_SHOES:
-            return contents + "\n\n<u>Effects</u>\nTurns the player's feet into hooves.\nrunMod +20\n\n<u>How to obtain</u>\nCan be bought from the shop in Firmshaft."
-        if ID == Item.DRY_SAND:
-            return contents + "\n\n<u>Effects</u>\nMakes the part that the player applies it to less moist.\ncockMoist -4 (cock)\nvagMoist -4 (vagina)\nlactation -75 (boobs)\nudderLactation -75 (udders)\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILKER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CATS_MEOW:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PENIS_PUMP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BLOOD_GGE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.EDU_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.REDUCTION:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SKIN_BALM:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BOL_JUICE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TAINT_LEAF:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SWEET_SAP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.POULTICE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DAGGER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.HAMMER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SABER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.WHIP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.NEUTER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain\n\n<u>Note</u>\nThe game says that using the neuterizer to make the player have less than 2 balls is 'too dangerous' but the real reason is because most things were coded to expect at the player to have at least two balls when they have a cock."
-        if ID == Item.TS_SOFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TS_FIRM:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TS_TIED:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TS_SIZ:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TS_OVI:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.OAS_WATER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TAIL_SPIKE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TS_SANC:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LILAS_GIFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILK_C_POIS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CO_SNAK_VEN:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.WOLF_FUR:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SM_POUCH1:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SM_POUCH2:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TRINKET:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.COCK_CARV:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BLO_BERRY:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.GRAIN:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PUSS_FRUIT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DAIRE_PILL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.RED_MUSH:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.WET_CLOTH:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LON_MILK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LON_PENDANT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PINK_INK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.EGG_JELLY:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BUL_BERRY:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FRESH_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BLONDE_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PUSS_JUICE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.KINKY_CARR:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.EQ_SNACK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LILAS_MILK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BODY_WASH:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FELIN_TEA:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.ORAL_WASH:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BODY_OIL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LEATHER_STRAP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.EGGCELERATOR:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DESI_SAND:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FLYING_CARP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.A_GRAV_ROCK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.REIN_CHARM:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FELL_ROD:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.RECEPT_BELL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DEWY_GIFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SQU_CHEESE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SHINY_ROCK:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.AUBURN_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BROWN_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.GREY_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.WHITE_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FACIAL_MUD:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FERTILE_GEL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BREEDER_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TREANTS_TEAR:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FOOMP_BOMB:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PLUMP_QUAT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILKY_PEND:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LANTERN:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.FRAG_FLOWER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.NECTAR_CANDY:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TOO_HUMAN:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.TAINTED_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SWEET_AND_SOUR:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SUCC_DRAFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILK_BOTTLE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILK_JUG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILK_BARREL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.LUST_DRAFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.REJUV_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BAD_EXPER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.EXP_PREG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BALL_SWELLER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_LUST_DRAFT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_REJUV_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_BAD_EXPER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_EXP_PREG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_BALL_SWELLER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.GEN_SWAP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MASO_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BLACK_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BABY_FREE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.POT_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_GEN_SWAP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_MASO_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.RED_DYE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_BABY_FREE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.S_POT_POT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CUM_VIAL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CUM_BOTTLE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CUM_JUG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CUM_BARREL:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.GOOD_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BAD_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.STRANGE_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.CHARMED_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DIVINE_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.PHEROMONE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.REDUC_REDUC:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MALE_ENHANCE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.MILK_SUPPRESS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.BAZOOMBA:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.QUEEN_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.SOLDIER_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.DRONE_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Item.WORKER_EGG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Effects')
+            contents += '\n'
+
+            if ID == Item.TEST_ITEM:
+                contents += 'None.'
+            elif ID == Item.DEBUG_STICK:
+                contents += '999 damage'
+            elif ID == Item.TS_ANY:
+                contents += 'Teleportation'
+            elif ID == Item.ITEM_NOT_FOUND:
+                contents += 'None.'
+            elif ID == Item.TEAPOT:
+                contents += 'None.'
+            elif ID == Item.ANC_CLAWS:
+                contents += 'Turns player\'s hands into paws.\nrapeMod +10'
+            elif ID == Item.IMB_SHOES:
+                contents += 'Turns the player\'s feet into hooves.\nrunMod +20'
+            elif ID == Item.DRY_SAND:
+                contents += 'Makes the part that the player applies it to less moist.\ncockMoist -4 (cock)\nvagMoist -4 (vagina)\nlactation -75 (boobs)\nudderLactation -75 (udders)'
+            else:
+                contents += 'PLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('How to obtain')
+            contents += '\n'
+
+            if ID == Item.TEST_ITEM:
+                contents += 'Can not be obtained.'
+            elif ID == Item.DEBUG_STICK:
+                contents += 'Can not be obtained through normal means.'
+            elif ID == Item.TS_ANY:
+                contents += 'Can not be obtained through normal means.'
+            elif ID == Item.ITEM_NOT_FOUND:
+                contents += 'Can not be obtained through normal means.'
+            elif ID == Item.TEAPOT:
+                contents += 'Can not be obtained through normal means.'
+            elif ID == Item.ANC_CLAWS:
+                contents += 'Can be bought from the shop in Tieden.'
+            elif ID == Item.IMB_SHOES:
+                contents += 'Can be bought from the shop in Firmshaft.'
+            else:
+                contents += 'PLACEHOLDER'
+
+            if ID == Item.NEUTER:
+                contents += '\n\n'
+                contents += WikiPages.styleSectionHeader('Note')
+                contents += '\n'
+                contents += 'The game says that using the neuterizer to make the player have less than 2 balls is "too dangerous" but the real reason is because most things were coded to expect the player to have at least two balls when they have a cock.'
+
+            return contents.get()
 
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
-        recipeItem = RECIPE_STATS[ID]
+        recipeItem = RECIPE_STATS.get(ID)
+
+        if recipeItem is None:
+            return f'WIKI RECIPE PAGE ERROR {ID}'
+
         with textObject() as contents:
             contents += WikiPages.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
             if recipeItem.description != '':
