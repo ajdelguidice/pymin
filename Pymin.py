@@ -4227,7 +4227,7 @@ class SaveUtils:
         if data.get('boss') is None:
             data['boss'] = {'defeatedMinotaur': False, 'defeatedFreakyGirl': False, 'defeatedSuccubus': False}
         if data.get('knowSimpleAlchemy') is None:
-            data['knowSimpleAlchemy'] ={'knowLustDraft': False, 'knowRejuvPot': False, 'knowExpPreg': False, 'knowBallSwell': False, 'knowMaleEnhance': False}
+            data['knowSimpleAlchemy'] = {'knowLustDraft': False, 'knowRejuvPot': False, 'knowExpPreg': False, 'knowBallSwell': False, 'knowMaleEnhance': False}
         if data.get('knowAdvancedAlchemy') is None:
             data['knowAdvancedAlchemy'] = {'knowSLustDraft': False, 'knowSRejuvPot': False, 'knowSExpPreg': False, 'knowSBallSwell': False, 'knowGenSwap': False, 'knowMasoPot': False, 'knowBabyFree': False, 'knowPotPot': False, 'knowMilkSuppress': False}
         if data.get('knowComplexAlchemy') is None:
@@ -4757,7 +4757,7 @@ class PyminNWHLabel(PyminLabel):
     def update(self):
         if self.visible:
             nm = self._window.mult
-            self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
+            self.place(x=self._x * nm, y=self._y * nm, anchor=self._anchor)
 
     width = property(fset=itk._nullFunc, fget=itk._nullFunc)
     height = property(fset=itk._nullFunc, fget=itk._nullFunc)
@@ -6491,7 +6491,7 @@ class SaveEditor(PyminWindow):
         self._window = tkinter.Toplevel()
         self.window.title('Pymin: Save Editor (WIP)')
         self.window.geometry('500x400')
-        #self.window.resizable(False, False)
+        # self.window.resizable(False, False)
         self.window.transient(mainobject.main.window)
         self.window.bind('<Destroy>', self._close)
         self.window.bind('<KeyPress>', self.keyPress)
@@ -6499,7 +6499,7 @@ class SaveEditor(PyminWindow):
 
         # Header
         self.headerFrame = tkinter.Frame(self.window)
-        self.headerFrame.grid(row=0, column=0, padx=5, pady=5, sticky=tkinter.W+tkinter.E)
+        self.headerFrame.grid(row=0, column=0, padx=5, pady=5, sticky=tkinter.W + tkinter.E)
 
         self.loadButton = tkinter.Button(self.headerFrame, text='Load', font=MENU_FONT, command=self.loadFile)
         self.loadButton.grid(row=0, column=0, padx=(0, 2))
@@ -6510,14 +6510,14 @@ class SaveEditor(PyminWindow):
 
         # TODO: See if this frame can be removed now that grid is used
         self.filelabelframe = tkinter.Frame(self.headerFrame)
-        self.filelabelframe.grid(row=0, column=2, sticky=tkinter.W+tkinter.E)
+        self.filelabelframe.grid(row=0, column=2, sticky=tkinter.W + tkinter.E)
 
         self.filelabel = tkinter.Label(self.filelabelframe, font=MENU_FONT)
         self.filelabel.pack(fill=tkinter.BOTH, expand=True)
 
         # File contents
         self.container = tkinter.Frame(self.window, highlightthickness=1, highlightbackground='#000000')
-        self.container.grid(row=1, column=0, columnspan=3, padx=5, pady=(0, 5), sticky=tkinter.E+tkinter.W+tkinter.N+tkinter.S)
+        self.container.grid(row=1, column=0, columnspan=3, padx=5, pady=(0, 5), sticky=tkinter.E + tkinter.W + tkinter.N + tkinter.S)
 
         self.editorCanvas = tkinter.Canvas(self.container, width=470, height=370)
         self.editorCanvas.pack(side=tkinter.LEFT, fill=tkinter.BOTH, expand=True)
@@ -6702,7 +6702,7 @@ class DebugAffinityChange(PyminWindow):
         self.window.addWidget(PyminEntry, 'display', 'TypeEntry', x=70, y=30, width=65, height=23, font=TOOLTIP_FONT)
         self.window.addWidget(PyminLabel, 'display', 'AmountLabel', x=5, y=53, width=65, height=23, font=TOOLTIP_FONT, text='Amount:')
         self.window.addWidget(PyminEntry, 'display', 'AmountEntry', x=70, y=53, width=65, height=23, font=TOOLTIP_FONT)
-        self.window.addWidget(PyminButton, 'display', 'okButton', x=70+65, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.changeAffinity)
+        self.window.addWidget(PyminButton, 'display', 'okButton', x=135, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.changeAffinity)
         self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
@@ -6782,7 +6782,7 @@ class DebugGiveItem(PyminWindow):
         self.window.addWidget(PyminEntry, 'display', 'IDEntry', x=60, y=30, width=55, height=23, font=TOOLTIP_FONT)
         self.window.addWidget(PyminLabel, 'display', 'QuantityLabel', x=5, y=53, width=55, height=23, font=TOOLTIP_FONT, text='Quantity:')
         self.window.addWidget(PyminEntry, 'display', 'QuantityEntry', x=60, y=53, width=55, height=23, font=TOOLTIP_FONT)
-        self.window.addWidget(PyminButton, 'display', 'okButton', x=60+55, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.giveItem)
+        self.window.addWidget(PyminButton, 'display', 'okButton', x=115, y=53, width=30, height=23, font=TOOLTIP_FONT, text='OK', command=self.giveItem)
         self.window.addWidget(PyminNWHLabel, 'display', 'errlabel', x=75, y=76, anchor='n', font=TOOLTIP_FONT)
 
         self._isOpen = True
@@ -8546,9 +8546,9 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         self.window.addWidget(PyminHTMLScrolledText, 'display', 'textside', x=823, y=275, width=330, height=315, font=NORMAL_FONT, border=self.scrolledTextBorders, text='Test', cursor='arrow', wrap='word', background=self.backgroundColor, foreground=self.textColor, visible=False)
 
         self.window.addWidget(PyminButton, 'display', 'themebutton', x=823, y=595, width=60, height=30, font=NORMAL_FONT, text='Theme', command=self.option1Event, enabled=not mainobject.customThemeColor)
-        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size']-2), text='A', command=self.option2Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizedownbutton', x=906, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size'] - 2), text='A', command=self.option2Event)
         self.window.addWidget(PyminButton, 'display', 'textsizeresetbutton', x=941, y=595, width=30, height=30, font=NORMAL_FONT, text='A', command=self.option3Event)
-        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size']+2), text='A', command=self.option4Event)
+        self.window.addWidget(PyminButton, 'display', 'textsizeupbutton', x=976, y=595, width=30, height=30, font=(NORMAL_FONT['family'], NORMAL_FONT['size'] + 2), text='A', command=self.option4Event)
         self.window.addWidget(PyminButton, 'display', 'textboldbutton', x=1023, y=595, width=30, height=30, font=NORMAL_FONT, text='B', command=self.option5Event)
         self.window.addWidget(PyminButton, 'display', 'textcolorbutton', x=1067, y=595, width=30, height=30, font=NORMAL_FONT, text='C', command=self.option6Event, enabled=not mainobject.customFontColor)
         self.window.addWidget(PyminButton, 'display', 'themebutton7', x=1124, y=595, width=30, height=30, font=NORMAL_FONT, text='O', command=self.option7Event)
@@ -9623,7 +9623,7 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
             self.lust = self.minLust
             changes = 0
         self.lust += changes
-        #self.statDisplay()
+        # self.statDisplay()
 
     def doLustForcedMasturbate(self):
         '''
@@ -21957,14 +21957,14 @@ class PyminGame(PyminWindow):  # NiminFetishFantasyv0975o_fla
         chance = self.eventSelect("Desert")
 
         if chance == 1:
-            #!"sand witch"?
+            # NOTE: "sand witch"?
             self.outputMainText("You have encountered a sand witch!\n\n\n\nIt looks so tasty and full of ham, sitting on a plate on the sand in the middle of nowhere. You have no idea who could have possibly left it or if it's even worth tasting, considering who knows how long it has been sitting out in the sun like this...\n\nWill you eat it?", True)
             self.buttonConfirm()
 
             def doListen():
                 if (self.buttonChoice == 6):
                     chance = Utils.percent()
-                    #!It says "sandvich"
+                    # NOTE: It says "sandvich"
                     if (chance <= 15):
                         self.doMainText("You munch on the sandvich, enjoying its meaty goodness, letting it fill your stomach, so moist and delicious. However, an odd gurgling inside makes you worry...", True)
                         if self.boobTotal == 2:
