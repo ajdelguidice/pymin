@@ -2400,6 +2400,10 @@ class EnemyStatsItem(frozendict):
     def description(self) -> str:
         return self['description']
 
+    @property
+    def wikiCoin(self) -> str:
+        return self.get('wikiCoin', str(self.coin))
+
 
 # TODO: Descriptions
 ENEMY_STATS = GameStatsContainer('ENEMY', {
@@ -2514,7 +2518,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=25,
         item=Item.SM_POUCH1,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='0-10'
     ),
     Enemy.DRUNKEN_EQUAN: EnemyStatsItem(
         name="drunken equan",
@@ -2531,7 +2536,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         SexP=25,
         item=Item.SM_POUCH2,
         baby=Race.HORSE,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='0-10'
     ),
     Enemy.OCTOPUS_GIRL: EnemyStatsItem(
         name="octopus girl",
@@ -2564,7 +2570,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         SexP=30,
         item=Item.KINKY_CARR,
         baby=Race.RABBIT,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='0-10'
     ),
     Enemy.LITTLE_BIG_BUNNY_GIRL: EnemyStatsItem(
         name="little big bunny-girl",
@@ -2580,7 +2587,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=30,
         item=Item.KINKY_CARR,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='0-10'
     ),
     Enemy.FIERCE_NAGA: EnemyStatsItem(
         name="fierce naga",
@@ -2596,7 +2604,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 5),
         SexP=55,
         item=Item.EGGCELERATOR,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='0-20'
     ),
     Enemy.MINOTAUR: EnemyStatsItem(
         name="Minotaur",
@@ -2613,7 +2622,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         SexP=50,
         item=Item.CUM_JUG,
         baby=PregnancyType.MINOTAUR,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='5-30'
     ),
     Enemy.FREAKY_LITTLE_GIRL: EnemyStatsItem(
         name="freaky little girl",
@@ -2630,7 +2640,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         SexP=55,
         item=Item.SWEET_AND_SOUR,
         baby=PregnancyType.FREAKY_LITTLE_GIRL,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='5-30'
     ),
     Enemy.SUCCUBUS: EnemyStatsItem(
         name="succubus",
@@ -2646,7 +2657,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=60,
         item=Item.SUCC_DRAFT,
-        description='PLACEHOLDER'
+        description='PLACEHOLDER',
+        wikiCoin='5-30'
     )
 })
 
@@ -5506,11 +5518,9 @@ class WikiPages:
         return getattr(cls, page.topic, lambda p: None)(page.num)
 
     def stylePageHeader(text: str) -> str:
-        # TODO: Use this
         return f'<u>{text}</u>'
 
     def styleSectionHeader(text: str) -> str:
-        # TODO: Use this
         return f'<u>{text}</u>'
 
     def styleProperty(text: str) -> str:
@@ -5619,7 +5629,7 @@ class WikiPages:
         ItemItem = ITEM_STATS.get(ID)
 
         if ItemItem is None:
-            return f"WIKI ITEM PAGE ERROR {ID}"
+            return f'WIKI ITEM PAGE ERROR {ID}'
 
         with textObject() as contents:
             contents += WikiPages.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})')
@@ -5631,10 +5641,10 @@ class WikiPages:
                 tail = 0
 
                 def skinDesc(*args):
-                    return "[Skin Description]"
+                    return '[Skin Description]'
 
                 def legDesc(*args):
-                    return "[Leg Description]"
+                    return '[Leg Description]'
 
             contents += '\n\n'
             contents += WikiPages.styleSectionHeader('Description')
@@ -5762,7 +5772,7 @@ class WikiPages:
             if recipeItem.description != '':
                 contents += '\n\n'
                 contents += WikiPages.styleSectionHeader('Description')
-                contents += '\n{recipeItem.description}'
+                contents += f'\n{recipeItem.description}'
 
             contents += '\n\n'
             contents += WikiPages.styleSectionHeader('Required Ingredients:')
@@ -5876,27 +5886,8 @@ class WikiPages:
             contents += f': {enemyItem.gender}\n'
             contents += WikiPages.styleProperty('Preference')
             contents += f': {enemyItem.pref}\n'
-
-            if ID == Enemy.HORNY_FELIN:
-                coin = '0-10'
-            elif ID == Enemy.DRUNKEN_EQUAN:
-                coin = '0-10'
-            elif ID == Enemy.LITTLE_BIG_BUNNY_MAN:
-                coin = '0-10'
-            elif ID == Enemy.LITTLE_BIG_BUNNY_GIRL:
-                coin = '0-10'
-            elif ID == Enemy.FIERCE_NAGA:
-                coin = '0-20'
-            elif ID == Enemy.MINOTAUR:
-                coin = '5-30'
-            elif ID == Enemy.FREAKY_LITTLE_GIRL:
-                coin = '5-30'
-            elif ID == Enemy.SUCCUBUS:
-                coin = '5-30'
-            else:
-                coin = enemyItem.get('coin', 0)
             contents += WikiPages.styleProperty('Coin')
-            contents += f': {coin}\n'
+            contents += f': {enemyItem.wikiCoin}\n'
             contents += WikiPages.styleProperty('SexP')
             contents += f': {enemyItem.SexP}\n'
             contents += WikiPages.styleProperty('Item')
@@ -5964,7 +5955,7 @@ class WikiPages:
         # TODO: Links
         # TODO: Use enum
         if Num not in (1, 2, 3, 4, 6, 12):
-            return f"WIKI TOWN PAGE ERROR {Num}"
+            return f'WIKI TOWN PAGE ERROR {Num}'
 
         with textObject() as contents:
             contents += WikiPages.stylePageHeader(Grammar.zoneName(Num))
