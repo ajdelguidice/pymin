@@ -1,6 +1,43 @@
 v14
 Requires as3lib version 14
 
+This release has is mostly focused on clean up and better maintainability. There are now way less magic numbers.
+
+Removals:
+- Utils.boolToState
+- ButtonList.set
+- hideOverride in choiceListSelect
+- PyminGame.rndResult
+- Some workaround temporary variables
+- Most of the stat getter functions (ex: Items.name, Items.value). These are now handled by a modular system where each item and its stats are stored in a hash map. This applies to items, hairstyles, clothes, recipes, enemies, and shop IDs.
+- [venvscript] --as3libversion argument. This is now handled by the requirements.txt file.
+- PyminGame.hideSidePanel
+- PyminGame.showSidePanel
+- PyminGame.option7visible
+- PyminGame.hideAmount
+- PyminGame.clearTextAllButtons
+- PyminGame.choiceListBlanks
+- PyminGame.disableSelectedButtons
+- PyminGame.writeAmount
+- PyminGame.showAmount
+- PyminGame.buttonWrite
+- PyminGame.moveItemAmountShow
+- PyminGame.moveItemAmountHide
+- PyminGame.clothesChange
+- The hideDiscard argument of PyminGame.showButtons
+- PyminGame.newSLDialogVisible
+- PyminGame.showNewSaveLoadDialog
+- PyminGame.setCStats
+- PyminGame.setHPStat
+- PyminGame.setLustStat
+- PyminGame.setLevelStat
+- lcs argument of PyminGame.statDisplay
+- PyminGame.setSCStats
+- PyminGame.setDHStats
+- PyminGame.refreshMoveItem. Use PyminGame.updateMoveItem instead
+- PyminGame.showMoveItem. Use PyminGame.updateMoveItem instead
+- "u" hotkey when showSide is false
+
 requirements.txt:
 - Add to the repo
 - Add to all previous release posts (Hopefully resolving the dependency problem that this project has)
@@ -44,6 +81,12 @@ venvscript:
 - Extract Changelog from release archive as well
 - Use requirements.txt instead of hardcoding the requirements
 - Delete old ttk theme version before installing a new one to avoid errors
+- Refactor config loading and migration
+- Move checkExistsMakeDir to VenvRunner
+- Use the correct fallback for pyInstalledVersion in venvs not created with "uv venv"
+- Actually use the config variable cfgVersion
+- Move create, recreate, and updatePythonVersion into VenvRunner
+- Move commands to VenvRunner
 
 Nimin_Savefile_Converter:
 - Don't use try/except for tomllib import
@@ -52,8 +95,12 @@ Nimin_Savefile_Converter:
 - Port some changes from Pymin
 - Make some things global constants
 - Split CLI and GUI into separate classes
-- Use os.path instead of pathlib for most things
+- Use os.path instead of pathlib
 - Refactor the CLI
+- Theme more of the GUI components
+- Refactor argument parsing logic a little bit
+- Swap the order of arguments for the directory command to match the other commands
+- Add VALID_SAVE_FORMATS global constant
 
 pyminlib/html_parser:
 - Add HLinkSlot_Command to hold the information for link commands
@@ -63,9 +110,40 @@ pyminlib/html_parser:
 - Add HLinkSlot_Command.SUPPORTED_FORMATS to hold which formats the current version supports
 - Split tag reset into a separate function
 - Optimise image loading
+- Use a while loop instead of recursion in HTMLTextParser._remove_multi_space
 
 README:
 - Rewrite and reformat some stuff
+- Remove the "Notable Changes" section because it was massively out of date
+- Add an "Installation" section
+
+Wiki:
+- Clean up functions
+- Remove Items.Other menu
+- Refactor __init__ to not require a reference to an existing window
+- Use 'call_args://' for link command syntax instead
+- Dynamically create shop pages from <shop>.ID functions
+- Put page functions into a separate class
+- Simplify doPage
+- Properly handle dynamic item descriptions
+- Create pages for alchemy recipes
+- Put menus in WIKI_MENUS dict and refactor the menu system. It is now easier to maintain and way faster because it doesn't use a million if/else cases.
+- Add an indicator for submenus
+- Fix menu sometimes being horizontally scrolled
+- Move WIKI_MENUS out of PyminWiki
+- Dynamically create some parts of pages instead of writing out everything for every page. This massively decreases the burden on me to make these.
+- Add scrolledTextBorders support
+- Use changelog instead of creating a separate "Changes" page
+- Use frozendict for WIKI_MENUS
+- Add pages for hairstyles
+- Add a link to an item's recipe if it is craftable
+- Begin adding a configuration section
+- Remember the cursor position in menus when going to a previous menu
+- Add pages for configuration options
+- Rewrite and style the menu bar pages
+- Get a few WIKI_MENUS entries at runtime from their *_STATS dicts
+- Create and use header styling functions to make the styling more consistant
+- Generate race pages from RACE_STATS info
 
 Original game fixes:
 - Fix succubus raped condition never being used because the check for it used the wrong value
@@ -73,6 +151,11 @@ Original game fixes:
 - Fix higher alchemy levels not actually being more difficult. This also removes the need for the comefromalch workaround variable
 - Replaced the only instance of "eGen == 4" with "eGen == 0" because gender 4 does not exist. This seemed to be refering to gender 0 anyways.
 - Use the correct item ID function in doSalon instead of the one for the tailor shop
+- Fix displaying of special ability description in battle
+- Fix a mistake in one of the dye description functions
+- Fix moving a passive item between the bag and stash not reapplying the passive stat change. Player would end up loosing more and more stats the more the item was moved.
+- Fix non-existant ClothesID -2 being used instead of ClothesID -1 (This looks like a typo)
+- Fix "Balance" super perk using the modified stat values (base + modifer) instead of the base ones for calculation leading to wildly wrong results
 
 Switch to using an indent size of 4
 Fix many formatting issues
@@ -82,7 +165,6 @@ Bind generic keycode functions to every window
 Stop using floor division
 Use better image compression for embedded images
 Remove the need for repintorfloat around decGet calls
-Remove ButtonList.set
 Move versionNumber out of __init__
 Clean up key enabled/disabled stuff in hotKeys
 Guard against empty selection in nsldSetEntryFromListbox
@@ -94,7 +176,6 @@ Set as3lib debug properly
 Fix a bug with hideSidePanel
 Use as3lib.TOML instead of as3lib.config.TOML
 Separate all windows into their own classes
-Clean up wiki functions
 Move save file utilities into their own class
 Move directory utilities into their own class
 Refactor directory utilities
@@ -104,7 +185,6 @@ Rename PyminMain.mo to PyminMain.window
 Get rid of the startType variable
 Make hotkeysDisabled a set
 Refactor AboutWindow
-Remove Items.Other menu from the wiki
 Move widget position calculation functions into their own class
 Better error messages
 Make a bunch of functions static
@@ -117,7 +197,6 @@ Remove some extra handling for things that are only used once
 Split bag/stash button special handling into its own function
 Fix a bagPage resetting bug
 Split bag/stash button display logic out of the choiceList
-Remove hideOverride from choiceListSelect
 Use as3lib.Main instead of manually calling the main class
 Move most of the item related property getting functions into their own classes
 Move a bunch of utility functions into a separate class
@@ -126,20 +205,15 @@ Use comma instead of control for reset font size hotkey
 Create and use PlayerItemStorage class for bag/stash stuff
 Use as3lib.Vector.<int> with a fixed size for bag/stash arrays
 Move checkValidHex to Utils class and rename it to isValidHex
-Remove PyminMain.rndResult
 Use early returns in some places instead of giant else blocks
 Move key state handling stuff to a separate class
 Refactor keyPress/keyRelease for all windows
 Handle overrideShift in KeyStateStorage.shiftHeld instead of special casing everywhere
-Refactor PyminWiki.__init__ to not require a reference to an existing window
-Use 'call_args://' for link command syntax instead
 Check for tkhtmlview.html_parser.HLinkSlot_Command instead of callobject variable for custom parser check
-Remove some workaround temporary variables
 Split doStatsUpDownImages out of stats and statsMod
 Get rid of the suppressImgChange argument of doHP
 Get rid of buttonExecProxy by using getattr instead
-Remove the ability to use the "u" hotkey when showSide is false
-Create and use enums for GameState, Zone, Dungeon, Enemy, Gender, Race, Preference, Clothes, Hairstyle, Recipe, Item
+Create and use enums for GameState, Zone, Dungeon, Enemy, Gender, Race, Preference, Clothes, Hairstyle, Recipe, Item, PregnancyType, SpecialAbility, AlchemyLevel, DyeColor, SkinType, LegType, Shops
 Remove a part of statusTweaks
 Refactor doButtonDiscard
 Call detailedDebug on keyUp in PyminMain
@@ -155,16 +229,8 @@ Rename PlayerItemStorage to PlayerItemContainer
 Move toggleTheme and toggleColor to PyminMain
 Add a bunch of type annotations
 Split Utils.getRegionName out of PyminGame.regionChange
-Generate most wiki pages from <shop> functions
-Create <Items>.fullNAme functions for the wiki
-Put wiki page functions into a separate class
-Simplify PyminWiki.doPage
-Handle dynamic item descriptions in the wiki
+Create <Items>.fullName functions for the wiki
 Create and use PyminMain.isDebugger property
-Create wiki pages for alchemy recipes
-Refactor the wiki menu system to be easier to maintain. It is also way faster because it doesn't have to go through a million if/else cases every time the menu changes.
-Add an indicator for wiki submenus
-Fix wiki menu sometimes being horizontally scrolled
 Make SaveEditor loading functional
 Add partial file saving support in SaveEditor
 Move some functions to the enum classes
@@ -173,24 +239,128 @@ Put enemy stuff into its own class
 Make enemy stats a dict instead of using separate functions for every one
 Separate canMakeAlchemy out of makeAlchemy to get rid of an extra variable
 Move hairDesc out of the game class
-Move WIKI_MENUS out of PyminWiki
-Make stats for clothes, enemies, hairstyles, recipes, items more modular and easier to manage. This also has the side effect of speeding up lookups because it uses a hash map instead of if/else statements.
-Dynamically create some parts of wiki pages instead of writing out everything for every page. This massively decreases the burden on me to make these.
-Add scrolledTextBorders support to the wiki
+Make stats for clothes, enemies, hairstyles, recipes, items more modular and easier to manage. This also has the side effect of speeding up lookups because it uses a hash map instead of if/else chains.
 Use ITEM_STATS to check for item validity instead of a separate like in DebugGiveItem
 Comment out a "!= 0" check in the salon because it doesn't make sense and causes the "None" option to not be clickable.
 Make a custom combobox class for SaveEditor because the default ttk one is always bound to the scrollwheel which I don't want
 Remove the extra delete command in toggleNSLDSortOrder
-Use changelog instead of creating a separate "Changes" page in the wiki
 Fix PyminButton theme causing an error if clicked on the border
 Use parseInt instead of try/except in DebugAffinityChange.changeAffinity
 Move handling of customFontColor and customThemeColor to PyminMain
 Add enabled property to PyminButton instead of using tkinter state values directly
-Remove Utils.boolToState
+Remove ext variable from SE_File
+Move all functions out of the enums
+Better handle missing IDs in the new stats containers
+Trim down the listFiles functions a little bit
+Move special ability stats to a dict
+Fix a mistake in load_fixupData
+Rename dictSave to save_fixupData
+Use grid for SaveEditor window layout instead of place.
+Use tkinter.Canvas for the dropdown indicator in SE_Combobox instead of tkinter.Frame
+Get rid of the Calc functions
+Add an id constant for unarmed weapon
+Refactor preference loader to be less janky
+Only save preferences when they actually change
+Don't initialise certain variables in PyminMain because they get initialised anyways in loadPreferences
+Create and use PlayerPregnancyContainer to remove a bunch of excess multiplication and division when modifying pregArray. This also names the values so they are easier to modify.
+Add dyeColor to ITEM_STATS for dyes
+Add DYE_COLOR_NAMES dict so the dye color names don't have to be repeated in multiple functions.
+Move apothLearn to RECIPE_STATS entries
+Format the *_STATS dicts better
+Refactor shops to use *_STATS dicts
+Fix the != 0 check in doSalon by using -1 for fallback value instead (0 is a valid hairstyle)
+Refactor some stuff to remove most of the fallback *_STATS entries
+Make use of BAG_BUTTON_MAP in more places
+Split out and generalise some of the move item stuff
+Add alias properties for all gui components in PyminGame. This will help port to as3lib.flash/as3lib.fl components later once they are implemented.
+Add a visible property to all gui components in PyminGame. This removes a lot of extra handling, makes uasge a lot easier, and makes the ui more responsive and less flickery.
+Remove PyminMain.finishedLoading
+Add constant DEFAULT_SAVE_LOCATION
+Remove extra handling for PyminMain.originalNewGameButtonSize. It was only needed because of the lack of a visible property
+Refactor PyminGame.bsShowButtons. It is now much faster
+Handle updating of showSide in PyminMain.
+Remove the loops in PyminGame.bc and PyminGame.hideAmountAll
+Remove a loop from PyminGame.bagDisableEmpty
+Refactor PyminGame.doButtonChoices to remove a loop, all list operations, and a few attribute lookups
+Use button text property directly instead of PyminMain.buttonWrite
+Remove extra variable initialisations in PyminMain.__init__
+Remove the if statement in PyminGame.showPage
+Disable empty slots in new stash when not moving an item
+Refactor PyminGame.choiceListButtons
+Remove an if statement in PyminGame.choiceListSelect
+Split bagSelect and stashSelect out of PyminGame.choiceListSelect to remove a few of if statements
+Use the Race enum in all calls to PyminGame.aff
+Add knowledgeVariable to RECIPE_STATS entries
+Use knowledgeVariable instead of a lambda for recipe.learn
+Add knowsRecipe function to RECIPE_STATS entries
+Move isBottomOpen to CLOTHES_STATS entries
+Add a missing PregnancyType in a doMultiImpregnate call in doDairyFarm
+Move most of PyminGame.pullUD to CLOTHES_STATS
+Remove the argument to PyminGame.isBottomOpen because it is always the same
+Use choicePage to keep track of page number in doSpecialAbility
+Fix flipped page number change conditions in doSpecialAbility
+Separate display stuff from doSpecialAbility into displaySpecialAbility to remove the argument of doSpecialAbility
+Fix page label not disappearing after using a special ability
+Clear special ability description text before using a special ability
+Create and use Utils.getChoiceListIndex and REVERSE_RANGE9_BUTTON_MAP to help with choicelist stuff
+Use _choiceListSelect and choiceListResult in displaySpecialAbility to remove more custom stuff
+Remove BAG_BUTTON_MAP in favour of Utils.getChoiceListIndex
+Refactor the big side panel to remove a bunch of repeated code
+Move isMagicItem to ITEM_STATS entries
+Remove the explicit useHidesPage data from ITEM_STATS entries because other data can be used to get it instead
+Add useAction property to ITEM_STATS entry to allow better control over itemUse functionality
+Use ItemStatsItem.useAction instead of custom properties
+Make use of the DyeColor enum in ITEM_STATS entries
+Make ClothesSlot enum a Flag class and remove ClothesSlot.EITHER
+Refactor TS_ANY doItemUse to not need its own extra functions
+Handle dyeColor errors better
+Early return in PyminGame.legChange if there is nothing to do
+Refactor PyminGame.legChange, removing a bunch of unnecessary checks and making it much more readable
+Create and use PyminGame.baseMilkCapacity
+Simplify PyminGame.milkAmount
+Remove some excess error handling in PyminGame.milkAmount
+Remove some unnecessary if statements in PyminGame.lactChange
+Clean up some of the scrolledListbox stuff
+Clean up nsld stuff a little bit
+Use widget property abstractions for all widows
+Don't use doButtonChoices where not needed
+Use hash maps for EAR_DESCRIPTIONS and FACE_DESCRIPTIONS
+Implement saving in SaveEditor
+Make SE_Combobox dropdown close better
+Theme SE_Combobox indicator
+Add CONFIG_DOCS to hold information about the config values
+Update femmieMaleReplacement combobox values when femmeboyToFemboy changes in OptionsWindow
+Use CONFIG_DOCS for OptionsWindow tooltips, option names, and option widths
+Properly wrap tooltip text at 80 characters instead of inserting newlines manually
+Rewrite some of ToolTip
+Do a pass with a static type checker
+Write better descriptions for some entries of CONFIG_DOCS
+Colour messageBox text on success and failure in SaveConverter
+Add implementationIncomplete and backwardsIncompatible properties to ConfigDocsItem
+Split tooltip from description and add more compatibility information to ConfigDocsItem
+Use properties for some stat values to update ui easier
+Split PyminGame.doStatsUpDownImages into four separate functions
+Make font global constants
+Add tkinter Font object support to most custom widgets
+Remove all uses of as3lib.interface_tk.ComboEntryBox
+Do debug affinity change in its window instead of having a function in PyminGame for it
+Move hairLength stuff to Grammar
+Clean up some moveItem stuff
+Remove a bunch of extra handling for item moving stuff by doing it in doBag instead
+Clean up button event handling
+Make keyCode disabling stuff handled per window
+Make KeyState.keyPress and KeyState.keyRelease take a keyCode instead of an Event
+Rearrange a bunch of stuff to make more sense
+Store some data for shops in a dict
+Handle recipe knowledge in doApothecary to remove a bunch of special casing. This also means that knowledge no longer has to be passed to apothecary to get its IDs
+Add RACE_STATS to make wiki page generation easier
 
 
 v13
 Requires as3lib version 13
+
+Removals:
+- debugUseItemWindow
 
 venvscript:
 - Fix htmlparser download
@@ -217,9 +387,10 @@ pyminlib/html_parser:
 pyminlib/imagetobytes:
 - Rewrite the entire thing
 
+Wiki:
+- Use dataclass for wikipreviouspage because it is faster
+
 Fix option window colour chage feature
-Remove debugUseItemWindow
-Use dataclass for wikipreviouspage because it is faster
 Fix custom colour loading from old xml config file
 Use clearEmptySlot function in checkZero
 Flip nodjp variable in doReturn and doGeneral. It is now named djp
@@ -237,6 +408,53 @@ v12
 Requires as3lib version 12
 
 This release focuses quite a bit on clean up and optimisations but still adds a lot of features. I have gotten rid of parts of the version number because I never plan to change them.
+
+Removals:
+- checkExtension
+- toNimReturn
+- toNim
+- toSOLReturn
+- toSOL
+- toXMLReturn
+- toXMLReturnNIM
+- toXML
+- gametweaksToggleAll
+- gametweaksCheckIfAllIsValue
+- bagDiscard variables
+- lustArray (unused)
+- most match/case statements
+- pregTempBool (unused)
+- debugNoStart because it no longer functions properly.
+- global temp variables i and pregTempInt
+- the noClear arguement of stats and statsMod
+- the noclear arguement of doStash
+- the bc arguement of showButtons
+- bagSlotAdd
+- bagSlotRemove
+- stashSlotAdd
+- stashSlotRemove
+- clearTextOneButton
+- clearTextSelectedButtons
+- enableOneButton
+- enableSelectedButtons
+- disableAllButtons
+- PageShow
+- pageTextChange
+- pageTextClear
+- initSidePanel
+- moveItemChangeItem
+- moveItemClear
+- moveItemAmountChange
+- moveItemAmountClear
+- inv
+- randChooseFromArray and use the rndArray for the stuff that used it
+- the right click menu because it wasn't really used for anything
+- initinterface variable because currentState can be used instead
+- all of the saveInvalid stuff because loadPreferences already does that
+- crfont
+- canLoseMoveLocation
+- solString
+- originalButtonColors option. Too hard to implement with the new widget
 
 venvscript:
 - Make --help not get eaten when run command is used
@@ -311,12 +529,22 @@ venvscript:
 - Fix fallback config location
 - Make some command not run if no venv if present
 
+Wiki:
+- Improve the look of the hotkeys page
+- Use isinstance instead of type in doWikiPage
+- Remove _wikiclose because _wikidestroy does the same thing
+- Refactor the menu logic
+- Update the "File->Options" page
+- Change some names
+- Add new menu bar stuff
+- Add some item information
+- Make "Debug Items" entry always appear
+
 Original game fixes:
 - Make hotkeys work when shift is held and not in bag
 - Use "if ID == self.weapon" instead of check for each one in passiveItemRemove
 - Fix firstExplore being reset every time you reload the game
 
-Remove unused checkExtension function
 Remove the unnecessary checks in change(Background/Text)Color that checked whether each item was already that color
 Use about window open variable instead of try/except in change(Background/Text)Color
 Remove the updateText call in updateTheme because it isn't needed
@@ -342,11 +570,8 @@ Switch to TOML for preference file
 Move toggles for new save/load dialog and new stash to the interface page
 Move options window toggles to their own variables instead of indexing a list
 Refactor old preference file loading
-Rewrite the save/load system. Saving and loading is now way faster.
-- Remove functions toNimReturn, toNim, toSOLReturn, toSOL, toXMLReturn, toXMLReturnNIM, and toXML
-- Add functions returnSOL, saveNIM, saveSOL, saveXML, loadSOL, and loadXML
+Rewrite the save/load system. Saving and loading is now way faster. Now use functions returnSOL, saveNIM, saveSOL, saveXML, loadSOL, and loadXML
 Use startswith in isValidHex
-Remove unused functions gametweaksToggleAll and gametweaksCheckIfAllIsValue
 Fix a bug saveGo that made sol file text not display correctly.
 Add the original game's load fallbacks in sol/nim files. These look like they were for loading older save files but I do not have any of those so I can not test this.
 Get rid of a couple of unnecessary functions
@@ -354,7 +579,6 @@ Fix about window text colour
 When "Grammar Fixes" is active, make sheath size never display as zero
 When "Grammar Fixes" is active, fix cock pluralisation in appearanceGo
 Make moveTo{Bag/Stash} not require you to hold shift
-Remove bagDiscard variables
 Fix item swapping in moveTo{Bag/Stash}
 Rewrite most of the tooltips in options window
 Mark settings that make save files incompatible with the original game in their tooltips
@@ -365,17 +589,14 @@ Rework hotKeys function
 Add helpToWiki interface toggle
 Add type gaurds to loading functions
 Remove the "while True" loops
-Remove the unused lustArray variable
 Make bag able to swap items when you aren't holding shift
 Use set instead of lists/tuples in more places because they are faster
 Modify item 529 (toggled with miscGameTweaks) to make some options mutually exclusive because they don't make sense together
-Remove most match/case statements
 Re-raise errors in save/load file functions instead of eating them
 When respectShowBalls is active, add a case for showballs == False in doForest senario 4
 Remove the extra hideDiscard call in doReturn
 Reimplement buttonShiftOverride
 Remove most "==" checks for booleans
-Remove unused pregTempBool variable
 Use "walrus" operator in key_press
 Set fontBold to its inverse instead of using an if statement in toggleBold
 Add saveTOML and loadTOML functions to support TOML save files
@@ -391,7 +612,6 @@ Clean up comments
 Optimise some of the functions that check IDs
 Use if instead of elif in most cases where the value is returned in each one
 Fix page label flickering in doSell
-Improve the look of the wiki hotkeys page and use isinstance instead of type in doWikiPage
 Make the toggleside hotkey only work when the button does.
 Get rid of an extra frame in the side panel
 Change errors for save loader and make doLoad errors more specific
@@ -402,9 +622,6 @@ Minor optimisation for cumAmount
 Add a close hotkey (ctrl+alt+shift+q)
 Add variable ctrlHeld
 Create hotKeysGeneric function and move the shift, alt, and ctrl stuff to it.
-Remove _wikiclose because _wikidestroy does the same thing
-Remove debugNoStart because it no longer functions properly.
-Remove global temp variables i and pregTempInt
 Mostly implement digifeet game tweak
 When correctBeastRaceFeet is active, remove horseAffinity and cowAffinity from bipedal array in affinityChange
 Move the array stuff inside of the lock checks in affinityChange
@@ -413,8 +630,6 @@ Fix typo in saveXML that broke saving
 Make a custom TOML writer because tomli-w sucks at formatting
 Add in quite a few comments. These are from an older(?) version of the game (https://github.com/XaderaDiddle/Nimin). Some of this is cut content, some of it is just general commenting.
 In eventSelect, use 1 instead of "x" for the values in the tempArray and remove the == part because those are no longer needed
-Refactor the wiki menu logic
-Update the "File->Options" page in the wiki
 Switch to a text display system similar to the original game
 - Switch back to using outputMainText
 - Use as3lib.helpers.textObject for the storage of main and side text (this is a wrapper around io.StringIO)
@@ -426,20 +641,15 @@ Switch to a text display system similar to the original game
 Removed a lot of unnecessary variable declarations
 Use dictionaries instead of lists for doButtonChoices
 Combine hidePageOverride and hideAmountOverride arguements in choiceListSelect
-Remove the noClear arguement from stats and statsMod
 Change the nolsc argeuement of statDisplay to lsc. This flips the value
 Rename getdh to getdhXML
 Reorder the arguements of doBag
-Remove the noclear arguement of doStash
 Change the cantsell argeuement of dosell to cansell. This flips the value
-Remove the bc arguement of showButtons
-Remove bagSlotAdd, bahSlotRemove, stashSlotAdd, stashSlotRemove, clearTextOneButton, clearTextSelectedButtons, enableOneButton, enableSelectedButtons, disableAllButtons, PageShow, pageTextChange, pageTextClear, initSidePanel, moveItemChangeItem, moveItemClear, moveItemAmountChange, and moveItemAmountClear
 Rename option7Text to swapOption7
 Move toml writer to as3lib
 Use the as3lib version of isValidDirectory instead of implementing a copy
 Removed the miniamf.AMF3 import
 Changed self.tempInterfaceToggles to a tuple since it is never modified
-Remove inv function
 Remove buttonlist from showButtonsBag since all buttons should always be visible. This speeds it up considerably
 Change buttonConfirm to use booleans instead of ints for its arguements
 Use pathlib.Path.suffix for doSave and doLoad
@@ -461,30 +671,21 @@ Remove the remains of the savefilesort button
 Move all of the debug menu items to the main window
 Centre the debug affinity window's title text
 Use as3lib.config.TOML for TOML reading as well
-Remove randChooseFromArray and use the rndArray for the stuff that used it
 Split showNSLDBlinder
 Fix nsld sort button flicker
 Use variable bMap instead of doing 'i+1+i//3'
 Don't use as3.setDataDirectory because it is now automatically set
 Fix an issue where loading saves from before I switched single number version could change the version number
 Optimise a thing to do with the preg array
-Remove the right click menu because it wasn't really used for anything
-Remove initinterface variable because currentState can be used instead
-Remove all of the saveInvalid stuff because loadPreferences already does that
-Remove crfont variable
 Exclude new stash stuff from masturbate and battle
 Only check if key can be pressed once for sideEvents
-Change some names and add new menu bar stuff to the wiki
 Move help menu to the end of the menu bar
-Add some item information to the wiki
-Remove canLoseMoveLocation
 Remove unecessary uses of doEnd
 Rename self.str_ back to self.str
 Clean up the stuff in __init__
 Make all variables that are supposed to be floats start out that way
 Remove all calls to repintorfloat in doSave because dictSave already does that
 Make udderPlay and nipplePlay ints instead of floats
-Remove solString
 Add the ability to load the original game's preference file
 Remove the stuff to update the side panel in loadPreferences because it is never called when self.currentState != 0
 Remove all of the stuff that isn't needed in frame1
@@ -495,7 +696,6 @@ Use the visible variables instead of try/except for non-buttons in change{Back/F
 Use interface_tk.window.configureChildren for change{Back/Fore}groundColor
 Fix the options window apply button colours
 Make a custom widget for buttons that looks more like the original game
-Remove originalButtonColors because it would be to hard to implement with the new widget
 Add a variable to disable specific hotkeys
 Make nsld file list and entry box easier to read by not changing their colour
 Fix error condition when using file picker in doLoad/doSave
@@ -525,7 +725,6 @@ Fix about window styling and make a separate class to manage it
 Make PyminButton look more like the original game
 Stop using getChildAttributes
 Make a PyminLabel widget for item amount labels
-Make "Debug Items" entry in the wiki always appear
 
 
 v1.0.11
@@ -545,6 +744,8 @@ venvscript:
 - Implement migrateConfig when the new one already exists
 - Unload config files when done
 - Add another gaurd to the venv delete function
+- Fixed posix version of the is root check
+- Removed unnecessary imports
 
 pyminlib/html_parser:
 - Made get_existing_font actually work
@@ -552,6 +753,14 @@ pyminlib/html_parser:
 - Directly return result in ListTag._index_to_str and HTMLTextParser_remove_multi_spaces
 - Directly use offset in the table tag in HTMLTextParser.handle_stattag
 - Directly use index in HTMLTextParser.handle_endtag
+
+Wiki:
+- Move "Menu Bar" item to the "Basics" menu and made it a menu
+- Update the "Menu Bar" item descriptions
+- Add more stuff
+- Update the changes and hotkeys page
+- Remove extra newlines where they aren't needed
+- Add fetish tags to the pages for the named npcs
 
 Original game fixes:
 - Fixed tail grammar in appearanceGo
@@ -571,8 +780,6 @@ Made entire game use pathlib instead of the assorted jank I was using
 Fixed button text when showing/hiding the new save/load dialog
 Fixed movetobag button being stuck on in stash
 General repositor cleanup
-Moved "Menu Bar" item in wiki to the "Basics" menu and made it a menu
-Updated the "Menu Bar" item descriptions in the wiki
 Minotaur is now fightable again after the first defeat
 Changed pop to get by list index in affinityChange because it does the same thing but doesn't modify the arrays
 Made the save file system more robust. It should now be impossible for the game to save "None" to a file and still say it succeeded.
@@ -586,12 +793,9 @@ Combined redundant checks for self.knowMaleEnhance in doSoftlik senario 2
 Created function randChooseFromArray to replace some of the game's while loop bs
 Made doForest senario 4 use randChooseFromArray
 Switched to secrets.choice for implementation of randChooseFromArray
-Added more to the wiki
 Replaced group with transient in most of the popup windows since it does a better job. Not sure if I will do the wiki since transient makes the window always on top.
 Made nsld not disable return button when comming from the title screen.
 Fixed a mistake that I made in doGetRaped enemy 202
-Fixed posix version of the is root check in the venvscript
-Removed unnecessary imports in the venvscript
 Made statustweaks (gametweak) work with super perk "Balance"
 Renamed the variables in the nim file functions to be what they were in the original game since they make more sense
 Removed the extra sol object creation in the nim file functionss
@@ -703,7 +907,6 @@ Discard button in moveTo(Bag/Stash) no longer place items in a slot
 Removed "display" item from lists in changeTextColor
 Removed a useless variable declaration in eventSelect
 Use isinstance alongside existing for solString
-Update the changes and hotkeys page, remove extra newlines where they aren't needed, and add fetish tags to the pages for the named npcs in the wiki
 Use i[0] instead of i[:1] in listFilesInDir
 Optimize solGetFileName
 Use sugar syntax and tuples instead of as3lib.toplevel.Array for tempArray in choiceListButtons
@@ -736,6 +939,15 @@ Changed some of the tooltips in the options window to better reflect functionali
 
 v1.0.10
 Requires as3lib version 0.0.10
+
+Wiki:
+- Menu now starts with the first item selected. You shouldn't need to move the cursor to prevent errors anymore
+- Key bindings have been changed to make more sense
+- Add both wasd and numpad navigation
+- Made the enter key always work
+- Menu options are now added all at once instead of one at a time
+- Page links now work properly. This does require a custom html parser for tkhtmlview which is included in this repo.
+- Adding links to many pages
 
 Original game fixes:
 - Fixed double button press after using items 204 and 205
@@ -782,12 +994,6 @@ Added a way to change the sort order of the new save/load dialog
 Made discard button change color with the rest of the scene.
 Added numpad keybindings for most of the features I added to the main window.
 Fixed a grammar mistake in the gametweaks menu
-Wiki window now starts with the first item selected. You shouldn't need to move the cursor to prevent errors anymore
-Wiki keybindings have been changed to make more sense
-Added both wasd and numpad navigation to the wiki
-Made the enter key always work in the wiki
-Wiki menu options are now added all at once instead of one at a time
-Page links in the wiki now work properly. This does require a custom html parser for tkhtmlview which is included in this repo.
 Updated the venv setup script to automatically install my custom html parser for tkhtmlview
 Fixed a bug in the normal save dialog that caused sol files to not show up unless solonlymode was enabled
 Remove typing.Union import and replace Unions with "x | y" syntax. This project requires python 3.10 anyways so why not use it.
@@ -796,7 +1002,6 @@ Added some stuff to the intro screen.
 Added the option to use uv instead of pip in the venv script.
 venvscript now prints the help message when there aren't enough arguements.
 Made succubusLeavesOne always work when enabled.
-Started adding links into the wiki.
 Fixed quit from menu bar
 Added takeNoDamage to debug tweaks
 Made use of isBottomOpen in places that need it but only if it is toggled on in the game tweaks menu.
@@ -865,6 +1070,9 @@ Removed redundant portions of the if/else statements in boobDesc, udderDesc, tea
 v1.0.9
 Requires as3lib version 0.0.9
 
+Wiki:
+- Changed the key to open the wiki to Tilde/Grave (`/~). This is to stay consistent with the rest of the game's hotkeys (It was designed to be used one handed, which makes a lot of sense considering the type of game this is)
+
 Original game fixes:
 - Fixed item amounts not going away if gainItem is called in the bag
 - Fixed an issue with boobDesc where some values weren't accounted for.
@@ -929,7 +1137,6 @@ Changed the variable "_str_" to "str_" because "_" before an object means someth
 Added a popup to inform the user when loadPreferences fails and savelocation is invalid. I only included savelocation here because it is the only one that can really fuck up the game and possibly even your system. You should not see this unless loadPreferences fails to correct it.
 Added doMultiImpregnate for times when doImpregnate is called multiple times in a row
 Added a way to suppress the messages in doImpregnate and made doMultiImpregnate only able to show them once. (You should now only see the cock snake message once per event)
-Changed the key to open the wiki to Tilde/Grave (`/~). This is to stay consistent with the rest of the game's hotkeys (It was designed to be used one handed, which makes a lot of sense considering the type of game this is)
 Made sure every instance of lactChange displayed properly.
 In order to get enemyAttack to function properly, I had to make some modifications to doPassOut and doHP. If something doesn't look right, please let me know, I might have to revert the changes because it doesn't work.
 Created a function called isBottomOpen which returns true if the clothes you are wearing on your bottom are open enough.
@@ -953,11 +1160,14 @@ Made files save in the right place on Windows.
 v1.0.8 
 Requires as3lib version 0.0.8
 
+Wiki:
+- Use my custom interface framework (it is now scalable)
+- Add a lot more menu items
+
 Changed sideEvent, hotkeys, getThemeColor, toggleColor, updateSide, choiceListButtons, choiceListSelect, regionChange, appearanceGo, saveGo, doSave, doBag, doItemUse, doProstitute, doVagMasturbate, makeAlchemy, doLevelUP, doSoftlik, doForest, doJungle, doPlains, doSavanna, doDesert, doBeach, doLake, doValley, doOldCaveDescent, knotholeUpstairs, weaponAttack, specialAbilityName, specialAbilityDescription, specialAbilityUse, doEntice, specialRapeWin, specialKOWin, specialKOLose, doeLust, enemyAttack, doStatus, aff, doBirth, legWhere, legPlural, milkAmount, buttonWrite, disableOneButton, writeAmount, viewAmount to use match-case (it is way faster, especially with huge statements, it also looks nicer. Note: I avoid saying it looks "cleaner" because I think the concept of clean code is dumb, I'll code however the fuck I want)
 Changed some of the checks for buttonChoice to use match-case
 Optimized doGeneral, doBag, doDiscard, doItemUse, doDayCare, doProstitute, doSleep, simpleAlchemy, complexAlchemy, advancedAlchemy, doLevelUP, doSoftlik, doPlains, doSavanna, doDesert, doValley, knotholeMain, knotholeUpstairs, doBattle, doEntice, doRape, doeLust, doStatus cockChange, cockLoss, vagChange, vagBellyChange, legChange, doBirth to use outputMainText less
 Changed some of the save and load dialogue
-Moved wiki over to my custom interface framework (it is now scalable)
 Added option for doWeight to return text instead
 Optimized toxml, checkMagicItem
 Fixed toxml (I forgot the "self" parameter)
@@ -988,7 +1198,6 @@ Added a way to discard items without closing the bag (while moving an item, hold
 Added a shift override to fix things in the bag.
     - Confirmation dialog for discarding an item (before this, if you hold shift it moved the item instead of selecting a choice).
     - (possibly) doItemUse
-Finished the menus in the wiki
 Removed unnessesary space in doCockMasturbate
 Debug window now respects colour choice
 Fixed the xml definition tag in the save files and preferences
