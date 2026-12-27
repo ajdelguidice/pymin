@@ -1847,13 +1847,16 @@ CLOTHES_STATS = GameStatsContainer('CLOTHES', {
         slot=ClothesSlot.TOP | ClothesSlot.BOTTOM,
         isBottomOpen=True,
         pullUDTop="open",
-        pullUDBottom="open"
+        pullUDBottom="open",
+        # TODO
+        description="PLACEHOLDER"
     ),
     Clothes.INVISIBLE_UNDERWEAR: ClothesStatsItem(
         name="Invisible Underwear",
         slot=ClothesSlot.TOP | ClothesSlot.BOTTOM,
         pullUDTop="up",
-        pullUDBottom="down"
+        pullUDBottom="down",
+        description="An unobtainable test item."
     ),
     Clothes.SHIRT: ClothesStatsItem(
         name="Shirt",
@@ -2393,7 +2396,12 @@ class EnemyStatsItem(frozendict):
     def item(self) -> int:
         return self['item']
 
+    @property
+    def description(self) -> str:
+        return self['description']
 
+
+# TODO: Descriptions
 ENEMY_STATS = GameStatsContainer('ENEMY', {
     Enemy.NONE: EnemyStatsItem(
         name="none",
@@ -2408,7 +2416,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANDRO,
         coin=0,
         SexP=0,
-        item=0
+        item=0,
+        description='None'
     ),
     Enemy.TEST_ENEMY: EnemyStatsItem(
         name="test enemy",
@@ -2423,7 +2432,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=1,
         SexP=1,
-        item=Item.TEST_ITEM
+        item=Item.TEST_ITEM,
+        description='This enemy is a test enemy and is not encounterable by the player. Most of the stuff about this enemy is fragmented left overs.'
     ),
     Enemy.COCK_SNAKE: EnemyStatsItem(
         name="cock-snake",
@@ -2438,7 +2448,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=0,
         SexP=15,
-        item=Item.CO_SNAK_VEN
+        item=Item.CO_SNAK_VEN,
+        description='PLACEHOLDER'
     ),
     Enemy.DESICCATING_DUST_DEVIL: EnemyStatsItem(
         name="desiccating dust devil",
@@ -2453,7 +2464,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANDRO,
         coin=0,
         SexP=10,
-        item=Item.DESI_SAND
+        item=Item.DESI_SAND,
+        description='PLACEHOLDER'
     ),
     Enemy.LONE_WOLF: EnemyStatsItem(
         name="lone male wolf",
@@ -2469,7 +2481,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=0,
         SexP=20,
         item=Item.WOLF_FUR,
-        baby=PregnancyType.WOLF_PUP
+        baby=PregnancyType.WOLF_PUP,
+        description='PLACEHOLDER'
     ),
     Enemy.GAY_WOLF: EnemyStatsItem(
         name="gay wolf",
@@ -2484,7 +2497,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.MALE,
         coin=0,
         SexP=20,
-        item=Item.WOLF_FUR
+        item=Item.WOLF_FUR,
+        description='PLACEHOLDER'
     ),
     Enemy.HORNY_FELIN: EnemyStatsItem(
         name="felin in heat",
@@ -2499,7 +2513,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=25,
-        item=Item.SM_POUCH1
+        item=Item.SM_POUCH1,
+        description='PLACEHOLDER'
     ),
     Enemy.DRUNKEN_EQUAN: EnemyStatsItem(
         name="drunken equan",
@@ -2515,7 +2530,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=25,
         item=Item.SM_POUCH2,
-        baby=Race.HORSE
+        baby=Race.HORSE,
+        description='PLACEHOLDER'
     ),
     Enemy.OCTOPUS_GIRL: EnemyStatsItem(
         name="octopus girl",
@@ -2530,7 +2546,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=0,
         SexP=50,
-        item=Item.PINK_INK
+        item=Item.PINK_INK,
+        description='PLACEHOLDER'
     ),
     Enemy.LITTLE_BIG_BUNNY_MAN: EnemyStatsItem(
         name="little big bunny-man",
@@ -2546,7 +2563,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=30,
         item=Item.KINKY_CARR,
-        baby=Race.RABBIT
+        baby=Race.RABBIT,
+        description='PLACEHOLDER'
     ),
     Enemy.LITTLE_BIG_BUNNY_GIRL: EnemyStatsItem(
         name="little big bunny-girl",
@@ -2561,7 +2579,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=lambda: Math.floor(Utils.percent() / 10),
         SexP=30,
-        item=Item.KINKY_CARR
+        item=Item.KINKY_CARR,
+        description='PLACEHOLDER'
     ),
     Enemy.FIERCE_NAGA: EnemyStatsItem(
         name="fierce naga",
@@ -2576,7 +2595,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=lambda: Math.floor(Utils.percent() / 5),
         SexP=55,
-        item=Item.EGGCELERATOR
+        item=Item.EGGCELERATOR,
+        description='PLACEHOLDER'
     ),
     Enemy.MINOTAUR: EnemyStatsItem(
         name="Minotaur",
@@ -2592,7 +2612,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=50,
         item=Item.CUM_JUG,
-        baby=PregnancyType.MINOTAUR
+        baby=PregnancyType.MINOTAUR,
+        description='PLACEHOLDER'
     ),
     Enemy.FREAKY_LITTLE_GIRL: EnemyStatsItem(
         name="freaky little girl",
@@ -2608,7 +2629,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=55,
         item=Item.SWEET_AND_SOUR,
-        baby=PregnancyType.FREAKY_LITTLE_GIRL
+        baby=PregnancyType.FREAKY_LITTLE_GIRL,
+        description='PLACEHOLDER'
     ),
     Enemy.SUCCUBUS: EnemyStatsItem(
         name="succubus",
@@ -2623,7 +2645,8 @@ ENEMY_STATS = GameStatsContainer('ENEMY', {
         pref=Preference.ANY,
         coin=lambda: Math.floor(Utils.percent() / 4 + 5),
         SexP=60,
-        item=Item.SUCC_DRAFT
+        item=Item.SUCC_DRAFT,
+        description='PLACEHOLDER'
     )
 })
 
@@ -5505,6 +5528,9 @@ class WikiPages:
     def getClothesTag(ID: int) -> str:
         return f'<a href="call_args://Clothes&{ID}">{CLOTHES_STATS[ID].name}</a>'
 
+    def getShopTag(ID: int) -> str:
+        return f'<a href="call_args://Shops&{ID}">{SHOP_STATS[ID].longName}</a>'
+
     def Basic(Num: int) -> str:
         if Num == 0:
             tempStr = "<b><u>This wiki is a work in progress, some information is still missing.</u></b>\n\nWelcome to the Pymin wiki\n\nDouble-click on the tabs in the menu bar or use keyboard navigation to get get started. For detailed keyboard hotkeys, navigate to <a href='call_args://Basic&4'>Basics-&gt;Hotkeys</a>."
@@ -5560,10 +5586,24 @@ class WikiPages:
     def Configuration(option: str) -> str:
         cfgItem = CONFIG_DOCS[option]
 
-        contents = WikiPages.stylePageHeader(cfgItem.name) + f'\n\n{cfgItem.description}\n\nConfig Variable: {option}\nVariable: {cfgItem.storageVariable}\nCurrent Value: {getattr(mainobject, cfgItem.storageVariable)}\nBackwards Compatible: {not cfgItem.backwardsIncompatible}'
-        if cfgItem.backwardsIncompatible:
-            contents += f'\nCompatible With: {cfgItem.getCompatibleVersionString()}'
-        return contents
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(cfgItem.name)
+            contents += f'\n{cfgItem.description}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleProperty('Config Variable')
+            contents += f': {option}\n'
+            contents += WikiPages.styleProperty('Variable')
+            contents += f': {cfgItem.storageVariable}\n'
+            contents += WikiPages.styleProperty('Current Value')
+            contents += f': {getattr(mainobject, cfgItem.storageVariable)}\n'
+            contents += WikiPages.styleProperty('Backwards Compatible')
+            contents += f': {not cfgItem.backwardsIncompatible}'
+            if cfgItem.backwardsIncompatible:
+                contents += f'\n'
+                contents += WikiPages.styleProperty('Compatible With')
+                contents += f': {cfgItem.getCompatibleVersionString()}'
+            return contents.get()
 
     def _ItemPage_GetRecipe(ID: int) -> bool | None:
         for recipeID, recipe in RECIPE_STATS.items():
@@ -5572,7 +5612,10 @@ class WikiPages:
         return None
 
     def Item(ID: int) -> str:
-        ItemItem = ITEM_STATS[ID]
+        ItemItem = ITEM_STATS.get(ID)
+
+        if ItemItem is None:
+            return f"WIKI ITEM PAGE ERROR {ID}"
 
         contents = WikiPages.stylePageHeader(f'{ItemItem.longName} ({ItemItem.name})') + f'\nItem ID: {ID}'
 
@@ -5880,192 +5923,248 @@ class WikiPages:
         if ID == Item.WORKER_EGG:
             return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
 
-        return f"WIKI ITEM PAGE ERROR {ID}"
-
     def Recipe(ID: int) -> str:
         # TODO: Add ingredients
         recipeItem = RECIPE_STATS[ID]
-        contents = WikiPages.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
-        if recipeItem.description != '':
-            contents += f"\n\n<u>Description</u>\n{recipeItem.description}"
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(f'{recipeItem.longName} ({recipeItem.name})')
+            if recipeItem.description != '':
+                contents += '\n\n'
+                contents += WikiPages.styleSectionHeader('Description')
+                contents += '\n{recipeItem.description}'
 
-        contents += '\n\n<u>Required Ingredients:</u>\nPLACEHOLDER'
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Required Ingredients:')
+            contents += '\nPLACEHOLDER'
 
-        contents += f"\n\n<b>Difficulty: </b>{recipeItem.difficultyName}"
+            contents += '\n\n'
+            contents += WikiPages.styleProperty('Difficulty')
+            contents += f': {recipeItem.difficultyName}\n'
+            contents += WikiPages.styleProperty('Creates')
+            contents += f': {WikiPages.getItemTag(recipeItem.creates)}'
 
-        return contents + f'\n<b>Creates: {WikiPages.getItemTag(recipeItem.creates)}'
+            return contents.get()
 
     def Clothes(ID: int) -> str:
-        clothesItem = CLOTHES_STATS[ID]
-        contents = WikiPages.stylePageHeader(clothesItem.name) + f'\nClothes ID: {ID}'
-        if clothesItem.description != ClothesStatsItem._DESCRIPTION_FALLBACK:
-            contents += f'\n\n<u>Description</u>\n{clothesItem.description}'
+        clothesItem = CLOTHES_STATS.get(ID)
 
-        if ID == Clothes.TATTERED_SHREDS:
-            return contents + "\n\n<u>Description</u>\nClothesDescription\n\n<u>Effects</u>\n-4 strMod (strength modifier)\n-4 mentMod (mentality modifier)\n\n<u>How to obtain</u>\nThese clothes are obtained when your clothes get ripped up."
-        if ID == Clothes.INVISIBLE_UNDERWEAR:
-            return contents + "\n\n<u>Description</u>\nThis clothing item is a test item and has no use to the player. Most of the stuff from this item seems to have been removed.\n\n<u>Effects</u>\nHas no effects.\n\n<u>How to obtain</u>\nCan not be obtained in game."
-        if ID == Clothes.SHIRT:
-            return contents + "\n\n<u>Effects</u>\nNone.\n\n<u>How to obtain</u>\nThis item can be bought at the <i>Tailor</i> shop in any town."
-        if ID == Clothes.PANTS:
-            return contents + "\n\n<u>Effects</u>\nNone.\n\n<u>How to obtain</u>\nThis item can be bought at the <i>Tailor</i> shop in any town."
-        if ID == Clothes.BIKINI_TOP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.BIKINI_BOTTOM:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.ELEGANT_DRESS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.LATEX_SUIT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SKIRT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SHORTS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.BLOUSE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.DIAPER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.POOFY_DIAPER:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SUNDRESS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SKIMPY_DRESS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SHORT_SKIRT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SHORT_SHORTS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.LOIN_CLOTH:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.BATHING_SUIT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.MUSCLE_SHIRT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.CORSET:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SILK_PANTIES:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.SLINGKINI:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.THONG:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.BLOOMERS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.TIGHTS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.GOTHIC_DRESS:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.TUBE_TOP:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.NIPPLE_PASTIES:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.CAMISOLE:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.TRAINING_SUIT:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
-        if ID == Clothes.BOUNCY_BRA:
-            return contents + "\n\n<u>Effects</u>\nEffects\n\n<u>How to obtain</u>\nHowToObtain"
+        if clothesItem is None:
+            return f'WIKI CLOTHES PAGE ERROR {ID}'
 
-        return f"WIKI CLOTHES PAGE ERROR {ID}"
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(clothesItem.name)
+            contents += f'\nClothes ID: {ID}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += f'\n{clothesItem.description}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Effects')
+            contents += '\n'
+            if ID == Clothes.TATTERED_SHREDS:
+                contents += '-4 strMod (strength modifier)\n-4 mentMod (mentality modifier)'
+            elif ID == Clothes.INVISIBLE_UNDERWEAR or ID == Clothes.SHIRT or ID == Clothes.PANTS:
+                contents += 'None'
+            else:
+                contents += 'PLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('How to obtain')
+            contents += '\n'
+            if ID == Clothes.TATTERED_SHREDS:
+                contents += 'These clothes are obtained when your clothes get ripped up.'
+            elif ID == Clothes.INVISIBLE_UNDERWEAR:
+                contents += 'Can not be obtained in game.'
+            elif ID == Clothes.SHIRT:
+                contents += f'This item can be bought at the {WikiPages.getShopTag(Shops.TAILOR)} shop in any town.'
+            elif ID == Clothes.PANTS:
+                contents += f'This item can be bought at the {WikiPages.getShopTag(Shops.TAILOR)} shop in any town.'
+            else:
+                contents += 'PLACEHOLDER'
+
+            return contents.get()
 
     def Hairstyle(ID: int) -> str:
-        HairstyleItem = HAIRSTYLE_STATS[ID]
-        return WikiPages.stylePageHeader(HairstyleItem.name) + f"\nHairstyle ID: {ID}\n\n<u>Description</u>\n{HairstyleItem.description}\n\n<u>Stats</u>\nvalue: {HairstyleItem.value}\nhasLengthOptions: {HairstyleItem.hasLengthOptions}"
+        hairstyleItem = HAIRSTYLE_STATS.get(ID)
+
+        if hairstyleItem is None:
+            return f'WIKI HAIRSTYLE PAGE ERROR {ID}'
+
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(hairstyleItem.name)
+            contents += f'\nHairstyle ID: {ID}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += f'\n{hairstyleItem.description}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Stats')
+            contents += '\n'
+            contents += WikiPages.styleProperty('value')
+            contents += f': {hairstyleItem.value}\n'
+            contents += WikiPages.styleProperty('hasLengthOptions')
+            contents += f': {hairstyleItem.hasLengthOptions}'
+            return contents.get()
 
     def Enemy(ID: int) -> str:
-        EnemyItem = ENEMY_STATS[ID]
+        enemyItem = ENEMY_STATS.get(ID)
 
-        contents = WikiPages.stylePageHeader(EnemyItem.properName) + f'\nEnemy ID: {ID}'
+        if enemyItem is None:
+            return f'WIKI ENEMY PAGE ERROR {ID}'
 
-        contents += "\n\n<u>Description</u>\n"
+        # TODO: Add enemy baby
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(enemyItem.properName)
+            contents += f'\nEnemy ID: {ID}'
 
-        if ID == Enemy.TEST_ENEMY:
-            return contents + "This enemy is a test enemy and is not encounterable by the player. Most of the stuff about this enemy is fragmented left overs."
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += f'\n{enemyItem.description}'
 
-        contents += "PLACEHOLDER"  # TODO
+            if ID == Enemy.TEST_ENEMY:
+                return contents.get()
 
-        contents += "\n\n<u>Base Stats</u>\n"
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Base Stats')
+            contents += '\n'
+            contents += WikiPages.styleProperty('HP')
+            contents += f': {enemyItem.HP}\n'
+            contents += WikiPages.styleProperty('Strength')
+            contents += f': {enemyItem.str}\n'
+            contents += WikiPages.styleProperty('Mentality')
+            contents += f': {enemyItem.ment}\n'
+            contents += WikiPages.styleProperty('Sensitivity')
+            contents += f': {enemyItem.sen}\n'
+            contents += WikiPages.styleProperty('Libido')
+            contents += f': {enemyItem.lib}\n'
+            contents += WikiPages.styleProperty('Lust')
+            contents += f': {enemyItem.lust}\n'
+            contents += WikiPages.styleProperty('Gender')
+            contents += f': {enemyItem.gender}\n'
+            contents += WikiPages.styleProperty('Preference')
+            contents += f': {enemyItem.pref}\n'
 
-        if ID == Enemy.HORNY_FELIN:
-            coin = '0-10'
-        elif ID == Enemy.DRUNKEN_EQUAN:
-            coin = '0-10'
-        elif ID == Enemy.LITTLE_BIG_BUNNY_MAN:
-            coin = '0-10'
-        elif ID == Enemy.LITTLE_BIG_BUNNY_GIRL:
-            coin = '0-10'
-        elif ID == Enemy.FIERCE_NAGA:
-            coin = '0-20'
-        elif ID == Enemy.MINOTAUR:
-            coin = '5-30'
-        elif ID == Enemy.FREAKY_LITTLE_GIRL:
-            coin = '5-30'
-        elif ID == Enemy.SUCCUBUS:
-            coin = '5-30'
-        else:
-            coin = EnemyItem.get('coin', 0)
-        contents += f"HP: {EnemyItem.HP}\nStrength: {EnemyItem.str}\nMentality: {EnemyItem.ment}\nSensitivity: {EnemyItem.sen}\nLibido: {EnemyItem.lib}\nLust: {EnemyItem.lust}\nGender: {EnemyItem.gender}\nPreference: {EnemyItem.pref}\nCoin: {coin}\nSexp: {EnemyItem.SexP}\nItem: {WikiPages.getItemTag(EnemyItem.item)}"
+            if ID == Enemy.HORNY_FELIN:
+                coin = '0-10'
+            elif ID == Enemy.DRUNKEN_EQUAN:
+                coin = '0-10'
+            elif ID == Enemy.LITTLE_BIG_BUNNY_MAN:
+                coin = '0-10'
+            elif ID == Enemy.LITTLE_BIG_BUNNY_GIRL:
+                coin = '0-10'
+            elif ID == Enemy.FIERCE_NAGA:
+                coin = '0-20'
+            elif ID == Enemy.MINOTAUR:
+                coin = '5-30'
+            elif ID == Enemy.FREAKY_LITTLE_GIRL:
+                coin = '5-30'
+            elif ID == Enemy.SUCCUBUS:
+                coin = '5-30'
+            else:
+                coin = enemyItem.get('coin', 0)
+            contents += WikiPages.styleProperty('Coin')
+            contents += f': {coin}\n'
+            contents += WikiPages.styleProperty('SexP')
+            contents += f': {enemyItem.SexP}\n'
+            contents += WikiPages.styleProperty('Item')
+            contents += f': {WikiPages.getItemTag(enemyItem.item)}\n'
+            if enemyItem.baby != 0:
+                contents += WikiPages.styleProperty('Baby')
+                contents += f': {enemyItem.baby}\n'
 
-        if ID == Enemy.COCK_SNAKE:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.DESICCATING_DUST_DEVIL:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.LONE_WOLF:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.GAY_WOLF:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.HORNY_FELIN:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.DRUNKEN_EQUAN:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.OCTOPUS_GIRL:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.LITTLE_BIG_BUNNY_MAN:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.LITTLE_BIG_BUNNY_GIRL:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.FIERCE_NAGA:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\nLocations\n\n<u>Encounter Conditions</u>\nEncounterConditions"
-        if ID == Enemy.MINOTAUR:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\n<i>Old Cave Descent</i>\n\n<u>Encounter Conditions</u>\nHave the Lantern item (ItemID 254)"
-        if ID == Enemy.FREAKY_LITTLE_GIRL:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\n<i>Old Cave Descent</i>\n\n<u>Encounter Conditions</u>\nDefeat the Minotaur (defeatedMinotaur == True)"
-        if ID == Enemy.SUCCUBUS:
-            return contents + "\n\n<u>Attacks</u>\nAttacks\n\n<u>Locations</u>\n<i>Old Cave Descent</i>\n<i>Sanctuary</i> \u25CE\n\n<u>Encounter Conditions</u>\nDefeat the Freaky Little Girl (defeatedFreakyGirl == True)"
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Attacks')
+            contents += '\nPLACEHOLDER'
 
-        return f"WIKI ENEMY PAGE ERROR {ID}"
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Locations')
+            if ID == Enemy.MINOTAUR or ID == Enemy.FREAKY_LITTLE_GIRL or ID == Enemy.SUCCUBUS:
+                # TODO: Link
+                if ID == Enemy.MINOTAUR:
+                    contents += '\n<i>Firmshaft</i>'
+                contents += '\n<i>Old Cave Descent</i>'
+                if ID == Enemy.SUCCUBUS:
+                    contents += '\n<i>Sanctuary</i> \u25CE'
+            else:
+                contents += '\nPLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Encounter Conditions')
+            contents += '\n'
+            if ID == Enemy.MINOTAUR:
+                contents += 'Have the Lantern item (ItemID 254)'
+            elif ID == Enemy.FREAKY_LITTLE_GIRL:
+                contents += 'Defeat the Minotaur (defeatedMinotaur == True)'
+            elif ID == Enemy.SUCCUBUS:
+                contents += 'Defeat the Freaky Little Girl (defeatedFreakyGirl == True)'
+            else:
+                contents += 'PLACEHOLDER'
+
+            return contents.get()
 
     def Race(ID: int) -> str:
         raceObject = RACE_STATS.get(ID)
+
         if raceObject is None:
             return f'WIKI RACE PAGE ERROR {ID}'
 
-        contents = WikiPages.stylePageHeader(raceObject.prettyNameTitle) + f'\nRace ID: {ID}'
-        contents += f'\n\n<u>Description</u>\n{raceObject.description}'
-        contents += '\n\n<u>Features, Traits, and Attributes</u>\nPLACEHOLDER'
-        contents += '\n\n<u>Affinity Items</u>'
-        for ID in raceObject.affinityItems:
-            contents += f'\n{WikiPages.getItemTag(ID)}'
+        with textObject() as contents:
+            contents = WikiPages.stylePageHeader(raceObject.prettyNameTitle)
+            contents += f'\nRace ID: {ID}'
 
-        return contents
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += f'\n{raceObject.description}'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Features, Traits, and Attributes')
+            contents += '\nPLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Affinity Items')
+            for ID in raceObject.affinityItems:
+                contents += f'\n{WikiPages.getItemTag(ID)}'
+
+            return contents.get()
 
     def Town(Num: int) -> str:
-        contents = WikiPages.stylePageHeader(Grammar.zoneName(Num)) + f'\nZone ID: {Num}'
+        # TODO: Links
+        # TODO: Use enum
+        if Num not in (1, 2, 3, 4, 6, 12):
+            return f"WIKI TOWN PAGE ERROR {Num}"
 
-        if Num == Zone.SOFTLIK:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2196\n<a href=\"call_args://Location&8\"><i>Dairy Farm</i></a> \u2192\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2199\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2193"
-        if Num == Zone.FIRMSHAFT:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2196\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2197\n<a href=\"call_args://Location&4\"><i>Savanna</i></a> \u2190\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2199\n<a href=\"call_args://Location&9\"><i>Old Cave</i></a> \u2198"
-        if Num == Zone.TIEDEN:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&7\"><i>Lake</i></a> \u2190\n<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2192\n<a href=\"call_args://Location&2\"><i>Jungle</i></a> \u2193\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2198"
-        if Num == Zone.SIZ_CALIT:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&2\"><i>Jungle</i></a> \u2191\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2197\n<a href=\"call_args://Location&4\"><i>Savanna</i></a> \u2192\n<a href=\"call_args://Location&6\"><i>Beach</i></a> \u2199\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2198"
-        if Num == Zone.OVIASIS:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nEncounters\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2191\n<a href=\"call_args://Location&11\"><i>Den</i></a> \u2197 \u25CE"
-        if Num == Zone.SANCTUARY:
-            return contents + "\n\n<u>Description</u>\nDescription\n\n<u>Encounters</u>\nThis area has no encounters.\n\n<u>Connected Locations</u>\n<a href=\"call_args://Location&10\"><i>Old Cave Descent</i></a> \u2190"
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(Grammar.zoneName(Num))
+            contents += f'\nZone ID: {Num}'
 
-        return f"WIKI TOWN PAGE ERROR {Num}"
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += '\nPLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Encounters')
+            contents += '\nPLACEHOLDER'
+
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Connected Locations')
+            contents += '\n'
+
+            if Num == Zone.SOFTLIK:
+                contents += "<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2196\n<a href=\"call_args://Location&8\"><i>Dairy Farm</i></a> \u2192\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2199\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2193"
+            if Num == Zone.FIRMSHAFT:
+                contents += "<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2196\n<a href=\"call_args://Location&3\"><i>Plains</i></a> \u2197\n<a href=\"call_args://Location&4\"><i>Savanna</i></a> \u2190\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2199\n<a href=\"call_args://Location&9\"><i>Old Cave</i></a> \u2198"
+            if Num == Zone.TIEDEN:
+                contents += "<a href=\"call_args://Location&7\"><i>Lake</i></a> \u2190\n<a href=\"call_args://Location&1\"><i>Forest</i></a> \u2192\n<a href=\"call_args://Location&2\"><i>Jungle</i></a> \u2193\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2198"
+            if Num == Zone.SIZ_CALIT:
+                contents += "<a href=\"call_args://Location&2\"><i>Jungle</i></a> \u2191\n<a href=\"call_args://Location&12\"><i>Valley</i></a> \u2197\n<a href=\"call_args://Location&4\"><i>Savanna</i></a> \u2192\n<a href=\"call_args://Location&6\"><i>Beach</i></a> \u2199\n<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2198"
+            if Num == Zone.OVIASIS:
+                contents += "<a href=\"call_args://Location&5\"><i>Desert</i></a> \u2191\n<a href=\"call_args://Location&11\"><i>Den</i></a> \u2197 \u25CE"
+            if Num == Zone.SANCTUARY:
+                contents += "<a href=\"call_args://Location&10\"><i>Old Cave Descent</i></a> \u2190"
+
+            return contents.get()
 
     def Location(Num: int) -> str:
         if Num == -10:
@@ -6110,38 +6209,46 @@ class WikiPages:
         if shopObject is None:
             return f'WIKI SHOP PAGE ERROR {Num}'
 
-        contents = WikiPages.stylePageHeader(shopObject.longName)
-        contents += '\n\n'
-        contents += WikiPages.styleSectionHeader('Description')
-        contents += '\n' + shopObject.description
-        if isinstance(shopObject['inventoryIDs'], ShopItemList):
-            contents += '\n\n' + WikiPages.styleSectionHeader('All Locations')
-            for slot in RANGE9_BUTTON_MAP:
-                ID = shopObject.getInventoryID(0, slot)
-                if ID != shopObject.fallbackID:
-                    contents += f'\n{WikiPages.getItemTag(ID)}'
-        else:
-            if Num == Shops.GENERAL:
-                getTag = WikiPages.getItemTag
-            elif Num == Shops.APOTHECARY:
-                # TODO: Word this better
-                contents += '\n\n' + WikiPages.styleProperty('Note') + ': Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them.'
-                getTag = WikiPages._Shop_getApothTag
-            elif Num == Shops.SALON:
-                getTag = WikiPages.getHairstyleTag
-            elif Num == Shops.TAILOR:
-                getTag = WikiPages.getClothesTag
-            else:
-                getTag = lambda ID: f'ERROR {ID}'
-            # TODO: Find a way to do this using the enum
-            for i in (1, 2, 3, 4, 6, 12):
-                contents += f'\n\n<u>{Grammar.regionName(i)}</u>'
-                for j in RANGE9_BUTTON_MAP:
-                    ID = shopObject.getInventoryID(i, j)
-                    if ID != shopObject.fallbackID:
-                        contents += '\n' + getTag(ID)
+        with textObject() as contents:
+            contents += WikiPages.stylePageHeader(shopObject.longName)
 
-        return contents
+            contents += '\n\n'
+            contents += WikiPages.styleSectionHeader('Description')
+            contents += f'\n{shopObject.description}'
+
+            if isinstance(shopObject['inventoryIDs'], ShopItemList):
+                contents += '\n\n'
+                contents += WikiPages.styleSectionHeader('All Locations')
+                for slot in RANGE9_BUTTON_MAP:
+                    ID = shopObject.getInventoryID(0, slot)
+                    if ID != shopObject.fallbackID:
+                        contents += f'\n{WikiPages.getItemTag(ID)}'
+            else:
+                if Num == Shops.GENERAL:
+                    getTag = WikiPages.getItemTag
+                elif Num == Shops.APOTHECARY:
+                    # TODO: Word this better
+                    contents += '\n\n'
+                    contents += WikiPages.styleProperty('Note')
+                    contents += ': Recipes are a one time buy. Once you have them, you will never need to buy them again. They will only show up if you do not already have them.'
+                    getTag = WikiPages._Shop_getApothTag
+                elif Num == Shops.SALON:
+                    getTag = WikiPages.getHairstyleTag
+                elif Num == Shops.TAILOR:
+                    getTag = WikiPages.getClothesTag
+                else:
+                    getTag = lambda ID: f'ERROR {ID}'
+                # TODO: Find a way to do this using the enum
+                for i in (1, 2, 3, 4, 6, 12):
+                    contents += '\n\n'
+                    contents += WikiPages.styleSectionHeader(Grammar.regionName(i))
+                    for j in RANGE9_BUTTON_MAP:
+                        ID = shopObject.getInventoryID(i, j)
+                        if ID != shopObject.fallbackID:
+                            contents += '\n'
+                            contents += getTag(ID)
+
+            return contents.get()
 
     def NPC(Num: int) -> str:
         if Num == -10:
