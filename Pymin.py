@@ -5575,6 +5575,7 @@ class WikiPages:
 
         # Debug Utils
         if Num == 5:
+            # TODO: Use DebugAffinityChange.AFFINITY_VAR_MAP
             return WikiPages.stylePageHeader('Debug Utils') + "\nThis menu contains utilities useful for debugging (some could be considered cheats). It will only shows up when debug mode is active.\n\n<u>Variable Display</u>\nOpens a popup window which displays all of the relavant variables in the game and their state.\n\n<u>Give Item</u>\nOpens a popup window with two input boxes for item information. Uses the games gainItem system to give the player an item of the specified ID and amount.\n\n<u>Affinity</u>\nOpens a popup window that allows the player to modify their affinities. The IDs for affinities are listed below:\n1 - humanAffinity\n2 - horseAffinity\n3 - wolfAffinity\n4 - catAffinity\n5 - cowAffinity\n6 - lizardAffinity\n7 - rabbitAffinity\n8 - mouseAffinity\n9 - birdAffinity\n10 - pigAffinity11 - skunkAffinity\n12 - bugAffinity\nL1001 - cowTaurAffinity\nL1002 - humanTaurAffinity\nB2 - twoBoobAffinity\nB4 - fourBoobAffinity\nB6 - sixBoobAffinity\nB8 - eightBoobAffinity\nB10 - tenBoobAffinity"
 
         # Help
@@ -5941,7 +5942,7 @@ class WikiPages:
             return f'WIKI RACE PAGE ERROR {ID}'
 
         with textObject() as contents:
-            contents = WikiPages.stylePageHeader(raceObject.prettyNameTitle)
+            contents += WikiPages.stylePageHeader(raceObject.prettyNameTitle)
             contents += f'\nRace ID: {ID}'
 
             contents += '\n\n'
