@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import as3lib
-from as3lib import (Array, as3state, each, EnableDebug, Error, Number,
+from as3lib import (Array, as3state, each, Embed, EnableDebug, Error, Number,
                     parseInt, RangeError, setHeaderInfo, TOML, trace, uint,
                     Vector)  # Math
 from as3lib.helpers import isValidDirectory, textObject
@@ -4669,17 +4669,21 @@ class WikiPageObject:
 
 
 # GUI Stuff
+# NOTE: This font's assets don't not exists yet, this is currently fine
+#       because as3lib's font stuff isn't implemented yet
+# TODO: Add font assets
+@Embed(
+    source='assets/fonts/Times New Roman.ttf',
+    fontName='Times New Roman',
+    fontFamily='Times New Roman',
+    mimeType='application/x-font',
+    fontWeight='normal',
+    fontStyle='normal',
+    unicodeRange='',  # TODO
+    advancedAntiAliasing='true',
+    embedAsCFF='false'
+)
 class TimesFont(Font):
-    source = 'assets/fonts/Times New Roman.ttf'
-    fontName = 'Times New Roman'
-    fontFamily = 'Times New Roman'
-    mimeType = 'application/x-font'
-    fontWeight = 'normal'
-    fontStyle = 'normal'
-    unicodeRange = ''
-    advancedAntiAliasing = 'true'
-    embedAsCFF = 'false'
-
     def __init__(self):
         super().__init__()
 
@@ -4915,7 +4919,6 @@ class ToolTip(object):
             self.window.destroy()
         self.window = None
 
-
 class SE_Combobox(tkinter.Entry):
     # TODO: In order for this to work properly, the entire widget needs to a single canvas
     # TODO: Centre indicator arrow.
@@ -5040,7 +5043,6 @@ class SE_Combobox(tkinter.Entry):
 
 '''
 class SE_Combobox(tkinter.Canvas):
-
     def __init__(self, master, *args, **kwargs):
         tkinter.Canvas.__init__(self, master, *args, **kwargs)
         self['bg'] = '#FFFFFF'
@@ -5051,11 +5053,9 @@ class SE_Combobox(tkinter.Canvas):
         ...
 
     def onConfigure(self, event):
-        tcoords = self.coords(self._boxOutlineID)
-        if self['height'] != tcoords[3] - tcoords[0]:
-            self['height'] = tcoords[3] - tcoords[0]
+        self['height'] = SaveEditor.ENTRY_LABEL_HEIGHT
         if event.widget == self:
-            self.coords(self._boxOutlineID, 1, 1, event.width-2, event.height-2)
+            self.coords(self._boxOutlineID, 1, 1, event.width-2, SaveEditor.ENTRY_LABEL_HEIGHT-2)
 
     def get(self):
         ...
@@ -6452,6 +6452,9 @@ class SaveEditor(PyminWindow):
     def mouseScrollHandler(self, event):
         self.editorCanvas.yview_scroll(self._getMouseDelta(event), "units")
 
+    def _resizeContent(self, event):
+        self.editorCanvas.itemconfig(self._boxID, width=event.width)
+
     def loadFile(self):
         if self.editorBox is not None:
             self.editorBox.destroy()
@@ -6463,9 +6466,12 @@ class SaveEditor(PyminWindow):
 
         data = self.activeFile.load()
 
-        # TODO: Doesn't expand to take up the entire width
         self.editorBox = SE_WidgetContainer(self.editorCanvas, values=data)
-        self.editorCanvas.create_window(0, 0, window=self.editorBox, anchor='nw')
+        self._boxID = self.editorCanvas.create_window(0, 0, window=self.editorBox, anchor='nw')
+
+        # Make box take up the entire width of the canvas
+        # TODO: This only applies once window is resized
+        self.editorCanvas.bind('<Configure>', self._resizeContent)
 
         self.editorBox.bind('<Configure>', lambda e: self.editorCanvas.configure(scrollregion=self.editorCanvas.bbox('all')))
 
